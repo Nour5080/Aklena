@@ -19,6 +19,15 @@
 
 ---
 
+## 2026-12-11 — React admin
+**Phase / Task:** Phase 1 / Task 1.11
+**Done:** admin pages: import by country, dishes by status, and one form to add, edit, publish, reject and return to review. Visitors are sent to login and normal users to the home page; the API enforces the role either way.
+**Files changed:** `client/src/**`, `docs/*`
+**Tests:** no new API code. `npm run build` and `npm run lint` clean. Checked by hand in a browser on `Aklena_Tests`: publishing without an Arabic name is stopped, a published dish is found by Arabic search, reject and return work, a fake YouTube address is refused, importing twice adds nothing new.
+**New decisions:** none. The list page covers all three statuses, so it is named `DishList` instead of `PendingList`.
+**Issues / Blocked:** leaving the import page before it finishes cancels the import and saves nothing.
+**Next:** Task 1.12 — phase close.
+
 ## 2026-12-11 — React browse
 **Phase / Task:** Phase 1 / Task 1.10
 **Done:** Arabic, right-to-left web client: browse (region, country, search, paging kept in the address), dish page with the YouTube player, login and register. The API accepts calls from the client address in config only (CORS).

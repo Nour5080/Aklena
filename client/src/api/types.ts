@@ -27,3 +27,25 @@ export type DishDetails = DishSummary & {
   region: Region
   videoUrl: string | null
 }
+
+export type AdminDish = {
+  id: string
+  nameAr: string | null
+  nameEn: string
+  descriptionAr: string | null
+  descriptionEn: string | null
+  instructionsAr: string | null
+  instructionsEn: string | null
+  cuisineId: number
+  cuisineNameAr: string
+  videoUrl: string | null
+  imageUrl: string | null
+  prepMinutes: number | null
+  effort: Effort | null
+  status: DishStatus
+  source: 'TheMealDb' | 'Admin'
+  createdAtUtc: string
+  publishedAtUtc: string | null
+}
+
+export type ImportResult = { imported: number; skipped: number; failed: number; errors: string[] }

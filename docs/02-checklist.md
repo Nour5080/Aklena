@@ -18,7 +18,7 @@
 ## Phase status
 | Phase | Status |
 |---|---|
-| 1. Foundation + catalog | **In Progress** (Task 1.11) |
+| 1. Foundation + catalog | **In Progress** (Task 1.12) |
 | 2. Taste & ranking | Pending |
 | 3. Content & filters | Pending |
 | 4. Party | Pending |
@@ -156,11 +156,11 @@ client/                     (React + TS + Vite)
 - [x] Login/Register; token in `localStorage` (accepted for now; trade-off noted in worklog).
 - [x] Manual check on real dishes → Commit: `feat(client): browse and auth pages`
 
-### Task 1.11: React — admin — Pending
-**Files:** `src/pages/admin/{Import,PendingList,EditDish}.tsx`; role-guarded routes.
-- [ ] Import page: pick area → result.
-- [ ] Pending list → edit (Arabic name, prep minutes, effort) → publish/reject.
-- [ ] Manual check → Commit: `feat(client): admin review pages`
+### Task 1.11: React — admin — Completed
+**Files:** `src/pages/admin/{Import,DishList,EditDish}.tsx`; role-guarded routes.
+- [x] Import page: pick area → result.
+- [x] Dish list by status → edit (Arabic name, prep minutes, effort) → publish/reject/return to review; add a new dish.
+- [x] Manual check → Commit: `feat(client): admin review pages`
 
 ### Task 1.12: Phase close — Pending
 - [ ] `dotnet test` all green; `npm run build` clean.
