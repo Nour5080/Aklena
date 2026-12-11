@@ -1,6 +1,7 @@
 using Aklena.Api.Auth;
 using Aklena.Api.ErrorHandling;
 using Aklena.Application.Abstractions;
+using Aklena.Application.Catalog;
 using Aklena.Infrastructure.Identity;
 using Aklena.Infrastructure.MealDb;
 using Aklena.Infrastructure.Persistence;
@@ -23,6 +24,8 @@ builder.Services.AddHttpClient<IMealSource, TheMealDbClient>((services, http) =>
     http.BaseAddress = new Uri(services.GetRequiredService<IConfiguration>()["MealDb:BaseUrl"]!);
     http.Timeout = TimeSpan.FromSeconds(10);
 });
+
+builder.Services.AddScoped<ImportService>();
 
 builder.Services.AddAuth(builder.Configuration);
 

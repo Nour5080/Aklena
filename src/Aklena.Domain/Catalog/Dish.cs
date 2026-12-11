@@ -4,6 +4,9 @@ namespace Aklena.Domain.Catalog;
 
 public class Dish
 {
+    public const int MaxNameLength = 200;
+    public const int MaxUrlLength = 2048;
+
     public Guid Id { get; set; }
     public string? NameAr { get; set; }
     public required string NameEn { get; set; }

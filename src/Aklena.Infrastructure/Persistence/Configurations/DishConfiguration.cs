@@ -8,10 +8,10 @@ public class DishConfiguration : IEntityTypeConfiguration<Dish>
 {
     public void Configure(EntityTypeBuilder<Dish> builder)
     {
-        builder.Property(d => d.NameAr).HasMaxLength(200);
-        builder.Property(d => d.NameEn).HasMaxLength(200);
-        builder.Property(d => d.VideoUrl).HasMaxLength(2048);
-        builder.Property(d => d.ImageUrl).HasMaxLength(2048);
+        builder.Property(d => d.NameAr).HasMaxLength(Dish.MaxNameLength);
+        builder.Property(d => d.NameEn).HasMaxLength(Dish.MaxNameLength);
+        builder.Property(d => d.VideoUrl).HasMaxLength(Dish.MaxUrlLength);
+        builder.Property(d => d.ImageUrl).HasMaxLength(Dish.MaxUrlLength);
         builder.Property(d => d.ExternalId).HasMaxLength(50);
         builder.Property(d => d.SearchText).HasMaxLength(500);
 

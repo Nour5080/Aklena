@@ -18,7 +18,7 @@
 ## Phase status
 | Phase | Status |
 |---|---|
-| 1. Foundation + catalog | **In Progress** (Task 1.7) |
+| 1. Foundation + catalog | **In Progress** (Task 1.8) |
 | 2. Taste & ranking | Pending |
 | 3. Content & filters | Pending |
 | 4. Party | Pending |
@@ -118,13 +118,13 @@ client/                     (React + TS + Vite)
 - [x] Tests with fake `HttpMessageHandler`: `GetMealIds_ParsesList`, `GetMealIds_NullMeals_ReturnsEmpty`, `GetMeal_MapsFields`, `ServerError_ThrowsUpstreamUnavailable`
 - [x] Commit: `feat(infra): themealdb client`
 
-### Task 1.7: Import — Pending
+### Task 1.7: Import — Completed
 **Produces:** `POST /api/admin/imports/themealdb {area}` [Admin] → 200 `ImportResultDto(int Imported, int Skipped, int Failed, IReadOnlyList<string> Errors)`
 - Area must match a `Cuisine.MealDbArea`, else 400.
 - Per meal: `ExternalId` exists → skipped; else new `Dish` (`PendingReview`, `Source=TheMealDb`, `NameEn`, `InstructionsEn`, `ImageUrl`, `VideoUrl` if valid else null).
 - `GetMealIdsByAreaAsync` fails → 502, nothing saved. One meal fails → `Failed++`, rest continue.
-- [ ] Tests (fake `IMealSource`): `Import_CreatesPendingDishes`, `Import_SameAreaTwice_SkipsExisting`, `Import_WhenUpstreamFails_Returns502`, `Import_UnknownArea_Returns400`, `Import_AsUser_Returns403`
-- [ ] Commit: `feat(catalog): themealdb import`
+- [x] Tests (fake `IMealSource`): `Import_CreatesPendingDishes`, `Import_SameAreaTwice_SkipsExisting`, `Import_WhenUpstreamFails_Returns502`, `Import_UnknownArea_Returns400`, `Import_AsUser_Returns403`
+- [x] Commit: `feat(catalog): themealdb import`
 
 ### Task 1.8: Admin review — Pending
 **Produces** (all [Admin]):

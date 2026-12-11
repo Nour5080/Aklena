@@ -19,6 +19,15 @@
 
 ---
 
+## 2026-12-11 — Import
+**Phase / Task:** Phase 1 / Task 1.7
+**Done:** `POST /api/admin/imports/themealdb` (Admin only). New meals become `PendingReview` dishes; known ones are skipped; a failed meal is reported and the rest continue. Non-https images and non-YouTube videos are dropped, not stored.
+**Files changed:** `src/**`, `tests/Aklena.Api.Tests/**`, `docs/*`
+**Tests:** 10 new tests failed first, then passed. `dotnet test`: 92 passed, 0 failed.
+**New decisions:** none
+**Issues / Blocked:** meals are fetched one by one. If TheMealDB stops answering half way, each remaining meal waits for its 10 s timeout. Acceptable for an admin-only action; revisit if it happens.
+**Next:** Task 1.8 — admin review.
+
 ## 2026-12-11 — TheMealDB client
 **Phase / Task:** Phase 1 / Task 1.6
 **Done:** `IMealSource` and `TheMealDbClient`. Network errors, timeouts, error statuses (4xx too, for example rate limiting) and unexpected bodies all become `UpstreamUnavailableException` (502).

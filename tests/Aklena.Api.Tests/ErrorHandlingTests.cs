@@ -1,5 +1,4 @@
 using System.Net;
-using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using Aklena.Api.Tests.Infrastructure;
 using Aklena.Infrastructure.Identity;
@@ -80,15 +79,5 @@ public class ErrorHandlingTests(ApiFactory factory) : IDisposable
         return await response.Content.ReadAsStringAsync();
     }
 
-    private async Task<HttpResponseMessage> GetAsync(string url, string? role)
-    {
-        var client = _api.CreateClient();
-        if (role is not null)
-        {
-            var token = _api.Services.GetRequiredService<JwtTokenService>().Create(Guid.NewGuid(), [role]);
-            client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token.Value);
-        }
-
-        return await client.GetAsync(url);
-    }
+    private Task<HttpResponseMessage> GetAsync(string url, string? role) => _api.CreateClientAs(role).GetAsync(url);
 }
