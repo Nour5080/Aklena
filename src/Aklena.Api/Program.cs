@@ -1,4 +1,5 @@
 using Aklena.Api.Auth;
+using Aklena.Api.ErrorHandling;
 using Aklena.Application.Abstractions;
 using Aklena.Infrastructure.Identity;
 using Aklena.Infrastructure.Persistence;
@@ -9,6 +10,9 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 builder.Services.AddHealthChecks();
 
+builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<ProblemDetailsExceptionHandler>();
+
 builder.Services.AddDbContext<AppDbContext>((services, options) =>
     options.UseSqlServer(services.GetRequiredService<IConfiguration>().GetConnectionString("Default")));
 builder.Services.AddScoped<IAppDbContext>(services => services.GetRequiredService<AppDbContext>());
@@ -16,6 +20,10 @@ builder.Services.AddScoped<IAppDbContext>(services => services.GetRequiredServic
 builder.Services.AddAuth(builder.Configuration);
 
 var app = builder.Build();
+
+// First, so they cover everything that runs after them.
+app.UseExceptionHandler();
+app.UseStatusCodePages(); // gives empty 401, 403 and 404 responses a ProblemDetails body
 
 app.UseHttpsRedirection();
 

@@ -47,6 +47,29 @@ public class AuthTests(ApiFactory factory)
         Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
     }
 
+    [Fact]
+    public async Task Register_WhenRoleCannotBeAdded_SavesNoUser()
+    {
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var role = await db.Roles.AsNoTracking().SingleAsync(r => r.Name == "User");
+        var email = NewEmail();
+
+        await db.Roles.Where(r => r.Id == role.Id).ExecuteDeleteAsync();
+        try
+        {
+            var response = await RegisterAsync(email);
+
+            Assert.Equal(HttpStatusCode.InternalServerError, response.StatusCode);
+            Assert.False(await db.Users.AnyAsync(u => u.Email == email));
+        }
+        finally
+        {
+            db.Roles.Add(role);
+            await db.SaveChangesAsync();
+        }
+    }
+
     [Theory]
     [InlineData("not-an-email", Password, "Nour")]
     [InlineData("", Password, "Nour")]

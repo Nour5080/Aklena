@@ -19,15 +19,23 @@
 
 ---
 
+## 2026-12-11 — Errors
+**Phase / Task:** Phase 1 / Task 1.5
+**Done:** every error is now a ProblemDetails, including empty 401/403/404 responses. Unexpected errors return a plain 500 and are logged on the server. Register saves the user and the role in one transaction. Nour asked for the rest of Phase 1 to continue without waiting: one local commit per task, no push, no dev database changes, review afterwards.
+**Files changed:** `src/Aklena.Api/**`, `src/Aklena.Application/Common/*`, `tests/Aklena.Api.Tests/**`, `docs/*`
+**Tests:** 8 new tests failed first, then passed. `dotnet test`: 69 passed, 0 failed. Live check with a missing database: 500 without details, full error in the server log.
+**New decisions:** none
+**Issues / Blocked:** none
+**Next:** Task 1.6 — TheMealDB client.
+
 ## 2026-12-11 — Auth
 **Phase / Task:** Phase 1 / Task 1.4
 **Done:** register and login, 7-day JWT (`sub`, `role`), account lockout, `AdminSeeder` at startup, `SeedRoles` migration (**created, not applied to the dev database**). Nour applied `InitialCatalog` to the dev database. The API does not start without a strong `Jwt:Key`.
 **Files changed:** `src/Aklena.Api/**`, `src/Aklena.Infrastructure/**`, `tests/Aklena.Api.Tests/**`, `README.md`, `docs/*`
 **Tests:** 17 auth tests failed first, then passed. `dotnet test`: 60 passed, 0 failed. Live check on `Aklena_Tests`: 201, 409, 400, 200 and 401 as specified.
-**New decisions:** D-36 (Needs Decision)
+**New decisions:** D-36 (Approved)
 **Issues / Blocked:** `Microsoft.Bcl.Cryptography` is pinned to 10.0.16 (CVE-2026-128145); the local .NET runtime 10.0.12 has the same issue and should be updated to 10.0.16. A token stays valid until it expires, even if the user's role changes. LocalDB can be held by another terminal; it frees itself after about 5 idle minutes.
-Register saves the user and then adds the role; if the role is missing, the user stays without one (look at this in Task 1.5).
-**Next:** decide D-36, commit, apply `SeedRoles`, set user-secrets, then Task 1.5 — errors and validation.
+**Next:** apply `SeedRoles`, set user-secrets, then Task 1.5 — errors and validation.
 
 ## 2026-12-11 — Database
 **Phase / Task:** Phase 1 / Task 1.3

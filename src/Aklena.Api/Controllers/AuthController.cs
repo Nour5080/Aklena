@@ -1,5 +1,6 @@
 using Aklena.Api.Auth;
 using Aklena.Infrastructure.Identity;
+using Aklena.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 
@@ -10,7 +11,8 @@ namespace Aklena.Api.Controllers;
 public class AuthController(
     UserManager<AppUser> users,
     SignInManager<AppUser> signIn,
-    JwtTokenService tokens) : ControllerBase
+    JwtTokenService tokens,
+    AppDbContext db) : ControllerBase
 {
     [HttpPost("register")]
     public async Task<ActionResult<RegisterResponse>> Register(RegisterRequest request)
@@ -22,6 +24,9 @@ public class AuthController(
             DisplayName = request.DisplayName.Trim()
         };
 
+        // Two saves in one transaction: no user is left without a role if the second one fails.
+        await using var transaction = await db.Database.BeginTransactionAsync();
+
         var created = await users.CreateAsync(user, request.Password);
         if (!created.Succeeded)
             return RegisterFailed(created);
@@ -30,6 +35,7 @@ public class AuthController(
         if (!inRole.Succeeded)
             throw new InvalidOperationException("The new user could not be added to the User role.");
 
+        await transaction.CommitAsync();
         return StatusCode(StatusCodes.Status201Created, new RegisterResponse(user.Id));
     }
 
