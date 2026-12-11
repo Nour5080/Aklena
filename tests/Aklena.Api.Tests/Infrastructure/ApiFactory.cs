@@ -9,25 +9,38 @@ namespace Aklena.Api.Tests.Infrastructure;
 /// <summary>Runs the API against the test database, which is recreated once per test run (D-25).</summary>
 public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
-    private const string TestDatabase = "Aklena_Tests";
+    // Test-only values. Real ones live in user-secrets.
+    public const string AdminEmail = "admin@test.local";
+    public const string AdminPassword = "test-admin-password";
+    private const string JwtKey = "test-only-signing-key-not-used-anywhere-else";
 
-    protected override void ConfigureWebHost(IWebHostBuilder builder) =>
-        builder.UseSetting(
-            "ConnectionStrings:Default",
-            $@"Server=(localdb)\MSSQLLocalDB;Database={TestDatabase};Trusted_Connection=True;TrustServerCertificate=True");
+    private const string TestDatabase = "Aklena_Tests";
+    private const string ConnectionString =
+        $@"Server=(localdb)\MSSQLLocalDB;Database={TestDatabase};Trusted_Connection=True;TrustServerCertificate=True";
+
+    protected override void ConfigureWebHost(IWebHostBuilder builder)
+    {
+        builder.UseSetting("ConnectionStrings:Default", ConnectionString);
+        builder.UseSetting("Jwt:Key", JwtKey);
+        builder.UseSetting("Admin:Email", AdminEmail);
+        builder.UseSetting("Admin:Password", AdminPassword);
+    }
 
     public async Task InitializeAsync()
     {
+        // The API creates the admin when it starts, so the database must be ready before that.
+        var options = new DbContextOptionsBuilder<AppDbContext>().UseSqlServer(ConnectionString).Options;
+        await using (var db = new AppDbContext(options))
+        {
+            await db.Database.EnsureDeletedAsync();
+            await db.Database.MigrateAsync();
+        }
+
+        // Safety: the API under test must never point at another database.
         using var scope = Services.CreateScope();
-        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-
-        // Safety: never drop anything but the test database.
-        var database = db.Database.GetDbConnection().Database;
-        if (database != TestDatabase)
-            throw new InvalidOperationException($"Refusing to recreate database '{database}'.");
-
-        await db.Database.EnsureDeletedAsync();
-        await db.Database.MigrateAsync();
+        var apiDatabase = scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.GetDbConnection().Database;
+        if (apiDatabase != TestDatabase)
+            throw new InvalidOperationException($"Tests are pointing at database '{apiDatabase}'.");
     }
 
     Task IAsyncLifetime.DisposeAsync() => Task.CompletedTask;

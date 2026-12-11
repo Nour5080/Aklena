@@ -27,11 +27,26 @@ A web app that answers the daily household question: **"What do we eat today?"**
 Requires the .NET 10 SDK and SQL Server LocalDB. The tests create and recreate their own `Aklena_Tests` database.
 
 ```bash
+dotnet tool restore
 dotnet test
+```
+
+First run only: set the secrets (kept outside the repo) and create the database.
+
+```bash
+dotnet user-secrets set "Jwt:Key" "<random text, 32+ characters>" --project src/Aklena.Api
+dotnet user-secrets set "Admin:Email" "<admin email>" --project src/Aklena.Api
+dotnet user-secrets set "Admin:Password" "<8+ characters>" --project src/Aklena.Api
+dotnet ef database update --project src/Aklena.Infrastructure --startup-project src/Aklena.Api
+```
+
+Then start the API:
+
+```bash
 dotnet run --project src/Aklena.Api --launch-profile http
 ```
 
-Then open <http://localhost:5095/health>. It should return `Healthy`.
+Open <http://localhost:5095/health>. It should return `Healthy`.
 
 ## Docs
 

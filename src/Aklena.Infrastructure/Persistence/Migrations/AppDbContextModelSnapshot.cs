@@ -1800,6 +1800,22 @@ namespace Aklena.Infrastructure.Persistence.Migrations
                         .HasFilter("[NormalizedName] IS NOT NULL");
 
                     b.ToTable("AspNetRoles", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("7b0f3c52-5a0e-4d0c-9a53-3f1a4c1f0a01"),
+                            ConcurrencyStamp = "7b0f3c52-5a0e-4d0c-9a53-3f1a4c1f0a01",
+                            Name = "Admin",
+                            NormalizedName = "ADMIN"
+                        },
+                        new
+                        {
+                            Id = new Guid("7b0f3c52-5a0e-4d0c-9a53-3f1a4c1f0a02"),
+                            ConcurrencyStamp = "7b0f3c52-5a0e-4d0c-9a53-3f1a4c1f0a02",
+                            Name = "User",
+                            NormalizedName = "USER"
+                        });
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>

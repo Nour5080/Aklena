@@ -18,7 +18,7 @@
 ## Phase status
 | Phase | Status |
 |---|---|
-| 1. Foundation + catalog | **In Progress** (Task 1.3) |
+| 1. Foundation + catalog | **In Progress** (Task 1.4) |
 | 2. Taste & ranking | Pending |
 | 3. Content & filters | Pending |
 | 4. Party | Pending |
@@ -89,20 +89,20 @@ client/                     (React + TS + Vite)
   - `Normalize("مَكرونة") == "مكرونه"`, `Normalize("إبراهيم") == "ابراهيم"`, `Normalize("  Béchamel  Pasta ") == "béchamel pasta"`
 - [x] Implement → pass → Commit: `feat(domain): catalog entities and rules`
 
-### Task 1.3: Database — In Progress (built and tested; waiting for commit and approval to apply the migration)
+### Task 1.3: Database — Completed
 **Produces:** `AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>, Guid>, IAppDbContext` with `DbSet<Dish> Dishes`, `DbSet<Cuisine> Cuisines`.
 - [x] Configurations: `NameAr`/`NameEn` max 200; `SearchText` max 500 + index; **unique filtered index on `ExternalId` (not null)**; enums stored as strings.
 - [x] `CuisineSeed` via `HasData`: all TheMealDB areas with Arabic name + region. **Verify the list against `list.php?a=list` before writing.**
-- [ ] `dotnet ef migrations add InitialCatalog` → **STOP: ask Nour before `database update`.**
-- [ ] Test `DbContext_CanSaveAndLoadDish` (on `Aklena_Tests`) → Commit: `feat(infra): db context, seed, initial migration`
+- [x] `dotnet ef migrations add InitialCatalog` → **STOP: ask Nour before `database update`.** Applied by Nour on 2026-12-11.
+- [x] Test `DbContext_CanSaveAndLoadDish` (on `Aklena_Tests`) → Commit: `feat(infra): db context, seed, initial migration`
 
-### Task 1.4: Auth — Pending
+### Task 1.4: Auth — In Progress (built and tested; waiting for D-36, review, commit, and approval to apply `SeedRoles`)
 **Produces:**
 - `POST /api/auth/register {email, password, displayName}` → 201 `{userId}` · 409 duplicate email · 400 invalid
 - `POST /api/auth/login {email, password}` → 200 `{accessToken, expiresAtUtc}` · 401
 - JWT claims `sub`, `role`; lifetime 7 days; key from user-secrets.
 - `AdminSeeder`: creates admin from `Admin:Email` / `Admin:Password` (user-secrets) if missing.
-- [ ] Tests: `Register_Returns201`, `Register_DuplicateEmail_Returns409`, `Login_WrongPassword_Returns401`, `Login_ReturnsTokenWithRole`
+- [x] Tests: `Register_Returns201`, `Register_DuplicateEmail_Returns409`, `Login_WrongPassword_Returns401`, `Login_ReturnsTokenWithRole`
 - [ ] Commit: `feat(auth): identity and jwt`
 
 ### Task 1.5: Errors & validation — Pending

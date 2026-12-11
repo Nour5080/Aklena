@@ -19,6 +19,16 @@
 
 ---
 
+## 2026-12-11 — Auth
+**Phase / Task:** Phase 1 / Task 1.4
+**Done:** register and login, 7-day JWT (`sub`, `role`), account lockout, `AdminSeeder` at startup, `SeedRoles` migration (**created, not applied to the dev database**). Nour applied `InitialCatalog` to the dev database. The API does not start without a strong `Jwt:Key`.
+**Files changed:** `src/Aklena.Api/**`, `src/Aklena.Infrastructure/**`, `tests/Aklena.Api.Tests/**`, `README.md`, `docs/*`
+**Tests:** 17 auth tests failed first, then passed. `dotnet test`: 60 passed, 0 failed. Live check on `Aklena_Tests`: 201, 409, 400, 200 and 401 as specified.
+**New decisions:** D-36 (Needs Decision)
+**Issues / Blocked:** `Microsoft.Bcl.Cryptography` is pinned to 10.0.16 (CVE-2026-128145); the local .NET runtime 10.0.12 has the same issue and should be updated to 10.0.16. A token stays valid until it expires, even if the user's role changes. LocalDB can be held by another terminal; it frees itself after about 5 idle minutes.
+Register saves the user and then adds the role; if the role is missing, the user stays without one (look at this in Task 1.5).
+**Next:** decide D-36, commit, apply `SeedRoles`, set user-secrets, then Task 1.5 — errors and validation.
+
 ## 2026-12-11 — Database
 **Phase / Task:** Phase 1 / Task 1.3
 **Done:** `AppDbContext` (Identity + catalog), configurations, 195 seeded cuisines, `InitialCatalog` migration (**created, not applied to the dev database**). `SearchText` is refreshed on every save. `AppUser.DisplayName` added now so Task 1.4 needs no extra migration. `dotnet-ef` is a local tool (`dotnet-tools.json`); run `dotnet tool restore` after cloning.
