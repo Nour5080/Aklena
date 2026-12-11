@@ -19,6 +19,15 @@
 
 ---
 
+## 2026-12-11 — Admin review
+**Phase / Task:** Phase 1 / Task 1.8
+**Done:** list, get, create, update, publish, reject and return-to-review, all Admin only. A published dish cannot lose its Arabic name (FR-04). Dates are returned with a UTC mark. Enums are sent as names.
+**Files changed:** `src/**`, `tests/**`, `docs/*`
+**Tests:** 30 new tests; 29 failed first (the 404 one passed because the route did not exist), then all passed. `dotnet test`: 122 passed, 0 failed. No schema change.
+**New decisions:** D-33 implemented as recommended; Nour to confirm.
+**Issues / Blocked:** none
+**Next:** Task 1.9 — public browse.
+
 ## 2026-12-11 — Import
 **Phase / Task:** Phase 1 / Task 1.7
 **Done:** `POST /api/admin/imports/themealdb` (Admin only). New meals become `PendingReview` dishes; known ones are skipped; a failed meal is reported and the rest continue. Non-https images and non-YouTube videos are dropped, not stored.

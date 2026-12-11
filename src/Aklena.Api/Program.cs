@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using Aklena.Api.Auth;
 using Aklena.Api.ErrorHandling;
 using Aklena.Application.Abstractions;
@@ -9,7 +10,9 @@ using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllers();
+// Enums travel as names ("Quick"), not numbers.
+builder.Services.AddControllers().AddJsonOptions(options =>
+    options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter(allowIntegerValues: false)));
 builder.Services.AddHealthChecks();
 
 builder.Services.AddProblemDetails();
@@ -26,6 +29,7 @@ builder.Services.AddHttpClient<IMealSource, TheMealDbClient>((services, http) =>
 });
 
 builder.Services.AddScoped<ImportService>();
+builder.Services.AddScoped<DishAdminService>();
 
 builder.Services.AddAuth(builder.Configuration);
 

@@ -24,7 +24,7 @@ public class DishConfiguration : IEntityTypeConfiguration<Dish>
         // Blocks importing the same meal twice, while admin dishes (null) stay unlimited.
         builder.HasIndex(d => d.ExternalId).IsUnique().HasFilter("[ExternalId] IS NOT NULL");
 
-        builder.HasOne<Cuisine>()
+        builder.HasOne(d => d.Cuisine)
             .WithMany()
             .HasForeignKey(d => d.CuisineId)
             .OnDelete(DeleteBehavior.Restrict);

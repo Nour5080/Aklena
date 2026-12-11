@@ -18,7 +18,7 @@
 ## Phase status
 | Phase | Status |
 |---|---|
-| 1. Foundation + catalog | **In Progress** (Task 1.8) |
+| 1. Foundation + catalog | **In Progress** (Task 1.9) |
 | 2. Taste & ranking | Pending |
 | 3. Content & filters | Pending |
 | 4. Party | Pending |
@@ -126,7 +126,7 @@ client/                     (React + TS + Vite)
 - [x] Tests (fake `IMealSource`): `Import_CreatesPendingDishes`, `Import_SameAreaTwice_SkipsExisting`, `Import_WhenUpstreamFails_Returns502`, `Import_UnknownArea_Returns400`, `Import_AsUser_Returns403`
 - [x] Commit: `feat(catalog): themealdb import`
 
-### Task 1.8: Admin review — Pending
+### Task 1.8: Admin review — Completed
 **Produces** (all [Admin]):
 - `GET /api/admin/dishes?status=PendingReview&page&pageSize` → `PagedResult<AdminDishDto>`
 - `GET /api/admin/dishes/{id}` → `AdminDishDto` / 404
@@ -134,9 +134,10 @@ client/                     (React + TS + Vite)
 - `PUT /api/admin/dishes/{id}` → 204
 - `POST /api/admin/dishes/{id}/publish` → 204 / 400 if `NameAr` missing
 - `POST /api/admin/dishes/{id}/reject` → 204
+- `POST /api/admin/dishes/{id}/return-to-review` → 204 / 400 if not rejected (D-33)
 - `UpsertDishRequest`: `NameAr` (max 200), `NameEn` (required, max 200), descriptions/instructions (max 8000), `CuisineId`, `VideoUrl`, `ImageUrl`, `PrepMinutes` (1–1440), `Effort`.
-- [ ] Tests: `Publish_WithoutNameAr_Returns400`, `Publish_ThenVisibleInPublicList`, `Create_InvalidVideoUrl_Returns400`, `AdminEndpoints_AsUser_Return403`, `AdminEndpoints_Anonymous_Return401`
-- [ ] Commit: `feat(catalog): admin review`
+- [x] Tests (`Publish_ThenVisibleInPublicList` is in Task 1.9, where the public list exists): `Publish_WithoutNameAr_Returns400`, `Publish_ThenVisibleInPublicList`, `Create_InvalidVideoUrl_Returns400`, `AdminEndpoints_AsUser_Return403`, `AdminEndpoints_Anonymous_Return401`
+- [x] Commit: `feat(catalog): admin review`
 
 ### Task 1.9: Public browse — Pending
 **Produces** (anonymous allowed):

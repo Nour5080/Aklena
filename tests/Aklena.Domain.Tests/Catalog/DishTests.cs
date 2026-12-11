@@ -70,6 +70,29 @@ public class DishTests
     }
 
     [Fact]
+    public void ReturnToReview_FromRejected_AllowsPublishingAgain()
+    {
+        var dish = PendingDish();
+        dish.Reject();
+
+        dish.ReturnToReview();
+        dish.Publish(Now);
+
+        Assert.Equal(DishStatus.Published, dish.Status);
+    }
+
+    [Fact]
+    public void ReturnToReview_WhenPublished_Throws()
+    {
+        var dish = PendingDish();
+        dish.Publish(Now);
+
+        Assert.Throws<DomainException>(dish.ReturnToReview);
+
+        Assert.Equal(DishStatus.Published, dish.Status);
+    }
+
+    [Fact]
     public void SetVideoUrl_Invalid_ThrowsAndKeepsOldUrl()
     {
         var dish = PendingDish();

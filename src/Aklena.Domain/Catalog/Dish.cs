@@ -15,6 +15,7 @@ public class Dish
     public string? InstructionsAr { get; set; }
     public string? InstructionsEn { get; set; }
     public int CuisineId { get; set; }
+    public Cuisine? Cuisine { get; private set; }
     public string? VideoUrl { get; private set; }
     public string? ImageUrl { get; set; }
     public int? PrepMinutes { get; set; }
@@ -44,6 +45,15 @@ public class Dish
     {
         Status = DishStatus.Rejected;
         PublishedAtUtc = null;
+    }
+
+    /// <summary>Undoes a mistaken reject (D-33).</summary>
+    public void ReturnToReview()
+    {
+        if (Status != DishStatus.Rejected)
+            throw new DomainException("Only a rejected dish can return to review.");
+
+        Status = DishStatus.PendingReview;
     }
 
     /// <summary>Sets the video link; null removes it.</summary>
