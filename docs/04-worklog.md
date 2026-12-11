@@ -19,6 +19,16 @@
 
 ---
 
+## 2026-12-11 — React browse
+**Phase / Task:** Phase 1 / Task 1.10
+**Done:** Arabic, right-to-left web client: browse (region, country, search, paging kept in the address), dish page with the YouTube player, login and register. The API accepts calls from the client address in config only (CORS).
+**Files changed:** `client/**`, `src/Aklena.Api/{Program.cs,appsettings.Development.json}`, `tests/Aklena.Api.Tests/CorsTests.cs`, `README.md`, `docs/*`
+**Tests:** 5 CORS tests; 4 failed first, then all passed. `dotnet test`: 148 passed, 0 failed. `npm run build` and `npm run lint` clean. The client has no automated tests yet. Checked by hand in a browser (desktop and phone size) on 38 real dishes in `Aklena_Tests`: filters, Arabic search, dish page, video, missing dish, wrong password, register.
+**New decisions:** none. Added packages: `react-router-dom` (pages), `@fontsource/*` (fonts served by us, no outside request).
+**Trade-off:** the token is in `localStorage`. Any script running on the page could read it, so no third-party scripts may be added without revisiting this.
+**Issues / Blocked:** one meal failed to import because TheMealDB took more than 10 s; importing again added only that one. Its images can also load slowly.
+**Next:** Task 1.11 — React admin.
+
 ## 2026-12-11 — Public browse
 **Phase / Task:** Phase 1 / Task 1.9
 **Done:** cuisines, dish list (region, cuisine, search, paging) and dish details, open to visitors. Only published dishes are ever returned.

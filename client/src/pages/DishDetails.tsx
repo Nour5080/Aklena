@@ -1,0 +1,77 @@
+import { Link, useParams } from 'react-router-dom'
+import { errorMessage } from '../api/client'
+import type { DishDetails as Dish } from '../api/types'
+import { useApi } from '../api/useApi'
+import { DishImage } from '../components/DishImage'
+import { ErrorMessage, Loading } from '../components/Message'
+import { effortLabels, minutesLabel } from '../labels'
+import { youtubeId } from '../youtube'
+
+export function DishDetails() {
+  const { id } = useParams()
+  const { data: dish, error, loading, reload } = useApi<Dish>(`/api/dishes/${id}`)
+
+  if (loading) return <Loading />
+  if (!dish) {
+    return (
+      <ErrorMessage onRetry={reload}>
+        {errorMessage(error, { 404: 'الطبق ده مش موجود أو مابقاش منشور.' })}
+      </ErrorMessage>
+    )
+  }
+
+  const videoId = dish.videoUrl && youtubeId(dish.videoUrl)
+
+  return (
+    <article className="dish">
+      <header className="dish-head">
+        <DishImage url={dish.imageUrl} name={dish.nameAr} />
+        <div>
+          <h1>{dish.nameAr}</h1>
+          <p className="dish-name-en" lang="en" dir="ltr">{dish.nameEn}</p>
+          <dl className="facts">
+            <div>
+              <dt>المطبخ</dt>
+              <dd><Link to={`/?cuisineId=${dish.cuisineId}`}>{dish.cuisineNameAr}</Link></dd>
+            </div>
+            {dish.prepMinutes && <div><dt>الوقت</dt><dd>{minutesLabel(dish.prepMinutes)}</dd></div>}
+            {dish.effort && <div><dt>المجهود</dt><dd>{effortLabels[dish.effort]}</dd></div>}
+          </dl>
+          <BilingualText ar={dish.descriptionAr} en={dish.descriptionEn} />
+        </div>
+      </header>
+
+      {(dish.instructionsAr ?? dish.instructionsEn) && (
+        <section>
+          <h2>طريقة العمل</h2>
+          <BilingualText ar={dish.instructionsAr} en={dish.instructionsEn} />
+        </section>
+      )}
+
+      {dish.videoUrl && (
+        <section>
+          <h2>الفيديو</h2>
+          {videoId ? (
+            <iframe
+              className="video"
+              src={`https://www.youtube-nocookie.com/embed/${videoId}`}
+              title={`فيديو تحضير ${dish.nameAr}`}
+              loading="lazy"
+              referrerPolicy="strict-origin-when-cross-origin"
+              allowFullScreen
+            />
+          ) : (
+            <a href={dish.videoUrl} target="_blank" rel="noreferrer">افتح الفيديو على YouTube</a>
+          )}
+        </section>
+      )}
+    </article>
+  )
+}
+
+/** Arabic when we have it, otherwise the English text in its own direction. */
+function BilingualText({ ar, en }: { ar: string | null; en: string | null }) {
+  if (ar) return <p className="long-text">{ar}</p>
+  if (en) return <p className="long-text" lang="en" dir="ltr">{en}</p>
+  return null
+}

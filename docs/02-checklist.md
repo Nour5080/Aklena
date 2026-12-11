@@ -18,7 +18,7 @@
 ## Phase status
 | Phase | Status |
 |---|---|
-| 1. Foundation + catalog | **In Progress** (Task 1.10) |
+| 1. Foundation + catalog | **In Progress** (Task 1.11) |
 | 2. Taste & ranking | Pending |
 | 3. Content & filters | Pending |
 | 4. Party | Pending |
@@ -148,13 +148,13 @@ client/                     (React + TS + Vite)
 - [x] Tests: `List_OnlyPublished`, `Filter_ByRegion_Asian`, `Search_IgnoresTaMarbutaAndHamza`, `Search_English_CaseInsensitive`, `Details_PendingDish_Returns404`, `PageSize_Over50_Clamped`
 - [x] Commit: `feat(catalog): public browse`
 
-### Task 1.10: React — browse — Pending
+### Task 1.10: React — browse — Completed
 **Files:** `client/` (Vite + TS), `src/api/client.ts`, `src/pages/{Login,Register,Browse,DishDetails}.tsx`
-- [ ] `<html dir="rtl" lang="ar">`; API CORS allows dev origin only (from config).
-- [ ] Browse: cards, region + country filter, search box, paging.
-- [ ] Dish details: names, cuisine, instructions, time, YouTube embed via `youtube-nocookie.com`.
-- [ ] Login/Register; token in `localStorage` (accepted for now; trade-off noted in worklog).
-- [ ] Manual check on real dishes → Commit: `feat(client): browse and auth pages`
+- [x] `<html dir="rtl" lang="ar">`; API CORS allows dev origin only (from config).
+- [x] Browse: cards, region + country filter, search box, paging.
+- [x] Dish details: names, cuisine, instructions, time, YouTube embed via `youtube-nocookie.com`.
+- [x] Login/Register; token in `localStorage` (accepted for now; trade-off noted in worklog).
+- [x] Manual check on real dishes → Commit: `feat(client): browse and auth pages`
 
 ### Task 1.11: React — admin — Pending
 **Files:** `src/pages/admin/{Import,PendingList,EditDish}.tsx`; role-guarded routes.

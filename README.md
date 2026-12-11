@@ -20,11 +20,12 @@ A web app that answers the daily household question: **"What do we eat today?"**
 | `src/Aklena.Application` | Use cases, DTOs, interfaces | Domain |
 | `src/Aklena.Infrastructure` | Database and external services | Application |
 | `src/Aklena.Api` | HTTP endpoints | Application, Infrastructure |
+| `client` | Web client (React) | calls the API |
 | `tests/*` | Unit and integration tests | project under test |
 
 ## Run
 
-Requires the .NET 10 SDK and SQL Server LocalDB. The tests create and recreate their own `Aklena_Tests` database.
+Requires the .NET 10 SDK, SQL Server LocalDB and Node.js 24. The tests create and recreate their own `Aklena_Tests` database.
 
 ```bash
 dotnet tool restore
@@ -47,6 +48,16 @@ dotnet run --project src/Aklena.Api --launch-profile http
 ```
 
 Open <http://localhost:5095/health>. It should return `Healthy`.
+
+Then, in a second terminal, start the web client and open <http://localhost:5173>:
+
+```bash
+cd client
+npm install
+npm run dev
+```
+
+The client calls `http://localhost:5095`. Set `VITE_API_URL` to use another address.
 
 ## Docs
 
