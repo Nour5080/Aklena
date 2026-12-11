@@ -24,7 +24,7 @@ A web app that answers the daily household question: **"What do we eat today?"**
 
 ## Run
 
-Requires the .NET 10 SDK.
+Requires the .NET 10 SDK and SQL Server LocalDB. The tests create and recreate their own `Aklena_Tests` database.
 
 ```bash
 dotnet test

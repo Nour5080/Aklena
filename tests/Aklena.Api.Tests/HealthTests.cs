@@ -1,9 +1,10 @@
 using System.Net;
-using Microsoft.AspNetCore.Mvc.Testing;
+using Aklena.Api.Tests.Infrastructure;
 
 namespace Aklena.Api.Tests;
 
-public class HealthTests(WebApplicationFactory<Program> factory) : IClassFixture<WebApplicationFactory<Program>>
+[Collection(ApiCollection.Name)]
+public class HealthTests(ApiFactory factory)
 {
     [Fact]
     public async Task Health_Returns200()

@@ -19,6 +19,15 @@
 
 ---
 
+## 2026-12-11 — Database
+**Phase / Task:** Phase 1 / Task 1.3
+**Done:** `AppDbContext` (Identity + catalog), configurations, 195 seeded cuisines, `InitialCatalog` migration (**created, not applied to the dev database**). `SearchText` is refreshed on every save. `AppUser.DisplayName` added now so Task 1.4 needs no extra migration. `dotnet-ef` is a local tool (`dotnet-tools.json`); run `dotnet tool restore` after cloning.
+**Files changed:** `dotnet-tools.json`, `src/Aklena.Application/**`, `src/Aklena.Infrastructure/**`, `src/Aklena.Api/**`, `tests/Aklena.Api.Tests/**`, `README.md`, `docs/*`
+**Tests:** 6 database tests failed first (no tables), then passed. `dotnet test`: 43 passed, 0 failed. `dotnet build`: 0 warnings, 0 errors. The suite recreates `Aklena_Tests` on each run and refuses to touch any other database.
+**New decisions:** D-34, D-35 (Approved)
+**Issues / Blocked:** packages are 10.0.16 because 10.0.12 has known vulnerabilities (NuGet audit). TheMealDB's `strArea` is often null or inconsistent; Task 1.6 should read `strCountry`. Only 63 of the 195 countries have meals today, so Task 1.9 should consider listing only cuisines with published dishes. `DateTime` values load from SQL Server without a UTC kind; handle this before any date is returned by the API.
+**Next:** commit, apply the migration, then Task 1.4 — auth.
+
 ## 2026-12-11 — Catalog domain
 **Phase / Task:** Phase 1 / Task 1.2
 **Done:** `Dish`, `Cuisine` and enums; publish/reject rules; `ArabicNormalizer`; `VideoUrl`; `DomainException`. `Status`, `VideoUrl`, `SearchText` and `PublishedAtUtc` have private setters, so they change only through the `Dish` methods. `Reject()` also works on a published dish and clears `PublishedAtUtc`.

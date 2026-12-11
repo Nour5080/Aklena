@@ -18,7 +18,7 @@
 ## Phase status
 | Phase | Status |
 |---|---|
-| 1. Foundation + catalog | **In Progress** (Task 1.2) |
+| 1. Foundation + catalog | **In Progress** (Task 1.3) |
 | 2. Taste & ranking | Pending |
 | 3. Content & filters | Pending |
 | 4. Party | Pending |
@@ -73,7 +73,7 @@ client/                     (React + TS + Vite)
 - [x] Failing test `Health_Returns200` → `app.MapHealthChecks("/health")` → passes.
 - [x] Commit (prepared): `chore: scaffold solution`
 
-### Task 1.2: Catalog domain — In Progress (built and tested; waiting for review and commit)
+### Task 1.2: Catalog domain — Completed
 **Produces:**
 - `enum DishStatus { PendingReview, Published, Rejected }`, `enum DishSource { Admin, TheMealDb }`, `enum Effort { Quick, Normal, Feast }`
 - `enum Region { MiddleEastern, Asian, European, African, American, LatinAmerican, Other }`
@@ -87,12 +87,12 @@ client/                     (React + TS + Vite)
   - `Publish_WithoutNameAr_Throws`, `Publish_FromPending_SetsStatusAndDate`, `Publish_WhenAlreadyPublished_Throws`
   - `VideoUrl_AcceptsYoutubeHosts` (4 hosts), `VideoUrl_Rejects` (`"http://youtube.com/x"`, `"https://evil.com"`, `"javascript:alert(1)"`, `"https://youtube.com.evil.com"`)
   - `Normalize("مَكرونة") == "مكرونه"`, `Normalize("إبراهيم") == "ابراهيم"`, `Normalize("  Béchamel  Pasta ") == "béchamel pasta"`
-- [ ] Implement → pass → Commit: `feat(domain): catalog entities and rules`
+- [x] Implement → pass → Commit: `feat(domain): catalog entities and rules`
 
-### Task 1.3: Database — Pending
+### Task 1.3: Database — In Progress (built and tested; waiting for commit and approval to apply the migration)
 **Produces:** `AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>, Guid>, IAppDbContext` with `DbSet<Dish> Dishes`, `DbSet<Cuisine> Cuisines`.
-- [ ] Configurations: `NameAr`/`NameEn` max 200; `SearchText` max 500 + index; **unique filtered index on `ExternalId` (not null)**; enums stored as strings.
-- [ ] `CuisineSeed` via `HasData`: all TheMealDB areas with Arabic name + region. **Verify the list against `list.php?a=list` before writing.**
+- [x] Configurations: `NameAr`/`NameEn` max 200; `SearchText` max 500 + index; **unique filtered index on `ExternalId` (not null)**; enums stored as strings.
+- [x] `CuisineSeed` via `HasData`: all TheMealDB areas with Arabic name + region. **Verify the list against `list.php?a=list` before writing.**
 - [ ] `dotnet ef migrations add InitialCatalog` → **STOP: ask Nour before `database update`.**
 - [ ] Test `DbContext_CanSaveAndLoadDish` (on `Aklena_Tests`) → Commit: `feat(infra): db context, seed, initial migration`
 
@@ -113,6 +113,7 @@ client/                     (React + TS + Vite)
 ### Task 1.6: TheMealDB client — Pending
 **Produces:** `interface IMealSource { Task<IReadOnlyList<string>> GetMealIdsByAreaAsync(string area, CancellationToken ct); Task<MealDto?> GetMealAsync(string id, CancellationToken ct); }`
 `record MealDto(string Id, string Name, string Area, string? Instructions, string? ImageUrl, string? YoutubeUrl)`
+- `area` is the country name (D-34); `MealDto.Area` is read from `strCountry`, because `strArea` is often null.
 - Base URL `https://www.themealdb.com/api/json/v1/1/` from config; timeout 10 s; network error / 5xx → `UpstreamUnavailableException`; `"meals": null` → empty list / null (not an exception).
 - [ ] Tests with fake `HttpMessageHandler`: `GetMealIds_ParsesList`, `GetMealIds_NullMeals_ReturnsEmpty`, `GetMeal_MapsFields`, `ServerError_ThrowsUpstreamUnavailable`
 - [ ] Commit: `feat(infra): themealdb client`

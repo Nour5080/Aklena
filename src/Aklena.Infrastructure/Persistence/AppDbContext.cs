@@ -1,0 +1,47 @@
+using Aklena.Application.Abstractions;
+using Aklena.Domain.Catalog;
+using Aklena.Infrastructure.Identity;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
+
+namespace Aklena.Infrastructure.Persistence;
+
+public class AppDbContext(DbContextOptions<AppDbContext> options)
+    : IdentityDbContext<AppUser, IdentityRole<Guid>, Guid>(options), IAppDbContext
+{
+    public DbSet<Dish> Dishes => Set<Dish>();
+    public DbSet<Cuisine> Cuisines => Set<Cuisine>();
+
+    public override int SaveChanges(bool acceptAllChangesOnSuccess)
+    {
+        RefreshSearchTexts();
+        return base.SaveChanges(acceptAllChangesOnSuccess);
+    }
+
+    public override Task<int> SaveChangesAsync(
+        bool acceptAllChangesOnSuccess,
+        CancellationToken cancellationToken = default)
+    {
+        RefreshSearchTexts();
+        return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+    }
+
+    protected override void OnModelCreating(ModelBuilder builder)
+    {
+        base.OnModelCreating(builder);
+
+        builder.Entity<AppUser>().Property(u => u.DisplayName).HasMaxLength(100);
+        builder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
+    }
+
+    // Done here so no caller can save a new name and forget the search text.
+    private void RefreshSearchTexts()
+    {
+        foreach (var entry in ChangeTracker.Entries<Dish>())
+        {
+            if (entry.State is EntityState.Added or EntityState.Modified)
+                entry.Entity.RefreshSearchText();
+        }
+    }
+}
