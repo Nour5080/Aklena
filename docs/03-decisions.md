@@ -41,3 +41,4 @@
 | D-30 | 2026-12-11 | Work goes task by task; Nour reviews every task with full details before it is committed | Nour | Approved | — |
 | D-31 | 2026-12-11 | Repo docs and code in English | Nour | Approved | — |
 | D-32 | 2026-12-11 | **Git:** each commit fully prepared (files + message + exact commands); Nour runs commit/push himself. **No co-author or generated-by trailers in the repo or commit messages.** | Nour | Approved | — |
+| D-33 | 2026-12-11 | Dish lifecycle after reject. Built in Task 1.2, needs confirmation: `Reject()` also hides a published dish. Open: can a `Rejected` dish go back to `PendingReview`? Today it cannot, and re-import skips it because its `ExternalId` exists | Proposed | Needs Decision (before Task 1.8) | options: add a "return to review" action (a mistaken reject is recoverable) / keep reject final (simpler) |

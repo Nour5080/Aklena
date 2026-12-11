@@ -18,7 +18,7 @@
 ## Phase status
 | Phase | Status |
 |---|---|
-| 1. Foundation + catalog | **In Progress** (Task 1.1) |
+| 1. Foundation + catalog | **In Progress** (Task 1.2) |
 | 2. Taste & ranking | Pending |
 | 3. Content & filters | Pending |
 | 4. Party | Pending |
@@ -66,14 +66,14 @@ tests/Aklena.Api.Tests/     (integration: WebApplicationFactory, DB Aklena_Tests
 client/                     (React + TS + Vite)
 ```
 
-### Task 1.1: Solution & projects — In Progress (built and tested; waiting for review and commit)
+### Task 1.1: Solution & projects — Completed
 **Produces:** `GET /health` → 200.
-- [ ] `.gitignore` (dotnet + node), `README.md` (short). Nour runs `git init` (no remote yet).
+- [x] `.gitignore` (dotnet + node), `README.md` (short). Nour runs `git init`; remote: `github.com/Nour5080/Aklena`.
 - [x] 4 src projects + 2 test projects on `net10.0`. References one direction only: `Api → Application, Infrastructure`; `Infrastructure → Application`; `Application → Domain`; `Domain` → nothing.
 - [x] Failing test `Health_Returns200` → `app.MapHealthChecks("/health")` → passes.
-- [ ] Commit (prepared): `chore: scaffold solution`
+- [x] Commit (prepared): `chore: scaffold solution`
 
-### Task 1.2: Catalog domain — Pending
+### Task 1.2: Catalog domain — In Progress (built and tested; waiting for review and commit)
 **Produces:**
 - `enum DishStatus { PendingReview, Published, Rejected }`, `enum DishSource { Admin, TheMealDb }`, `enum Effort { Quick, Normal, Feast }`
 - `enum Region { MiddleEastern, Asian, European, African, American, LatinAmerican, Other }`
@@ -83,7 +83,7 @@ client/                     (React + TS + Vite)
   - `void Reject()`; `void SetVideoUrl(string? url)` (uses `VideoUrl.IsValid`, throws `DomainException` if invalid); `void RefreshSearchText()` = `Normalize(NameAr) + " " + Normalize(NameEn)`.
 - `static class ArabicNormalizer { string Normalize(string? s) }` — remove diacritics (U+064B–U+0652) and tatweel (U+0640); `أإآ→ا`; `ة→ه`; `ى→ي`; lowercase; collapse whitespace; trim.
 - `static class VideoUrl { bool IsValid(string? url) }`
-- [ ] Failing tests (`Aklena.Domain.Tests`):
+- [x] Failing tests (`Aklena.Domain.Tests`):
   - `Publish_WithoutNameAr_Throws`, `Publish_FromPending_SetsStatusAndDate`, `Publish_WhenAlreadyPublished_Throws`
   - `VideoUrl_AcceptsYoutubeHosts` (4 hosts), `VideoUrl_Rejects` (`"http://youtube.com/x"`, `"https://evil.com"`, `"javascript:alert(1)"`, `"https://youtube.com.evil.com"`)
   - `Normalize("مَكرونة") == "مكرونه"`, `Normalize("إبراهيم") == "ابراهيم"`, `Normalize("  Béchamel  Pasta ") == "béchamel pasta"`

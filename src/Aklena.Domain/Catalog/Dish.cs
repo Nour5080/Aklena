@@ -1,0 +1,59 @@
+using Aklena.Domain.Common;
+
+namespace Aklena.Domain.Catalog;
+
+public class Dish
+{
+    public Guid Id { get; set; }
+    public string? NameAr { get; set; }
+    public required string NameEn { get; set; }
+    public string? DescriptionAr { get; set; }
+    public string? DescriptionEn { get; set; }
+    public string? InstructionsAr { get; set; }
+    public string? InstructionsEn { get; set; }
+    public int CuisineId { get; set; }
+    public string? VideoUrl { get; private set; }
+    public string? ImageUrl { get; set; }
+    public int? PrepMinutes { get; set; }
+    public Effort? Effort { get; set; }
+    public DishStatus Status { get; private set; } = DishStatus.PendingReview;
+    public DishSource Source { get; set; }
+
+    /// <summary>The dish id in the external source; null for dishes added by the admin.</summary>
+    public string? ExternalId { get; set; }
+    public string SearchText { get; private set; } = "";
+    public DateTime CreatedAtUtc { get; set; }
+    public DateTime? PublishedAtUtc { get; private set; }
+
+    public void Publish(DateTime nowUtc)
+    {
+        if (Status != DishStatus.PendingReview)
+            throw new DomainException("Only a dish pending review can be published.");
+        if (string.IsNullOrWhiteSpace(NameAr))
+            throw new DomainException("NameAr is required to publish.");
+
+        Status = DishStatus.Published;
+        PublishedAtUtc = nowUtc;
+    }
+
+    /// <summary>Hides the dish from users, whether it was pending or already published.</summary>
+    public void Reject()
+    {
+        Status = DishStatus.Rejected;
+        PublishedAtUtc = null;
+    }
+
+    /// <summary>Sets the video link; null removes it.</summary>
+    public void SetVideoUrl(string? url)
+    {
+        // "Common." is needed: plain VideoUrl here means the property above.
+        if (url is not null && !Common.VideoUrl.IsValid(url))
+            throw new DomainException("Video URL must be an https YouTube link.");
+
+        VideoUrl = url;
+    }
+
+    /// <summary>Call after changing NameAr or NameEn, so search finds the new names.</summary>
+    public void RefreshSearchText() =>
+        SearchText = $"{ArabicNormalizer.Normalize(NameAr)} {ArabicNormalizer.Normalize(NameEn)}".Trim();
+}

@@ -19,6 +19,15 @@
 
 ---
 
+## 2026-12-11 — Catalog domain
+**Phase / Task:** Phase 1 / Task 1.2
+**Done:** `Dish`, `Cuisine` and enums; publish/reject rules; `ArabicNormalizer`; `VideoUrl`; `DomainException`. `Status`, `VideoUrl`, `SearchText` and `PublishedAtUtc` have private setters, so they change only through the `Dish` methods. `Reject()` also works on a published dish and clears `PublishedAtUtc`.
+**Files changed:** `src/Aklena.Domain/**`, `tests/Aklena.Domain.Tests/**`, `docs/02-checklist.md`, `docs/03-decisions.md`, `docs/04-worklog.md`
+**Tests:** 36 domain tests failed first (empty methods), then passed. `dotnet test`: 37 passed, 0 failed. `dotnet build`: 0 warnings, 0 errors.
+**New decisions:** D-33 (Needs Decision)
+**Issues / Blocked:** `RefreshSearchText()` must be called after a name changes; handle it in one place in Task 1.3 so it cannot be forgotten. `NameAr` can still be cleared on a published dish through its setter; Task 1.8 `PUT` must block that (FR-04). `VideoUrl.IsValid` accepts any YouTube path, so the embed in Task 1.10 must extract the video id, not embed the raw URL.
+**Next:** review + commit, then Task 1.3 — database.
+
 ## 2026-12-11 — Solution scaffold
 **Phase / Task:** Phase 1 / Task 1.1
 **Done:** `Aklena.sln` with 4 src + 2 test projects on `net10.0`, one-way references, `GET /health`, README. Template sample files removed (WeatherForecast, `Class1.cs`, `UnitTest1.cs`, `.http`).
