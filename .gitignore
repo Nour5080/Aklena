@@ -1,0 +1,30 @@
+# Local notes (never commit)
+*.local.md
+
+# .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+TestResults/
+*.db
+appsettings.*.local.json
+
+# Node / React
+node_modules/
+client/dist/
+client/.vite/
+*.local
+npm-debug.log*
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

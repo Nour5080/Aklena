@@ -1,0 +1,38 @@
+# Aklena (أكلنا)
+
+A web app that answers the daily household question: **"What do we eat today?"**
+
+- **Catalog:** dishes from many cuisines, in Arabic and English, reviewed before publishing.
+- **Personal ranking:** based on taste and how long ago you last ate each dish.
+- **Party mode:** the household picks together in a shared cart, and the host decides.
+
+> Status: Phase 1 (foundation + catalog) in progress. See [docs/02-checklist.md](docs/02-checklist.md).
+
+## Tech
+
+.NET 10 ASP.NET Core Web API · EF Core + SQL Server · Identity + JWT · SignalR · xUnit · React + TypeScript + Vite
+
+## Structure
+
+| Project | Responsibility | References |
+|---|---|---|
+| `src/Aklena.Domain` | Entities and business rules | nothing |
+| `src/Aklena.Application` | Use cases, DTOs, interfaces | Domain |
+| `src/Aklena.Infrastructure` | Database and external services | Application |
+| `src/Aklena.Api` | HTTP endpoints | Application, Infrastructure |
+| `tests/*` | Unit and integration tests | project under test |
+
+## Run
+
+Requires the .NET 10 SDK.
+
+```bash
+dotnet test
+dotnet run --project src/Aklena.Api --launch-profile http
+```
+
+Then open <http://localhost:5095/health>. It should return `Healthy`.
+
+## Docs
+
+[Requirements](docs/01-business-requirements.md) · [Design](docs/00-design.md) · [Decisions](docs/03-decisions.md) · [Checklist](docs/02-checklist.md) · [Work log](docs/04-worklog.md)
