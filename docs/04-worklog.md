@@ -19,6 +19,15 @@
 
 ---
 
+## 2026-12-11 — TheMealDB client
+**Phase / Task:** Phase 1 / Task 1.6
+**Done:** `IMealSource` and `TheMealDbClient`. Network errors, timeouts, error statuses (4xx too, for example rate limiting) and unexpected bodies all become `UpstreamUnavailableException` (502).
+**Files changed:** `src/Aklena.Application/**`, `src/Aklena.Infrastructure/MealDb/*`, `src/Aklena.Api/Program.cs`, `src/Aklena.Api/appsettings.json`, `tests/Aklena.Api.Tests/MealDb/*`, `docs/*`
+**Tests:** 13 new tests failed first, then passed. `dotnet test`: 82 passed, 0 failed.
+**New decisions:** none
+**Issues / Blocked:** none
+**Next:** Task 1.7 — import.
+
 ## 2026-12-11 — Errors
 **Phase / Task:** Phase 1 / Task 1.5
 **Done:** every error is now a ProblemDetails, including empty 401/403/404 responses. Unexpected errors return a plain 500 and are logged on the server. Register saves the user and the role in one transaction. Nour asked for the rest of Phase 1 to continue without waiting: one local commit per task, no push, no dev database changes, review afterwards.

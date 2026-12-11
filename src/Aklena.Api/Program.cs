@@ -2,6 +2,7 @@ using Aklena.Api.Auth;
 using Aklena.Api.ErrorHandling;
 using Aklena.Application.Abstractions;
 using Aklena.Infrastructure.Identity;
+using Aklena.Infrastructure.MealDb;
 using Aklena.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 
@@ -16,6 +17,12 @@ builder.Services.AddExceptionHandler<ProblemDetailsExceptionHandler>();
 builder.Services.AddDbContext<AppDbContext>((services, options) =>
     options.UseSqlServer(services.GetRequiredService<IConfiguration>().GetConnectionString("Default")));
 builder.Services.AddScoped<IAppDbContext>(services => services.GetRequiredService<AppDbContext>());
+
+builder.Services.AddHttpClient<IMealSource, TheMealDbClient>((services, http) =>
+{
+    http.BaseAddress = new Uri(services.GetRequiredService<IConfiguration>()["MealDb:BaseUrl"]!);
+    http.Timeout = TimeSpan.FromSeconds(10);
+});
 
 builder.Services.AddAuth(builder.Configuration);
 

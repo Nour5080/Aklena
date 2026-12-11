@@ -18,7 +18,7 @@
 ## Phase status
 | Phase | Status |
 |---|---|
-| 1. Foundation + catalog | **In Progress** (Task 1.6) |
+| 1. Foundation + catalog | **In Progress** (Task 1.7) |
 | 2. Taste & ranking | Pending |
 | 3. Content & filters | Pending |
 | 4. Party | Pending |
@@ -110,13 +110,13 @@ client/                     (React + TS + Vite)
 - [x] Tests: `DomainException_MapsTo400ProblemDetails`, `Unhandled_MapsTo500WithoutDetails`
 - [x] Commit: `feat(api): problem details error handling`
 
-### Task 1.6: TheMealDB client — Pending
+### Task 1.6: TheMealDB client — Completed
 **Produces:** `interface IMealSource { Task<IReadOnlyList<string>> GetMealIdsByAreaAsync(string area, CancellationToken ct); Task<MealDto?> GetMealAsync(string id, CancellationToken ct); }`
 `record MealDto(string Id, string Name, string Area, string? Instructions, string? ImageUrl, string? YoutubeUrl)`
 - `area` is the country name (D-34); `MealDto.Area` is read from `strCountry`, because `strArea` is often null.
 - Base URL `https://www.themealdb.com/api/json/v1/1/` from config; timeout 10 s; network error / 5xx → `UpstreamUnavailableException`; `"meals": null` → empty list / null (not an exception).
-- [ ] Tests with fake `HttpMessageHandler`: `GetMealIds_ParsesList`, `GetMealIds_NullMeals_ReturnsEmpty`, `GetMeal_MapsFields`, `ServerError_ThrowsUpstreamUnavailable`
-- [ ] Commit: `feat(infra): themealdb client`
+- [x] Tests with fake `HttpMessageHandler`: `GetMealIds_ParsesList`, `GetMealIds_NullMeals_ReturnsEmpty`, `GetMeal_MapsFields`, `ServerError_ThrowsUpstreamUnavailable`
+- [x] Commit: `feat(infra): themealdb client`
 
 ### Task 1.7: Import — Pending
 **Produces:** `POST /api/admin/imports/themealdb {area}` [Admin] → 200 `ImportResultDto(int Imported, int Skipped, int Failed, IReadOnlyList<string> Errors)`
