@@ -19,13 +19,21 @@
 
 ---
 
+## 2026-12-11 — Phase 1 checks
+**Phase / Task:** Phase 1 / Task 1.12
+**Done:** final checks. Tasks 1.5–1.11 were built and committed locally while Nour was away, on Nour's instruction; none is reviewed yet.
+**Tests:** `dotnet test`: 148 passed (38 domain, 110 API), 0 failed. `npm run build` and `npm run lint` clean. No known vulnerable NuGet or npm packages.
+**Manual flow (on `Aklena_Tests`, not the dev database):** imported Egypt, Japan and Italy. Shakshuka went through the admin pages from start to end: stopped without an Arabic name, named, published, then found by searching `شكشوكه`. Nine other dishes (four Egyptian) were named and published by a script calling the API, not through the pages.
+**Needs Decision:** D-33 and D-37 (both implemented); Phase 1 demo and Phase 2 approval.
+**Next:** Nour reviews and pushes, then the demo.
+
 ## 2026-12-11 — React admin
 **Phase / Task:** Phase 1 / Task 1.11
 **Done:** admin pages: import by country, dishes by status, and one form to add, edit, publish, reject and return to review. Visitors are sent to login and normal users to the home page; the API enforces the role either way.
 **Files changed:** `client/src/**`, `docs/*`
 **Tests:** no new API code. `npm run build` and `npm run lint` clean. Checked by hand in a browser on `Aklena_Tests`: publishing without an Arabic name is stopped, a published dish is found by Arabic search, reject and return work, a fake YouTube address is refused, importing twice adds nothing new.
 **New decisions:** none. The list page covers all three statuses, so it is named `DishList` instead of `PendingList`.
-**Issues / Blocked:** leaving the import page before it finishes cancels the import and saves nothing.
+**Issues / Blocked:** closing or reloading the browser tab during an import cancels it and nothing is saved. Moving to another page inside the app does not cancel it.
 **Next:** Task 1.12 — phase close.
 
 ## 2026-12-11 — React browse

@@ -18,7 +18,7 @@
 ## Phase status
 | Phase | Status |
 |---|---|
-| 1. Foundation + catalog | **In Progress** (Task 1.12) |
+| 1. Foundation + catalog | **Needs Decision** (Task 1.12: demo + Phase 2 approval) |
 | 2. Taste & ranking | Pending |
 | 3. Content & filters | Pending |
 | 4. Party | Pending |
@@ -162,9 +162,9 @@ client/                     (React + TS + Vite)
 - [x] Dish list by status → edit (Arabic name, prep minutes, effort) → publish/reject/return to review; add a new dish.
 - [x] Manual check → Commit: `feat(client): admin review pages`
 
-### Task 1.12: Phase close — Pending
-- [ ] `dotnet test` all green; `npm run build` clean.
-- [ ] Manual: import Egyptian → review 3 dishes → publish → visible in browse → Arabic search finds them.
+### Task 1.12: Phase close — Needs Decision
+- [x] `dotnet test` all green; `npm run build` clean.
+- [x] Manual (how it was done: worklog): import Egyptian → review 3 dishes → publish → visible in browse → Arabic search finds them.
 - [ ] Update `04-worklog.md` + checkboxes → **demo to Nour → wait for Phase 2 approval.**
 
 ---

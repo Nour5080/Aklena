@@ -40,11 +40,13 @@ public class AdminDishesTests(ApiFactory factory)
     [Fact]
     public async Task Dates_AreReturnedAsUtc()
     {
-        var id = await PendingDishAsync();
+        var id = await PendingDishAsync("كشري");
+        await PostAsync(id, "publish");
 
         var json = await _admin.GetStringAsync($"{Url}/{id}");
 
         Assert.Matches("\"createdAtUtc\":\"[^\"]+Z\"", json);
+        Assert.Matches("\"publishedAtUtc\":\"[^\"]+Z\"", json);
     }
 
     public static TheoryData<object> InvalidDishes => new()
