@@ -18,7 +18,7 @@
 ## Phase status
 | Phase | Status |
 |---|---|
-| 1. Foundation + catalog | **In Progress** (Task 1.9) |
+| 1. Foundation + catalog | **In Progress** (Task 1.10) |
 | 2. Taste & ranking | Pending |
 | 3. Content & filters | Pending |
 | 4. Party | Pending |
@@ -139,14 +139,14 @@ client/                     (React + TS + Vite)
 - [x] Tests (`Publish_ThenVisibleInPublicList` is in Task 1.9, where the public list exists): `Publish_WithoutNameAr_Returns400`, `Publish_ThenVisibleInPublicList`, `Create_InvalidVideoUrl_Returns400`, `AdminEndpoints_AsUser_Return403`, `AdminEndpoints_Anonymous_Return401`
 - [x] Commit: `feat(catalog): admin review`
 
-### Task 1.9: Public browse — Pending
+### Task 1.9: Public browse — Completed
 **Produces** (anonymous allowed):
-- `GET /api/cuisines` → `CuisineDto(int Id, string NameAr, string NameEn, string Region)[]`
+- `GET /api/cuisines?onlyWithDishes` (D-37) → `CuisineDto(int Id, string NameAr, string NameEn, string Region)[]`
 - `GET /api/dishes?region&cuisineId&search&page&pageSize` → `PagedResult<DishSummaryDto(Guid Id, string NameAr, string NameEn, string CuisineNameAr, string? ImageUrl, int? PrepMinutes, string? Effort)>`; ordered by `NameAr` (personal ranking in phase 2).
 - `GET /api/dishes/{id}` → `DishDetailsDto` / **404 if not Published**.
 - `search` normalized with `ArabicNormalizer.Normalize`, matched against `SearchText`.
-- [ ] Tests: `List_OnlyPublished`, `Filter_ByRegion_Asian`, `Search_IgnoresTaMarbutaAndHamza`, `Search_English_CaseInsensitive`, `Details_PendingDish_Returns404`, `PageSize_Over50_Clamped`
-- [ ] Commit: `feat(catalog): public browse`
+- [x] Tests: `List_OnlyPublished`, `Filter_ByRegion_Asian`, `Search_IgnoresTaMarbutaAndHamza`, `Search_English_CaseInsensitive`, `Details_PendingDish_Returns404`, `PageSize_Over50_Clamped`
+- [x] Commit: `feat(catalog): public browse`
 
 ### Task 1.10: React — browse — Pending
 **Files:** `client/` (Vite + TS), `src/api/client.ts`, `src/pages/{Login,Register,Browse,DishDetails}.tsx`

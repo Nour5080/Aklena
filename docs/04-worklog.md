@@ -19,6 +19,15 @@
 
 ---
 
+## 2026-12-11 — Public browse
+**Phase / Task:** Phase 1 / Task 1.9
+**Done:** cuisines, dish list (region, cuisine, search, paging) and dish details, open to visitors. Only published dishes are ever returned.
+**Files changed:** `src/**`, `tests/Aklena.Api.Tests/PublicCatalogTests.cs`, `docs/*`
+**Tests:** 21 new tests; 19 failed first (the two 404 cases passed because the route did not exist), then all passed. `dotnet test`: 143 passed, 0 failed.
+**New decisions:** D-37; Nour to confirm.
+**Issues / Blocked:** none
+**Next:** Task 1.10 — React browse.
+
 ## 2026-12-11 — Admin review
 **Phase / Task:** Phase 1 / Task 1.8
 **Done:** list, get, create, update, publish, reject and return-to-review, all Admin only. A published dish cannot lose its Arabic name (FR-04). Dates are returned with a UTC mark. Enums are sent as names.

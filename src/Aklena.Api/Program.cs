@@ -28,6 +28,7 @@ builder.Services.AddHttpClient<IMealSource, TheMealDbClient>((services, http) =>
     http.Timeout = TimeSpan.FromSeconds(10);
 });
 
+builder.Services.AddScoped<CatalogQueries>();
 builder.Services.AddScoped<ImportService>();
 builder.Services.AddScoped<DishAdminService>();
 
