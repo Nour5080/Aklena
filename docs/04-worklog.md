@@ -25,7 +25,10 @@
 **Files changed:** docs.
 **Tests:** 451 passed (105 domain + 346 API), 0 warnings.
 **New decisions:** none.
-**Issues / Blocked:** the three-screen manual run (two accounts + a private window) is not done yet; it is the demo.
+**Issues / Blocked:**
+- The three-screen manual run (two accounts + a private window) is not done yet; it is the demo.
+- The completion criterion "a real party at home ends with a decision in < 5 min" needs phones to reach the app. Today the link and the API are `localhost`, so another device cannot open them. Options for Nour: accept the same-PC run for now, set up the home network (API and Vite listening on the LAN address, `VITE_API_URL`, a CORS origin), or wait for Phase 5.
+- Known limits found in review: the hub reads `access_token` from the query string for user tokens too (7 days, not only 4 h guest tokens), and the request log at Information level includes query strings. Two requests at the same instant (same guest name, the 20th and 21st join, or the same person adding the same dish twice) get a 500 instead of a 409/204; the database still keeps the data correct.
 **Next:** Nour runs the demo on the dev DB → approves Phase 4 → Phase 5 (deployment, free only, D-63/D-64) waits for his approval.
 
 ## 2026-12-12 — Task 4.6: React party pages
