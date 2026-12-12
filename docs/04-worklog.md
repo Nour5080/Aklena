@@ -19,6 +19,15 @@
 
 ---
 
+## 2026-12-12 — Phase 1 closed, Phase 2 planned
+**Phase / Task:** Phase 1 close / Phase 2 planning
+**Done:** Phase 1 demo on a clean `Aklena_Tests` (Egypt import, review, publish, Arabic search, dish page, guards for visitors and normal users). Nour pushed, approved D-33 and D-37..D-40, and approved Phase 2. Phase 2 detailed in `02-checklist.md`: 7 tasks with signatures, endpoints and test names. New proposed decisions D-41..D-45.
+**Files changed:** `docs/*` only.
+**Tests:** none (docs only).
+**New decisions:** D-41..D-45 (Needs Decision).
+**Issues / Blocked:** Task 2.1 waits for D-41 (weights). Task 2.2's migration will need Nour's approval before it is applied to the dev DB.
+**Next:** Nour reviews the Phase 2 plan and D-41..D-45, then Task 2.1 — ranking.
+
 ## 2026-12-12 — Review fixes
 **Phase / Task:** Phase 1 / Task 1.12
 **Done:** reviewed the 8 unpushed commits (Tasks 1.5–1.12) and fixed all 5 findings. (1) Two imports of the same country at once: the slower one now gets 409 with a clear message instead of 500; the unique index already kept the data clean. New `ConflictException` → 409. (2) The `https` launch profile broke the client: Development no longer redirects to https (D-38). (3) The admin form asks before reject / return-to-review throw away typed changes. (4) A page past the end returns the last page (D-39). The import conflict is D-40. (5) "Try again" shows loading again instead of the old error. The import page has an Arabic message for 409.

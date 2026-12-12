@@ -18,8 +18,8 @@
 ## Phase status
 | Phase | Status |
 |---|---|
-| 1. Foundation + catalog | **Needs Decision** (Task 1.12: demo + Phase 2 approval) |
-| 2. Taste & ranking | Pending |
+| 1. Foundation + catalog | **Completed** (approved by Nour 2026-12-12) |
+| 2. Taste & ranking | **In Progress** (plan waiting for Nour's review) |
 | 3. Content & filters | Pending |
 | 4. Party | Pending |
 
@@ -41,7 +41,7 @@
 
 ---
 
-# Phase 1: Foundation + catalog — In Progress
+# Phase 1: Foundation + catalog — Completed
 
 **Objective:** user browses real dishes in Arabic and filters them; Nour imports, reviews, publishes.
 **Scope:** solution, catalog domain, DB, auth, TheMealDB import, admin review, public browse/filter/search, React (browse + admin).
@@ -162,24 +162,105 @@ client/                     (React + TS + Vite)
 - [x] Dish list by status → edit (Arabic name, prep minutes, effort) → publish/reject/return to review; add a new dish.
 - [x] Manual check → Commit: `feat(client): admin review pages`
 
-### Task 1.12: Phase close — Needs Decision
+### Task 1.12: Phase close — Completed
 - [x] `dotnet test` all green; `npm run build` clean.
 - [x] Manual (how it was done: worklog): import Egyptian → review 3 dishes → publish → visible in browse → Arabic search finds them.
 - [x] Code review of Tasks 1.5–1.12 (2026-12-12): 1 important + 4 minor findings, all fixed (`Import_WhenAnotherImportSavesFirst_Returns409`, `ConflictException_MapsTo409ProblemDetails`, `Development_DoesNotRedirectToHttps`, `Page_PastTheEnd_ReturnsLastPage`, `Page_WhenNothingMatches_IsOne`).
-- [ ] Update `04-worklog.md` + checkboxes → **demo to Nour → wait for Phase 2 approval.**
+- [x] Update `04-worklog.md` + checkboxes → demo to Nour (2026-12-12, on `Aklena_Tests`) → Phase 2 approved.
 
 ---
 
-# Phase 2: Taste & ranking — Pending
-**Objective:** personal ranking. **Depends on:** Phase 1 approved. **Done when:** ranking edge-case tests pass, cart works end-to-end, demo approved.
-> Signatures and test names are detailed at phase start (Phase 1 may change things).
-- [ ] Entities: `DishReaction(UserId, DishId, bool Liked)`, `CartItem(UserId, DishId, AddedAtUtc)`, `MealLog(UserId, DishId, EatenAtUtc, Source: Cart|Party)`, `UserSettings(CooldownDays = 7)`
-- [ ] `RankingCalculator` (Domain) + tests: eaten today ≈ 0; after cooldown = 1; unknown = neutral; disliked at bottom.
-- [ ] Endpoints: like/dislike/clear; cart add/remove/list; `POST /api/cart/{dishId}/eat`; 30 s undo; history.
-- [ ] `GET /api/dishes` for logged-in user ordered by ranking.
-- [ ] `GET /api/dishes/pick` — random among top 5.
-- [ ] Settings: update `CooldownDays`.
-- [ ] React: buttons, cart page + "we'll eat it", history, pick-for-me, settings.
+# Phase 2: Taste & ranking — In Progress
+
+**Objective:** every logged-in user gets their own ranked list; cart + "we'll eat it" + history close the loop.
+**Scope:** taste entities, ranking, reactions, cart, eat + undo, history, settings, ranked browse, pick-for-me, React for all of it.
+**Dependencies:** Phase 1 (done); Nour's approval of D-41..D-45; Nour's approval to apply the `TasteAndCart` migration to the dev DB.
+**Deliverables:** API with passing tests; React pages for cart, history, settings; buttons on dish pages.
+**Completion criteria:** all tests pass on Nour's machine; Task 2.7 manual checklist done; demo approved.
+
+### Review focus (Phase 2)
+1. An eaten dish drops to the bottom, then climbs back over the cooldown → Task 2.1 `RecencyFactor_HalfwayThroughCooldown_IsHalf`, Task 2.5 `List_LoggedIn_EatenTodayDropsToBottom`
+2. Forgotten / unknown dishes beat a liked dish eaten yesterday (anti-goal: same 5 on top) → Task 2.1 `Score_LikedDishEatenYesterday_RanksBelowUnknown`
+3. Undo after 30 s is refused by the **server** clock, not the client → Task 2.4 `Undo_After30Seconds_Returns400`
+4. A user never sees or changes another user's cart, history or reactions → Task 2.4 `Cart_IsPerUser`, `Undo_OtherUsersMeal_Returns404`
+5. A dish rejected after being liked or put in a cart disappears from the cart and the list, without errors → Task 2.4 `Cart_HidesDishThatIsNoLongerPublished`
+
+### File structure (new)
+```
+src/Aklena.Domain/        Taste/{DishReaction, CartItem, MealLog, MealLogSource, DishInterest, UserSettings, DishSignals, RankingCalculator}.cs
+src/Aklena.Application/   Taste/{ReactionService, CartService, MealService, SettingsService}.cs, Taste/Dtos/*.cs
+                          Catalog/CatalogQueries.cs (ranked list, pick, "me" on details)
+                          Abstractions/IAppDbContext.cs (+5 DbSets)
+src/Aklena.Infrastructure/Persistence/Configurations/{DishReaction, CartItem, MealLog, DishInterest, UserSettings}Configuration.cs
+                          Persistence/Migrations/*_TasteAndCart.cs
+src/Aklena.Api/           Controllers/{Reactions, Cart, Meals, Settings}Controller.cs, Auth/CurrentUser.cs (user id from `sub`)
+tests/Aklena.Domain.Tests/Taste/RankingCalculatorTests.cs
+tests/Aklena.Api.Tests/   {Reaction, Settings, Cart, Meal, RankedCatalog}Tests.cs, Infrastructure/TestClock.cs
+client/src/pages/         {Cart, History, Settings}.tsx; DishDetails (buttons), Browse (pick-for-me)
+```
+
+### Task 2.1: Ranking (Domain) — Pending
+**Produces** (pure code, no database):
+- `record DishSignals(bool? Liked, int TimesEaten, int InterestCount, DateTime? LastEatenAtUtc)`
+- `static class RankingCalculator` (weights: D-41)
+  - `double Preference(bool? liked, int timesEaten, int interestCount)` = `(liked == true ? 2.0 : 1.0) + Math.Min(0.1 * timesEaten, 0.5) + Math.Min(0.05 * interestCount, 0.25)` → 1.0 (unknown) … 2.75 (max)
+  - `double RecencyFactor(DateTime? lastEatenAtUtc, DateTime nowUtc, int cooldownDays)` — 1.0 if never eaten; linear 0 → 1 over the cooldown; a future date counts as "just now"; `cooldownDays < 1` throws `ArgumentOutOfRangeException`
+  - `double Score(DishSignals signals, DateTime nowUtc, int cooldownDays)` — `Preference × RecencyFactor`; a disliked dish returns `DislikedScore = -1` (always last)
+- [ ] Failing tests: `Score_UnknownDish_IsNeutral`, `Score_EatenJustNow_IsZero`, `RecencyFactor_AfterCooldown_IsOne`, `RecencyFactor_HalfwayThroughCooldown_IsHalf`, `Score_Liked_RanksAboveUnknown`, `Score_LikedDishEatenYesterday_RanksBelowUnknown`, `Score_Disliked_BelowLikedEatenJustNow`, `Preference_TimesEatenAndInterest_AreCapped`, `RecencyFactor_FutureEatenAt_TreatedAsJustNow`, `RecencyFactor_CooldownBelowOne_Throws`
+- [ ] Implement → pass → Commit (prepared): `feat(domain): ranking calculator`
+
+### Task 2.2: Taste entities & database — Pending
+**Produces:**
+- `DishReaction { Guid UserId; Guid DishId; bool Liked; DateTime UpdatedAtUtc }` — key (UserId, DishId)
+- `CartItem { Guid UserId; Guid DishId; DateTime AddedAtUtc }` — key (UserId, DishId)
+- `enum MealLogSource { Cart, Party }`; `MealLog { Guid Id; Guid UserId; Guid DishId; DateTime EatenAtUtc; MealLogSource Source; List<Guid> ClearedCart }` — `ClearedCart` stored as JSON (D-44); index (UserId, EatenAtUtc)
+- `DishInterest { Guid UserId; Guid DishId; int Count; DateTime LastCountedAtUtc }` — key (UserId, DishId) (D-43)
+- `UserSettings { Guid UserId; int CooldownDays = 7 }` — key UserId; a missing row means the defaults
+- All `UserId` → `AspNetUsers` with cascade delete; all `DishId` → `Dishes` with restrict (dishes are never deleted).
+- [ ] Test `TasteEntities_CanSaveAndLoad` (on `Aklena_Tests`), `DeletingUser_RemovesTheirTasteData`
+- [ ] `dotnet ef migrations add TasteAndCart` → **STOP: ask Nour before `database update` on the dev DB.**
+- [ ] Commit: `feat(infra): taste and cart tables`
+
+### Task 2.3: Reactions & settings — Pending
+**Produces** (all `[Authorize]`, any role):
+- `PUT /api/dishes/{id}/reaction {liked: bool}` → 204 · 404 if the dish is not published
+- `DELETE /api/dishes/{id}/reaction` → 204 (also when there was none)
+- `GET /api/me/settings` → `SettingsDto(int CooldownDays)` · `PUT /api/me/settings {cooldownDays}` → 204 · 400 outside 1–60 (D-45)
+- [ ] Tests: `Reaction_LikeThenDislike_KeepsLast`, `Reaction_Clear_IsIdempotent`, `Reaction_UnpublishedDish_Returns404`, `Reaction_Anonymous_Returns401`, `Settings_Default_Is7`, `Settings_Update_IsSaved`, `Settings_OutOfRange_Returns400`
+- [ ] Commit: `feat(taste): reactions and settings`
+
+### Task 2.4: Cart, "we'll eat it", undo, history — Pending
+**Produces** (all `[Authorize]`):
+- `GET /api/cart` → `CartItemDto(Guid DishId, string NameAr, string? ImageUrl, DateTime AddedAtUtc)[]`, newest first; only published dishes
+- `PUT /api/cart/{dishId}` → 204 (adding twice keeps one item) · 404 not published · 400 when the cart has 30 dishes (D-45). Counts interest at most once per dish per UTC day (D-43).
+- `DELETE /api/cart/{dishId}` → 204
+- `POST /api/cart/{dishId}/eat` → 200 `EatResultDto(Guid MealLogId, DateTime UndoUntilUtc)` · 404 if the dish is not in the cart. Creates `MealLog(Source=Cart)` with a snapshot of the cart, then clears the cart (D-20, D-44).
+- `POST /api/meals/{id}/undo` → 204 within 30 s of `EatenAtUtc` (server clock) · 400 after · 404 if not the caller's. Deletes the log and puts back the snapshot's dishes that are still published.
+- `GET /api/meals?page&pageSize` → `PagedResult<MealLogDto(Guid Id, Guid DishId, string DishNameAr, DateTime EatenAtUtc, string Source)>` (named `MealLogDto` because `MealDto` is the TheMealDB shape), newest first, own meals only
+- [ ] Tests: `Cart_AddTwice_KeepsOneItem`, `Cart_AddUnpublished_Returns404`, `Cart_Full_Returns400`, `Cart_IsPerUser`, `Cart_HidesDishThatIsNoLongerPublished`, `Cart_Add_CountsInterestOncePerDay`, `Eat_LogsMealAndClearsCart`, `Eat_DishNotInCart_Returns404`, `Undo_Within30Seconds_RestoresCartAndRemovesMeal`, `Undo_After30Seconds_Returns400`, `Undo_OtherUsersMeal_Returns404`, `History_NewestFirst_OwnMealsOnly`
+- Tests control time with a small `TestClock : TimeProvider` (no new package), only for the 30 s undo. Token checks use the real clock, so ranking and cooldown tests seed past `EatenAtUtc` values instead of moving the clock by days.
+- [ ] Commit: `feat(taste): cart, meals and undo`
+
+### Task 2.5: Ranked browse & pick-for-me — Pending
+**Produces:**
+- `GET /api/dishes` (same filters and paging): anonymous → ordered by `NameAr` as today; logged in → ordered by `RankingCalculator.Score` with the user's cooldown, ties by `NameAr` (computed in memory: D-42)
+- `GET /api/dishes/pick?region&cuisineId` [Authorize] → `DishSummaryDto`, random among the top 5 after filters, never a disliked dish · 404 when nothing matches
+- `GET /api/dishes/{id}` → `DishDetailsDto` + `bool? MyLiked`, `bool InCart` (null / false for visitors)
+- [ ] Tests: `List_LoggedIn_EatenTodayDropsToBottom`, `List_LoggedIn_DislikedLast`, `List_LoggedIn_CooldownSettingApplies`, `List_LoggedIn_KeepsFiltersAndPaging`, `List_Anonymous_StillByArabicName`, `Pick_ReturnsOneOfTop5`, `Pick_NeverDisliked`, `Pick_NothingMatches_Returns404`, `Pick_Anonymous_Returns401`, `Details_LoggedIn_ShowsMyReactionAndCart`
+- [ ] Commit: `feat(catalog): personal ranking and pick`
+
+### Task 2.6: React — Pending
+**Files:** `src/pages/{Cart,History,Settings}.tsx`, `DishDetails.tsx`, `Browse.tsx`, `Layout.tsx`, `api/types.ts`, `api/client.ts` (add `DELETE` to the allowed methods)
+- [ ] Dish page: like / dislike (press again to clear), add to / remove from cart (logged in only; visitors see "log in").
+- [ ] Cart page: list, remove, "هناكله" per dish → 30 s undo bar with a countdown.
+- [ ] History page with paging; settings page (cooldown 1–60).
+- [ ] Browse: "اختارلي" button (logged in) opens the picked dish.
+- [ ] `npm run build` + `npm run lint` clean; manual check → Commit: `feat(client): taste, cart and history pages`
+
+### Task 2.7: Phase close — Pending
+- [ ] `dotnet test` all green; `npm run build` clean.
+- [ ] Manual: like 2 dishes, dislike 1 → order changes; add 3 to cart → eat one → it drops, cart empty → undo → back; history shows it; cooldown 1 day → order changes.
+- [ ] Update `04-worklog.md` + checkboxes → demo to Nour → wait for Phase 3 approval.
 
 # Phase 3: Content & filters — Pending
 **Objective:** smarter browsing + user content. **Depends on:** Phase 2 approved.
