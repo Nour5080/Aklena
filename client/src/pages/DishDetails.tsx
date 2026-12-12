@@ -3,8 +3,11 @@ import { errorMessage } from '../api/client'
 import type { DishDetails as Dish } from '../api/types'
 import { useApi } from '../api/useApi'
 import { DishImage } from '../components/DishImage'
+import { IngredientLabel } from '../components/FridgePicker'
 import { ErrorMessage, Loading } from '../components/Message'
+import { PreparationMethods } from '../components/PreparationMethods'
 import { TasteButtons } from '../components/TasteButtons'
+import { loadFridge } from '../fridge'
 import { effortLabels, minutesLabel } from '../labels'
 import { youtubeId } from '../youtube'
 
@@ -21,6 +24,7 @@ export function DishDetails() {
     )
   }
 
+  const fridge = loadFridge() // small, so reading it on each render is fine
   const videoId = dish.videoUrl && youtubeId(dish.videoUrl)
 
   return (
@@ -42,6 +46,23 @@ export function DishDetails() {
           <TasteButtons dishId={dish.id} myLiked={dish.myLiked} inCart={dish.inCart} />
         </div>
       </header>
+
+      {dish.ingredients.length > 0 && (
+        <section>
+          <h2>المكونات</h2>
+          <ul className="ingredient-list">
+            {/* By position: the same ingredient may be listed twice. */}
+            {dish.ingredients.map((i, index) => (
+              <li key={index}>
+                <IngredientLabel name={i.name} isArabic={i.nameIsArabic} />
+                {i.quantity && <span className="item-meta">{i.quantity}</span>}
+                {fridge.includes(i.mainId) && <span className="badge badge-have">عندي ✓</span>}
+                {i.isStaple && <span className="badge">أساسي</span>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {(dish.instructionsAr ?? dish.instructionsEn) && (
         <section>
@@ -67,6 +88,8 @@ export function DishDetails() {
           )}
         </section>
       )}
+
+      <PreparationMethods dishId={dish.id} />
     </article>
   )
 }

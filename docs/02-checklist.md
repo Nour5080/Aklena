@@ -352,13 +352,13 @@ client/src/pages/         admin/{Ingredients, Methods}.tsx; DishDetails (ingredi
 - [x] Methods queue: read, publish, reject.
 - [x] `npm run build` + `npm run lint` clean; manual check (test DB) → Commit: `feat(client): admin ingredients and methods`
 
-### Task 3.8: React — users — Pending
-**Files:** `pages/DishDetails.tsx` (ingredients with "عندي" marks, methods + submit form), `pages/Browse.tsx` (fridge picker, time, effort), `pages/Cart.tsx` (shopping list with "missing only"), `fridge.ts` (localStorage), `api/types.ts`
-- [ ] Fridge picker: search ingredients, chips, kept in the address and localStorage; match % on cards.
-- [ ] Time and effort selects; pick keeps every filter.
-- [ ] Cart shopping list: missing only by default when the fridge has items (D-17), toggle to all.
-- [ ] Dish page: ingredients; "other preparation methods" with author name; submit form (logged in); own pending shown as "مستنية مراجعة".
-- [ ] `npm run build` + `npm run lint` clean; manual check → Commit: `feat(client): ingredients, filters and methods`
+### Task 3.8: React — users — Completed
+**Files:** `fridge.ts` (localStorage + `have`), `components/{FridgePicker,ShoppingList,PreparationMethods}.tsx`, `pages/{Browse,Cart,DishDetails}.tsx`, `styles.css`
+- [x] Fridge picker: search ingredients, chips, kept in the address and localStorage; match % on cards. (Saved in localStorage; the filter is on only while the address has `have`, through a toggle, so dishes without ingredient data never vanish silently.)
+- [x] Time and effort selects; pick keeps every filter.
+- [x] Cart shopping list: missing only by default when the fridge has items (D-17), toggle to all.
+- [x] Dish page: ingredients; "other preparation methods" with author name; submit form (logged in); own pending shown as "مستنية مراجعة".
+- [x] `npm run build` + `npm run lint` clean; manual check (test DB) → Commit: `feat(client): ingredients, filters and methods`
 
 ### Task 3.9: Phase close — Pending
 - [ ] `dotnet test` all green; `npm run build` clean.

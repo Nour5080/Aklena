@@ -19,6 +19,15 @@
 
 ---
 
+## 2026-12-12 — Task 3.8 React user pages
+**Phase / Task:** Phase 3 / Task 3.8 — Completed
+**Done:** `fridge.ts` (ids in localStorage, `have` read / write, max 50, bad values dropped). Browse: "الوقت" and "المجهود" selects, fridge panel (search `/api/ingredients`, chips, clear), a toggle "وريني اللي أقدر أعمله باللي عندي" that puts `have` in the address, "عندك N٪" badge on cards, pick sends every filter except search and page. The filter is not applied by itself on page load: with it on, dishes without ingredient data disappear, so the user turns it on. Cart: shopping list under the cart (reloads when the cart changes), "missing only" on by default when the fridge has items. Dish page: ingredients with "عندي ✓" (by `mainId`) and "أساسي"; "طرق تحضير تانية" with author name, own unpublished ones labeled, delete own, submit form for logged-in users, plain text with `dir="auto"`.
+**Files changed:** `client/src/fridge.ts`, `client/src/components/{FridgePicker,ShoppingList,PreparationMethods}.tsx`, `client/src/pages/{Browse,Cart,DishDetails}.tsx`, `client/src/styles.css`, docs.
+**Tests:** `fridge.ts` by Claude; pages by a Sonnet subagent from my spec; reviewed. Fixed after review: list keys on dish ingredients and shopping uses (the same ingredient can appear twice in a dish, and one dish can use the same main ingredient twice → duplicate React keys). `npm run build` + `npm run lint` clean. Manual check against the test DB: added an ingredient to the fridge (saved in localStorage) → toggle → `?have=` in the address, one card with "عندك 100٪"; dish page shows "عندي ✓"; submitted a method → listed as "مستنية مراجعة" with a delete button; added the dish to the cart → shopping list "missing only" on → "عندك كل حاجة"; toggle off → the line with "عندي ✓" and the dish's use; no console errors. Not clicked in the browser: pick with filters, time / effort selects (the API side is covered by `FilterTests`).
+**New decisions:** none.
+**Issues / Blocked:** none. Known limit: opening a shared link with `have` and editing the chips saves those ids as your fridge.
+**Next:** Task 3.9 — phase close and demo.
+
 ## 2026-12-12 — Task 3.7 React admin pages
 **Phase / Task:** Phase 3 / Task 3.7 — Completed
 **Done:** Admin screens for Phase 3. `Ingredients` page: add form, search, "untranslated only" (default on), one row per ingredient with its own state (Arabic / English name, staple, "counts as" picker, save enabled only when the row changed, row error). `Methods` page: status filter in the URL, plain-text steps (`white-space: pre-wrap`, never HTML), publish / reject buttons by status. `EditDish`: ingredient editor under the form for existing dishes (search to add, quantities, ↑ ↓ ✕, one save for the whole list, max 40). `Import`: "fill ingredients" button with its result. Shared `IngredientSearch` (not a `<form>`, so it can sit inside forms; Enter searches). All Phase 3 types added to `api/types.ts`.

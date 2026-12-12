@@ -1,13 +1,17 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { api, errorMessage } from '../api/client'
-import type { Cuisine, DishSummary, PagedResult, Region } from '../api/types'
+import type { Cuisine, DishSummary, Effort, PagedResult, Region } from '../api/types'
 import { useApi } from '../api/useApi'
 import { useAuth } from '../auth/AuthContext'
 import { DishImage } from '../components/DishImage'
+import { Fridge } from '../components/FridgePicker'
 import { ErrorMessage, Loading } from '../components/Message'
 import { Pager } from '../components/Pager'
-import { minutesLabel, regionLabels } from '../labels'
+import { fromHave, loadFridge, saveFridge, toHave } from '../fridge'
+import { effortLabels, minutesLabel, regionLabels } from '../labels'
+
+const timeOptions = [15, 30, 60, 120]
 
 export function Browse() {
   // The filters live in the address, so Back and shared links keep them.
@@ -16,6 +20,12 @@ export function Browse() {
   const region = params.get('region') ?? ''
   const cuisineId = params.get('cuisineId') ?? ''
   const search = params.get('search') ?? ''
+  const maxMinutes = params.get('maxMinutes') ?? ''
+  const effort = params.get('effort') ?? ''
+  const have = params.get('have') ?? ''
+  // The fridge is saved in this browser; the filter is on only while the address has `have`.
+  const [saved, setSaved] = useState(loadFridge)
+  const filterOn = have !== ''
 
   const cuisines = useApi<Cuisine[]>('/api/cuisines?onlyWithDishes=true')
   const dishes = useApi<PagedResult<DishSummary>>(`/api/dishes?${params}`)
@@ -32,6 +42,13 @@ export function Browse() {
       else next.delete(name)
     }
     setParams(next)
+  }
+
+  /** Chips edited: always saved; the address changes too only while the filter is on. */
+  function changeFridge(ids: number[]) {
+    saveFridge(ids)
+    setSaved(ids)
+    if (filterOn) setFilters({ have: toHave(ids) })
   }
 
   function goToPage(page: number) {
@@ -63,8 +80,32 @@ export function Browse() {
               {countries.map((c) => <option key={c.id} value={c.id}>{c.nameAr}</option>)}
             </select>
           </label>
+          <label>
+            الوقت
+            <select value={maxMinutes} onChange={(e) => setFilters({ maxMinutes: e.target.value })}>
+              <option value="">أي وقت</option>
+              {timeOptions.map((n) => <option key={n} value={n}>لحد {minutesLabel(n)}</option>)}
+            </select>
+          </label>
+          <label>
+            المجهود
+            <select value={effort} onChange={(e) => setFilters({ effort: e.target.value })}>
+              <option value="">أي مجهود</option>
+              {(Object.keys(effortLabels) as Effort[]).map((e) => <option key={e} value={e}>{effortLabels[e]}</option>)}
+            </select>
+          </label>
         </div>
-        {role !== null && <PickForMe region={region} cuisineId={cuisineId} />}
+        <Fridge ids={filterOn ? fromHave(have) : saved} onChange={changeFridge} />
+        <label className="check-label">
+          <input
+            type="checkbox"
+            checked={filterOn}
+            disabled={!filterOn && saved.length === 0}
+            onChange={(e) => setFilters({ have: e.target.checked ? toHave(saved) : '' })}
+          />
+          وريني اللي أقدر أعمله باللي عندي
+        </label>
+        {role !== null && <PickForMe params={params} />}
       </section>
 
       {dishes.loading && <Loading />}
@@ -73,7 +114,11 @@ export function Browse() {
       )}
       {dishes.data && dishes.data.items.length === 0 && (
         <div className="message">
-          <p>{params.size > 0 ? 'مفيش أطباق بالاختيارات دي.' : 'لسه مفيش أطباق منشورة.'}</p>
+          <p>
+            {filterOn
+              ? 'مفيش طبق فيه حاجة من اللي عندك. جرّب تزوّد مكونات أو شيل فلتر التلاجة.'
+              : params.size > 0 ? 'مفيش أطباق بالاختيارات دي.' : 'لسه مفيش أطباق منشورة.'}
+          </p>
           {params.size > 0 && <button type="button" onClick={() => setParams({})}>شيل الفلاتر</button>}
         </div>
       )}
@@ -89,6 +134,9 @@ export function Browse() {
                     {dish.cuisineNameAr}
                     {dish.prepMinutes && ` · ${minutesLabel(dish.prepMinutes)}`}
                   </p>
+                  {typeof dish.matchPercent === 'number' && (
+                    <p className="match-badge">عندك {dish.matchPercent}٪ من المكونات</p>
+                  )}
                 </Link>
               </li>
             ))}
@@ -100,8 +148,8 @@ export function Browse() {
   )
 }
 
-/** "اختارلي": the server picks among the user's top 5 for the current region / country, then we open it. */
-function PickForMe({ region, cuisineId }: { region: string; cuisineId: string }) {
+/** "اختارلي": the server picks among the user's top 5 for the current filters, then we open it. */
+function PickForMe({ params }: { params: URLSearchParams }) {
   const navigate = useNavigate()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string>()
@@ -109,9 +157,10 @@ function PickForMe({ region, cuisineId }: { region: string; cuisineId: string })
   async function pick() {
     setBusy(true)
     setError(undefined)
-    const query = new URLSearchParams()
-    if (region) query.set('region', region)
-    if (cuisineId) query.set('cuisineId', cuisineId)
+    // Every current filter counts, except the text search and the page.
+    const query = new URLSearchParams(params)
+    query.delete('search')
+    query.delete('page')
     try {
       const dish = await api<DishSummary>(`/api/dishes/pick?${query}`)
       navigate(`/dishes/${dish.id}`)

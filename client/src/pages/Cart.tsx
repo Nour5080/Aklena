@@ -5,6 +5,7 @@ import type { CartItem, EatResult } from '../api/types'
 import { useApi } from '../api/useApi'
 import { DishImage } from '../components/DishImage'
 import { ErrorMessage, Loading } from '../components/Message'
+import { ShoppingList } from '../components/ShoppingList'
 
 /**
  * The server's undo window (D-44). The countdown starts when the answer arrives, by the browser's clock,
@@ -85,6 +86,9 @@ export function Cart() {
           ))}
         </ul>
       )}
+
+      {/* The key changes with the cart, so the list loads again after remove / eat. */}
+      {cart.data && cart.data.length > 0 && <ShoppingList key={cart.data.map((i) => i.dishId).join(',')} />}
 
       {undo && (
         <UndoBar
