@@ -1816,6 +1816,108 @@ namespace Aklena.Infrastructure.Persistence.Migrations
                     b.ToTable("PreparationMethods");
                 });
 
+            modelBuilder.Entity("Aklena.Domain.Parties.Party", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("ClosedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(22)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(22)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid?>("DecidedDishId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("HostUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("LastActivityUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.HasIndex("DecidedDishId");
+
+                    b.HasIndex("HostUserId", "Status");
+
+                    b.ToTable("Parties");
+                });
+
+            modelBuilder.Entity("Aklena.Domain.Parties.PartyCartItem", b =>
+                {
+                    b.Property<Guid>("PartyId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("DishId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ParticipantId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("AddedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("PartyId", "DishId", "ParticipantId");
+
+                    b.HasIndex("DishId");
+
+                    b.HasIndex("ParticipantId");
+
+                    b.ToTable("PartyCartItems");
+                });
+
+            modelBuilder.Entity("Aklena.Domain.Parties.PartyParticipant", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("GuestName")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<DateTime>("JoinedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("PartyId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("PartyId", "GuestName")
+                        .IsUnique()
+                        .HasFilter("[GuestName] IS NOT NULL");
+
+                    b.HasIndex("PartyId", "UserId")
+                        .IsUnique()
+                        .HasFilter("[UserId] IS NOT NULL");
+
+                    b.ToTable("PartyParticipants", t =>
+                        {
+                            t.HasCheckConstraint("CK_PartyParticipants_UserOrGuest", "([UserId] IS NOT NULL AND [GuestName] IS NULL) OR ([UserId] IS NULL AND [GuestName] IS NOT NULL)");
+                        });
+                });
+
             modelBuilder.Entity("Aklena.Domain.Taste.CartItem", b =>
                 {
                     b.Property<Guid>("UserId")
@@ -2194,6 +2296,55 @@ namespace Aklena.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Aklena.Domain.Parties.Party", b =>
+                {
+                    b.HasOne("Aklena.Domain.Catalog.Dish", null)
+                        .WithMany()
+                        .HasForeignKey("DecidedDishId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Aklena.Infrastructure.Identity.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("HostUserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Aklena.Domain.Parties.PartyCartItem", b =>
+                {
+                    b.HasOne("Aklena.Domain.Catalog.Dish", null)
+                        .WithMany()
+                        .HasForeignKey("DishId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Aklena.Domain.Parties.PartyParticipant", null)
+                        .WithMany()
+                        .HasForeignKey("ParticipantId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Aklena.Domain.Parties.Party", null)
+                        .WithMany()
+                        .HasForeignKey("PartyId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Aklena.Domain.Parties.PartyParticipant", b =>
+                {
+                    b.HasOne("Aklena.Domain.Parties.Party", null)
+                        .WithMany("Participants")
+                        .HasForeignKey("PartyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Aklena.Infrastructure.Identity.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.NoAction);
+                });
+
             modelBuilder.Entity("Aklena.Domain.Taste.CartItem", b =>
                 {
                     b.HasOne("Aklena.Domain.Catalog.Dish", "Dish")
@@ -2321,6 +2472,11 @@ namespace Aklena.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("Aklena.Domain.Catalog.Dish", b =>
                 {
                     b.Navigation("Ingredients");
+                });
+
+            modelBuilder.Entity("Aklena.Domain.Parties.Party", b =>
+                {
+                    b.Navigation("Participants");
                 });
 #pragma warning restore 612, 618
         }

@@ -27,6 +27,7 @@ public class ProblemDetailsExceptionHandler(
             DomainException => StatusCodes.Status400BadRequest,
             NotFoundException => StatusCodes.Status404NotFound,
             ConflictException => StatusCodes.Status409Conflict,
+            StateConflictException => StatusCodes.Status409Conflict,
             UpstreamUnavailableException => StatusCodes.Status502BadGateway,
             _ => null
         };

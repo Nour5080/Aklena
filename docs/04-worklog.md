@@ -19,6 +19,15 @@
 
 ---
 
+## 2026-12-12 — Task 4.1: party entities and tables
+**Phase / Task:** Phase 4 / Task 4.1 — Completed
+**Done:** `Party` (start with the host as participant, join as user or guest, max 20, guest name 1–30 trimmed and unique ignoring case, inactive after 3 h, close if inactive, decide, end; a closed party refuses changes), `PartyParticipant`, `PartyCartItem`, `PartyCode` (16 random bytes → 22 base64url characters). New `StateConflictException` in the domain for "the state does not allow this" (full party, name taken, closed party) → 409, next to `DomainException` (bad input → 400). Configurations: unique code, unique (party, user) and (party, guest name), check "exactly one of user or guest name". Migration `Parties` (additive: three new tables) applied to the dev DB.
+**Files changed:** `src/Aklena.Domain/Common/StateConflictException.cs`, `src/Aklena.Domain/Parties/{Party,PartyParticipant,PartyCartItem,PartyStatus,PartyCode}.cs`, `src/Aklena.Infrastructure/Persistence/Configurations/PartyConfiguration.cs`, `src/Aklena.Infrastructure/Persistence/Migrations/20261212112807_Parties*.cs` + snapshot, `IAppDbContext.cs`, `AppDbContext.cs`, `src/Aklena.Api/ErrorHandling/ProblemDetailsExceptionHandler.cs`, `tests/Aklena.Domain.Tests/Parties/PartyTests.cs`, `tests/Aklena.Api.Tests/Persistence/PartyTablesTests.cs`, docs.
+**Tests:** 25 new tests red first (stubs), then green. All 366 passed (104 domain + 262 API), 0 warnings.
+**New decisions:** none. Plan changes: the folder is `Parties` (a folder/namespace named `Party` clashes with the class); `DeletingParticipantUser_RemovesTheirLines` replaced, because SQL Server refuses two cascade paths (user → party → participant and user → participant), so the participant → user link is no-action; deleting the host still removes the whole party. There is no account deletion in the app today.
+**Issues / Blocked:** none.
+**Next:** Task 4.2 — create, join, guest token.
+
 ## 2026-12-12 — Phase 3 approved, Phase 4 started
 **Phase / Task:** Phase 3 — Completed; Phase 4 — In Progress
 **Done:** Nour ran the Phase 3 demo on the dev DB (after setting user-secrets and the fix for cancelled requests) and approved the phase; he started Phase 4.

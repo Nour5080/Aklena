@@ -383,26 +383,26 @@ client/src/pages/         admin/{Ingredients, Methods}.tsx; DishDetails (ingredi
 
 ### File structure (new)
 ```
-src/Aklena.Domain/        Party/{Party, PartyParticipant, PartyCartItem, PartyStatus, PartyCode}.cs
-src/Aklena.Application/   Party/{PartyService, PartyCartService, IPartyNotifier}.cs, Party/Dtos/PartyDtos.cs
-src/Aklena.Infrastructure/Persistence/Configurations/{Party, PartyParticipant, PartyCartItem}Configuration.cs
+src/Aklena.Domain/        Parties/{Party, PartyParticipant, PartyCartItem, PartyStatus, PartyCode}.cs
+src/Aklena.Application/   Parties/{PartyService, PartyCartService, IPartyNotifier}.cs, Parties/Dtos/PartyDtos.cs
+src/Aklena.Infrastructure/Persistence/Configurations/PartyConfiguration.cs (all three configurations)
                           Persistence/Migrations/*_Parties.cs; Identity/GuestTokenService.cs
 src/Aklena.Api/           Auth/{AuthSetup (guest scheme, PartyMember policy), CurrentParticipant}.cs
                           Controllers/PartiesController.cs; Hubs/{PartyHub, SignalRPartyNotifier}.cs
-tests/Aklena.Domain.Tests/Party/PartyTests.cs
-tests/Aklena.Api.Tests/   {PartyTables, PartyJoin, GuestIsolation, PartyCart, PartyDecide, PartyHub}Tests.cs
+tests/Aklena.Domain.Tests/Parties/PartyTests.cs
+tests/Aklena.Api.Tests/   Persistence/PartyTablesTests.cs; {PartyJoin, GuestIsolation, PartyCart, PartyDecide, PartyHub}Tests.cs
 client/src/               party.ts (guest token per party code); pages/{NewParty, JoinParty, PartyRoom}.tsx
 ```
 
-### Task 4.1: Party entities & database — Pending
+### Task 4.1: Party entities & database — Completed
 **Produces** (D-56, D-57):
 - `Party { Id, HostUserId, Code, Status (Open / Decided / Ended), CreatedAtUtc, LastActivityUtc, DecidedDishId?, ClosedAtUtc? }` with `Join`, `Touch(now)`, `IsInactive(now)` (3 h), `Decide(dishId, now)`, `End(now)`; the host is a participant from the start
 - `PartyParticipant { Id, PartyId, UserId?, GuestName?, JoinedAtUtc }` (exactly one of user / guest name; one row per user per party); `PartyCartItem { PartyId, DishId, ParticipantId, AddedAtUtc }`
 - `PartyCode.New()`: 16 random bytes → 22 base64url characters
-- Configurations (unique code, unique (party, user) filtered, cascade paths checked), migration `Parties` → applied to the dev DB
-- [ ] Domain tests (`PartyTests`): `Party_Create_HostIsParticipant`, `Party_Join_TwentyFirst_Throws`, `Party_GuestName_TrimmedAndLimited`, `Party_GuestName_DuplicateIgnoringCase_Throws`, `Party_IsInactive_AfterThreeHours`, `Party_Decide_ClosesIt`, `Party_Closed_RefusesJoin`, `PartyCode_Is22UrlSafeChars`
-- [ ] DB tests (`PartyTablesTests`): `Party_SavesWithParticipantsAndCart`, `Party_CodeIsUnique`, `DeletingHost_RemovesTheirParties`, `DeletingParticipantUser_RemovesTheirLines`
-- [ ] Commit: `feat(party): entities and tables`
+- Configurations (unique code, unique (party, user) and (party, guest name) filtered, check "user or guest", cascade paths checked), migration `Parties` → applied to the dev DB. Deleting the host removes their parties; the participant → user link is no-action, because SQL Server refuses two cascade paths to the same table (there is no account deletion in the app).
+- [x] Domain tests (`PartyTests`): `Party_Create_HostIsParticipant`, `Party_Join_TwentyFirst_Throws`, `Party_GuestName_TrimmedAndLimited`, `Party_GuestName_DuplicateIgnoringCase_Throws`, `Party_IsInactive_AfterThreeHours`, `Party_Decide_ClosesIt`, `Party_Closed_RefusesJoin`, `PartyCode_Is22UrlSafeChars` (+ rejoin, full party rejoin, last activity, close after 3 h, end without a dish, closed never inactive)
+- [x] DB tests (`PartyTablesTests`): `Party_SavesWithParticipantsAndCart`, `Party_CodeIsUnique`, `DeletingHost_RemovesTheirParties`, `DeletingParty_RemovesParticipantsAndLines`, `Party_SameUserTwice_RejectedByDb`, `Party_UserAndGuestNameTogether_RejectedByDb` (`DeletingParticipantUser_RemovesTheirLines` dropped: see the no-action link above)
+- [x] Commit: `feat(party): entities and tables`
 
 ### Task 4.2: Create, join, guest token — Pending
 **Produces** (D-57, D-58):
