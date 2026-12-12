@@ -19,7 +19,7 @@
 | Phase | Status |
 |---|---|
 | 1. Foundation + catalog | **Completed** (approved by Nour 2026-12-12) |
-| 2. Taste & ranking | **In Progress** (plan waiting for Nour's review) |
+| 2. Taste & ranking | **In Progress** (plan approved 2026-12-12) |
 | 3. Content & filters | Pending |
 | 4. Party | Pending |
 
@@ -174,7 +174,7 @@ client/                     (React + TS + Vite)
 
 **Objective:** every logged-in user gets their own ranked list; cart + "we'll eat it" + history close the loop.
 **Scope:** taste entities, ranking, reactions, cart, eat + undo, history, settings, ranked browse, pick-for-me, React for all of it.
-**Dependencies:** Phase 1 (done); Nour's approval of D-41..D-45; Nour's approval to apply the `TasteAndCart` migration to the dev DB.
+**Dependencies:** Phase 1 (done); D-41..D-45 (approved); Nour's approval to apply the `TasteAndCart` migration to the dev DB.
 **Deliverables:** API with passing tests; React pages for cart, history, settings; buttons on dish pages.
 **Completion criteria:** all tests pass on Nour's machine; Task 2.7 manual checklist done; demo approved.
 
@@ -199,15 +199,15 @@ tests/Aklena.Api.Tests/   {Reaction, Settings, Cart, Meal, RankedCatalog}Tests.c
 client/src/pages/         {Cart, History, Settings}.tsx; DishDetails (buttons), Browse (pick-for-me)
 ```
 
-### Task 2.1: Ranking (Domain) — Pending
+### Task 2.1: Ranking (Domain) — Completed
 **Produces** (pure code, no database):
 - `record DishSignals(bool? Liked, int TimesEaten, int InterestCount, DateTime? LastEatenAtUtc)`
 - `static class RankingCalculator` (weights: D-41)
   - `double Preference(bool? liked, int timesEaten, int interestCount)` = `(liked == true ? 2.0 : 1.0) + Math.Min(0.1 * timesEaten, 0.5) + Math.Min(0.05 * interestCount, 0.25)` → 1.0 (unknown) … 2.75 (max)
   - `double RecencyFactor(DateTime? lastEatenAtUtc, DateTime nowUtc, int cooldownDays)` — 1.0 if never eaten; linear 0 → 1 over the cooldown; a future date counts as "just now"; `cooldownDays < 1` throws `ArgumentOutOfRangeException`
   - `double Score(DishSignals signals, DateTime nowUtc, int cooldownDays)` — `Preference × RecencyFactor`; a disliked dish returns `DislikedScore = -1` (always last)
-- [ ] Failing tests: `Score_UnknownDish_IsNeutral`, `Score_EatenJustNow_IsZero`, `RecencyFactor_AfterCooldown_IsOne`, `RecencyFactor_HalfwayThroughCooldown_IsHalf`, `Score_Liked_RanksAboveUnknown`, `Score_LikedDishEatenYesterday_RanksBelowUnknown`, `Score_Disliked_BelowLikedEatenJustNow`, `Preference_TimesEatenAndInterest_AreCapped`, `RecencyFactor_FutureEatenAt_TreatedAsJustNow`, `RecencyFactor_CooldownBelowOne_Throws`
-- [ ] Implement → pass → Commit (prepared): `feat(domain): ranking calculator`
+- [x] Failing tests: `Score_UnknownDish_IsNeutral`, `Score_EatenJustNow_IsZero`, `RecencyFactor_AfterCooldown_IsOne`, `RecencyFactor_HalfwayThroughCooldown_IsHalf`, `Score_Liked_RanksAboveUnknown`, `Score_LikedDishEatenYesterday_RanksBelowUnknown`, `Score_Disliked_BelowLikedEatenJustNow`, `Preference_TimesEatenAndInterest_AreCapped`, `RecencyFactor_FutureEatenAt_TreatedAsJustNow`, `RecencyFactor_CooldownBelowOne_Throws`
+- [x] Implement → pass → Commit (prepared): `feat(domain): ranking calculator`
 
 ### Task 2.2: Taste entities & database — Pending
 **Produces:**

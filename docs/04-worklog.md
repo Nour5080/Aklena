@@ -19,6 +19,15 @@
 
 ---
 
+## 2026-12-12 — Ranking calculator
+**Phase / Task:** Phase 2 / Task 2.1
+**Done:** Nour approved D-41..D-45. `DishSignals` and `RankingCalculator` in `Domain/Taste`: preference (1.0 unknown … 2.75), recency (straight line 0 → 1 over the cooldown, 1 if never eaten, a future date counts as just eaten), score = preference × recency, disliked = -1. Pure code, no database.
+**Files changed:** `src/Aklena.Domain/Taste/{DishSignals,RankingCalculator}.cs`, `tests/Aklena.Domain.Tests/Taste/RankingCalculatorTests.cs`, `docs/*`
+**Tests:** 10 tests (22 cases with the theories) failed first against empty methods, then passed. `dotnet test`: 175 passed (60 domain, 115 API), 0 failed. `dotnet build`: 0 warnings.
+**New decisions:** none (D-41..D-45 approved).
+**Issues / Blocked:** `Score` checks the cooldown even for a disliked dish, so a bad cooldown always throws the same way. Ties (for example every dish eaten today scores 0) are broken by Arabic name in Task 2.5, not here.
+**Next:** Task 2.2 — taste entities and database.
+
 ## 2026-12-12 — Phase 1 closed, Phase 2 planned
 **Phase / Task:** Phase 1 close / Phase 2 planning
 **Done:** Phase 1 demo on a clean `Aklena_Tests` (Egypt import, review, publish, Arabic search, dish page, guards for visitors and normal users). Nour pushed, approved D-33 and D-37..D-40, and approved Phase 2. Phase 2 detailed in `02-checklist.md`: 7 tasks with signatures, endpoints and test names. New proposed decisions D-41..D-45.
