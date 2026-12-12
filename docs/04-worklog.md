@@ -19,6 +19,15 @@
 
 ---
 
+## 2026-12-12 — Task 3.9 Phase 3 close
+**Phase / Task:** Phase 3 / Task 3.9 — In Progress (waiting for Nour's demo and Phase 4 approval)
+**Done:** Final checks for Phase 3. Commits this phase: `a20bbdc` ingredients model, `54f1e7b` import, `44652ff` admin ingredients API, `2e9f511` filters, `12120e5` shopping list, `7b5400c` preparation methods, `aeaa477` admin pages, `10b1f4f` user pages.
+**Files changed:** docs only.
+**Tests:** `dotnet build` 0 warnings; `dotnet test` 339 passed (85 domain + 254 API); `npm run build` + `npm run lint` clean.
+**New decisions:** none.
+**Issues / Blocked:** none. Migrations `Ingredients` (applied by Nour) and `PreparationMethods` (applied by Claude) are on the dev DB. Known limits logged in the task entries: fill fails fast on a TheMealDB blip; a meal with no ingredients is reported on every fill; two submits at the same moment can pass the 3-pending check; a shared `have` link becomes your fridge once you edit it.
+**Next:** Nour runs the manual demo (steps in `02-checklist.md`, Task 3.9) → Phase 4 approval.
+
 ## 2026-12-12 — Task 3.8 React user pages
 **Phase / Task:** Phase 3 / Task 3.8 — Completed
 **Done:** `fridge.ts` (ids in localStorage, `have` read / write, max 50, bad values dropped). Browse: "الوقت" and "المجهود" selects, fridge panel (search `/api/ingredients`, chips, clear), a toggle "وريني اللي أقدر أعمله باللي عندي" that puts `have` in the address, "عندك N٪" badge on cards, pick sends every filter except search and page. The filter is not applied by itself on page load: with it on, dishes without ingredient data disappear, so the user turns it on. Cart: shopping list under the cart (reloads when the cart changes), "missing only" on by default when the fridge has items. Dish page: ingredients with "عندي ✓" (by `mainId`) and "أساسي"; "طرق تحضير تانية" with author name, own unpublished ones labeled, delete own, submit form for logged-in users, plain text with `dir="auto"`.

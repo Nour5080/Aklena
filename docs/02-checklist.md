@@ -360,9 +360,9 @@ client/src/pages/         admin/{Ingredients, Methods}.tsx; DishDetails (ingredi
 - [x] Dish page: ingredients; "other preparation methods" with author name; submit form (logged in); own pending shown as "مستنية مراجعة".
 - [x] `npm run build` + `npm run lint` clean; manual check (test DB) → Commit: `feat(client): ingredients, filters and methods`
 
-### Task 3.9: Phase close — Pending
-- [ ] `dotnet test` all green; `npm run build` clean.
-- [ ] Manual: import Egypt → fill ingredients → translate 5 ingredients, mark salt as staple, set Onions "counts as" Onion → pick 3 ingredients in the fridge → dishes ordered by %; time ≤ 30 → only quick dishes; 2 dishes in the cart → shopping list merges and "missing only" hides what you have; submit a method → hidden from another user → admin publishes → shown with author name.
+### Task 3.9: Phase close — In Progress (waiting for Nour's demo)
+- [x] `dotnet test` all green (339: 85 domain + 254 API, 0 warnings); `npm run build` + `npm run lint` clean.
+- [ ] Manual: import Egypt → fill ingredients → translate 5 ingredients, mark salt as staple, set Onions "counts as" Onion → pick 3 ingredients in the fridge → dishes ordered by %; time ≤ 30 → only quick dishes; 2 dishes in the cart → shopping list merges and "missing only" hides what you have; submit a method → hidden from another user → admin publishes → shown with author name. (Most steps already clicked through on the test DB in Tasks 3.7 / 3.8; the full run on the dev DB with real TheMealDB data is the demo.)
 - [ ] Update `04-worklog.md` + checkboxes → demo to Nour → wait for Phase 4 approval.
 
 # Phase 4: Party — Pending
