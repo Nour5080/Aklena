@@ -337,7 +337,7 @@ client/src/pages/         admin/{Ingredients, Methods}.tsx; DishDetails (ingredi
 
 ### Task 3.6: Preparation methods (API) — Completed
 **Produces** (D-52):
-- `PreparationMethod { Id, DishId, UserId, Title, Instructions, MethodStatus Status, CreatedAtUtc, ReviewedAtUtc? }` (`Domain/Content`), `Submit` trims and checks 3–100 / 20–4000; migration `PreparationMethods` → applied to the dev DB by Claude (2026-12-12, per Nour's instruction)
+- `PreparationMethod { Id, DishId, UserId, Title, Instructions, MethodStatus Status, CreatedAtUtc, ReviewedAtUtc? }` (`Domain/Content`), `Submit` trims and checks 3–100 / 20–4000; migration `PreparationMethods` → applied to the dev DB (2026-12-12, per Nour's instruction)
 - `IUserDirectory` (Application) / `UserDirectory` (Infrastructure): display names without exposing Identity or emails
 - `GET /api/dishes/{id}/methods` → published ones + the caller's own in any status `{id, title, instructions, authorName, status, isMine, createdAtUtc}`; 404 if the dish is not published
 - `POST /api/dishes/{id}/methods` [Authorize] → 201 · 400 limits / 3 pending · 404 dish not published; `DELETE /api/methods/{id}` [Authorize] → 204 own only, 404 otherwise
@@ -362,7 +362,7 @@ client/src/pages/         admin/{Ingredients, Methods}.tsx; DishDetails (ingredi
 
 ### Task 3.9: Phase close — In Progress (waiting for Nour's demo)
 - [x] `dotnet test` all green (339: 85 domain + 254 API, 0 warnings); `npm run build` + `npm run lint` clean.
-- [ ] Manual: import Egypt → fill ingredients → translate 5 ingredients, mark salt as staple, set Onions "counts as" Onion → pick 3 ingredients in the fridge → dishes ordered by %; time ≤ 30 → only quick dishes; 2 dishes in the cart → shopping list merges and "missing only" hides what you have; submit a method → hidden from another user → admin publishes → shown with author name. (Most steps already clicked through on the test DB in Tasks 3.7 / 3.8; the full run on the dev DB with real TheMealDB data is the demo.)
+- [ ] Manual: import Egypt → fill ingredients → translate 5 ingredients, mark salt as staple, set Onions "counts as" Onion → pick 3 ingredients in the fridge → dishes ordered by %; time ≤ 30 → only quick dishes; 2 dishes in the cart → shopping list merges and "missing only" hides what you have; submit a method → hidden from another user → admin publishes → shown with author name. (Partly clicked on the test DB, see the 3.7 / 3.8 worklog entries; not yet exercised in a browser: fill ingredients, "counts as" in the fridge, ordering by % with 3 items, time ≤ 30, pick with filters, a 2-dish shopping list, hidden from another user, a published method on the dish page. The full run on the dev DB with real TheMealDB data is the demo.)
 - [ ] Update `04-worklog.md` + checkboxes → demo to Nour → wait for Phase 4 approval.
 
 # Phase 4: Party — Pending
