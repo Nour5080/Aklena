@@ -19,6 +19,15 @@
 
 ---
 
+## 2026-12-12 — Task 3.5 shopping list
+**Phase / Task:** Phase 3 / Task 3.5 — Completed
+**Done:** `ShoppingListService` + `GET /api/cart/shopping-list?have=`. One query joins the caller's cart (published dishes only) to the dish ingredient rows; lines are grouped in memory by main ingredient (D-54). Quantities are text, so each dish's line is listed under the ingredient instead of added up. A line is a staple when all its rows are staples (the ingredient or its main); staples are always "have" (D-48). Missing first, then by name. "Missing only" stays a client toggle, default on when the fridge has items (D-17, D-51).
+**Files changed:** `src/Aklena.Application/Taste/ShoppingListService.cs`, `src/Aklena.Application/Taste/Dtos/CartDtos.cs`, `src/Aklena.Api/Controllers/CartController.cs`, `src/Aklena.Api/Program.cs`, `tests/Aklena.Api.Tests/ShoppingListTests.cs`, docs.
+**Tests:** test file by a Haiku subagent; it caught an error in my spec (`ReturnToReview()` only works on a rejected dish) and used `Reject()`, like `CartTests`. 7 of 9 red against the stub (the 2 green: 400 for a bad `have`, 401 anonymous). Then 9/9. All: 313 passed (77 domain + 236 API), 0 warnings.
+**New decisions:** none.
+**Issues / Blocked:** none.
+**Next:** Task 3.6 — preparation methods API (+ migration, applied by Claude per Nour's new instruction).
+
 ## 2026-12-12 — Task 3.4 fridge, time & effort filters
 **Phase / Task:** Phase 3 / Task 3.4 — Completed
 **Done:** `DishFilter` record replaces the growing parameter list of `ListDishesAsync` / `PickAsync`; `ParseIds` reads `have` / `ids` from the address (bad id, id <= 0 or more than 50 → 400). `maxMinutes` hides slow dishes and dishes with no prep time (D-50); `effort` filters exactly. With `have`, `FridgePercentsAsync` loads (dish, main id, staple) rows for the filtered dishes in one query and `FridgeMatch` gives the %; dishes with 0 % or no ingredient rows drop out; a stable `OrderByDescending` on % keeps the visitor name order or the user's ranking for ties (D-49). Pick uses the same filters (search still excluded) and skips dishes eaten in the last 24 hours while any other dish matches (D-53, closes the Task 2.5 open item). New public `GET /api/ingredients` for the fridge picker: main, non-staple, used by a published dish directly or through "counts as", most used first, max 20; `?ids=` returns named ingredients for saved chips.

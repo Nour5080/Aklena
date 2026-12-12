@@ -330,10 +330,10 @@ client/src/pages/         admin/{Ingredients, Methods}.tsx; DishDetails (ingredi
 - [x] Tests (`FilterTests`, 23 cases): `Filter_MaxMinutes_HidesSlowAndUnknown`, `Filter_Effort`, `Filter_MaxMinutes_OutOfRange_Returns400`, `Fridge_OrdersByPercent`, `Fridge_StaplesDoNotCount`, `Fridge_MatchesThroughMainIngredient`, `Fridge_NoMatch_IsHidden`, `Fridge_DishWithoutIngredients_IsHidden`, `Fridge_TooManyIds_Returns400`, `Fridge_BadId_Returns400`, `Fridge_Ties_KeepPersonalRanking`, `Fridge_CombinesWithOtherFilters`, `Pick_KeepsNewFilters`, `Pick_SkipsDishEatenToday`, `Pick_OnlyDishEatenToday_StillPicksIt`, `IngredientSearch_OnlyUsedByPublishedDishes`, `IngredientSearch_FindsMainThroughCountsAs`, `IngredientSearch_HidesStaples`, `IngredientSearch_ByIds`, `IngredientSearch_AtMost20`
 - [x] Commit: `feat(catalog): fridge, time and effort filters`
 
-### Task 3.5: Shopping list — Pending
-**Produces:** `GET /api/cart/shopping-list?have` [Authorize] → `[{ingredientId, name, isStaple, have, uses: [{dishId, dishNameAr, quantity}]}]`, one line per main ingredient across the cart's published dishes, missing first; the client shows missing only by default when `have` is set (D-17, D-51)
-- [ ] Tests: `ShoppingList_MergesSameIngredient`, `ShoppingList_MergesThroughMainIngredient`, `ShoppingList_MarksWhatYouHave`, `ShoppingList_StaplesNeverMissing`, `ShoppingList_EmptyCart_IsEmpty`, `ShoppingList_IsPerUser`
-- [ ] Commit: `feat(taste): shopping list`
+### Task 3.5: Shopping list — Completed
+**Produces:** `GET /api/cart/shopping-list?have` [Authorize] → `[{ingredientId, name, nameIsArabic, isStaple, have, uses: [{dishId, dishNameAr, ingredientName, quantity}]}]`, one line per main ingredient across the cart's published dishes, missing first; staples (itself or its main) are always "have"; the client shows missing only by default when `have` is set (D-17, D-51) — `ShoppingListService`
+- [x] Tests (`ShoppingListTests`, 9): `ShoppingList_MergesSameIngredient`, `ShoppingList_MergesThroughMainIngredient`, `ShoppingList_MarksWhatYouHave`, `ShoppingList_StaplesNeverMissing`, `ShoppingList_EmptyCart_IsEmpty`, `ShoppingList_IsPerUser`, `ShoppingList_SkipsUnpublishedDish`, `ShoppingList_BadHave_Returns400`, `ShoppingList_Anonymous_Returns401`
+- [x] Commit: `feat(taste): shopping list`
 
 ### Task 3.6: Preparation methods (API) — Pending
 **Produces** (D-52):
