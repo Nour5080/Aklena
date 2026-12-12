@@ -1,6 +1,6 @@
 import { getToken } from '../auth/session'
 
-const baseUrl = import.meta.env.VITE_API_URL ?? 'http://localhost:5095'
+export const baseUrl = import.meta.env.VITE_API_URL ?? 'http://localhost:5095'
 
 /** A failed request. `status` is 0 when the server could not be reached at all. */
 export class ApiError extends Error {
@@ -12,7 +12,13 @@ export class ApiError extends Error {
   }
 }
 
-type RequestOptions = { method?: 'GET' | 'POST' | 'PUT' | 'DELETE'; body?: unknown; signal?: AbortSignal }
+type RequestOptions = {
+  method?: 'GET' | 'POST' | 'PUT' | 'DELETE'
+  body?: unknown
+  signal?: AbortSignal
+  /** Use this token instead of the session one (a party guest's). Even null counts: no token at all. */
+  token?: string | null
+}
 
 let onUnauthorized = () => {}
 
@@ -22,8 +28,11 @@ export function setUnauthorizedHandler(handler: () => void) {
 }
 
 /** The only place that calls the API. `T` is the type you expect back. */
-export async function api<T>(path: string, { method = 'GET', body, signal }: RequestOptions = {}): Promise<T> {
-  const token = getToken()
+export async function api<T>(
+  path: string,
+  { method = 'GET', body, signal, token: given }: RequestOptions = {},
+): Promise<T> {
+  const token = given === undefined ? getToken() : given
   const headers: Record<string, string> = {}
   if (token) headers.Authorization = `Bearer ${token}`
   if (body !== undefined) headers['Content-Type'] = 'application/json'
@@ -37,7 +46,8 @@ export async function api<T>(path: string, { method = 'GET', body, signal }: Req
   }
 
   if (!response.ok) {
-    if (response.status === 401 && token) onUnauthorized()
+    // A token passed in by the caller (a guest's) never logs the user out.
+    if (response.status === 401 && token && given === undefined) onUnauthorized()
     const problem = await response.json().catch(() => null)
     throw new ApiError(response.status, problem?.detail ?? response.statusText)
   }

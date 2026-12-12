@@ -23,6 +23,7 @@ export function Layout() {
             ) : (
               <>
                 <NavLink to="/cart">السلة</NavLink>
+                <NavLink to="/party/new">لمّة</NavLink>
                 <NavLink to="/history">أكلت إيه</NavLink>
                 <NavLink to="/settings">الإعدادات</NavLink>
                 <button type="button" className="link-button" onClick={logout}>خروج</button>

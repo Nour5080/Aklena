@@ -1,0 +1,83 @@
+import { HubConnectionBuilder } from '@microsoft/signalr'
+import { useEffect, useRef } from 'react'
+import { baseUrl } from './api/client'
+import type { JoinResult } from './api/types'
+
+// A guest's token for each party, kept in this browser only. It is kept after the party closes,
+// so the guest can still see what was decided.
+
+type StoredGuest = { token: string; expiresAtUtc: string; participantId: string }
+
+const keyFor = (code: string) => `aklena.party.${code}`
+
+/** The guest token for this party, or null when there is none or it has expired. */
+export function getGuestToken(code: string): string | null {
+  try {
+    const value: unknown = JSON.parse(localStorage.getItem(keyFor(code)) ?? 'null')
+    const saved = value as Partial<StoredGuest> | null
+    if (saved && typeof saved.token === 'string' && typeof saved.expiresAtUtc === 'string') {
+      if (new Date(saved.expiresAtUtc).getTime() > Date.now()) return saved.token
+    }
+  } catch {
+    // a broken value is the same as no value
+  }
+  forgetGuestToken(code)
+  return null
+}
+
+/** Saves the token after a visitor joins. A logged-in user gets no guest token, so nothing is saved. */
+export function saveGuestToken(code: string, joined: JoinResult): void {
+  if (!joined.guestToken || !joined.guestTokenExpiresAtUtc) return
+  const saved: StoredGuest = {
+    token: joined.guestToken,
+    expiresAtUtc: joined.guestTokenExpiresAtUtc,
+    participantId: joined.participantId,
+  }
+  localStorage.setItem(keyFor(code), JSON.stringify(saved))
+}
+
+export function forgetGuestToken(code: string): void {
+  localStorage.removeItem(keyFor(code))
+}
+
+/** The token for party requests: the logged-in user's, otherwise the guest's. Null when neither. */
+export function partyToken(code: string, userToken: string | null): string | null {
+  return userToken ?? getGuestToken(code)
+}
+
+/**
+ * Live updates: the server says "PartyChanged" and `onChanged` reloads the party.
+ * Connects only while `enabled` (the party loaded fine) and disconnects when the page goes away.
+ */
+export function usePartyHub(code: string, token: string | null, enabled: boolean, onChanged: () => void) {
+  // The latest callback lives in a ref, so a new function on every render does not rebuild the connection.
+  const onChangedRef = useRef(onChanged)
+  useEffect(() => {
+    onChangedRef.current = onChanged
+  })
+
+  useEffect(() => {
+    if (!enabled || !token) return
+
+    const connection = new HubConnectionBuilder()
+      .withUrl(`${baseUrl}/hubs/party`, { accessTokenFactory: () => token, withCredentials: false })
+      .withAutomaticReconnect()
+      .build()
+
+    const watch = () => connection.invoke('Watch', code)
+    connection.on('PartyChanged', () => onChangedRef.current())
+    connection.onreconnected(() => {
+      // After a drop the server forgot us, and we may have missed changes.
+      watch().catch(() => {})
+      onChangedRef.current()
+    })
+
+    // Live updates are a bonus. If start fails (or was stopped by the cleanup), the page still works.
+    connection.start().then(watch).catch(() => {})
+
+    // React dev mode runs this effect twice: stopping a connection that is still starting is fine.
+    return () => {
+      connection.stop().catch(() => {})
+    }
+  }, [code, token, enabled])
+}

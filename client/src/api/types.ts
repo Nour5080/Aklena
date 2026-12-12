@@ -141,3 +141,32 @@ export type AdminMethod = {
   createdAtUtc: string
   reviewedAtUtc: string | null
 }
+
+export type PartyStatus = 'Open' | 'Decided' | 'Ended'
+
+export type PartyPreview = { hostName: string; status: PartyStatus; participantCount: number }
+
+/** The guest token is null when a logged-in user joins. */
+export type JoinResult = { participantId: string; guestToken: string | null; guestTokenExpiresAtUtc: string | null }
+
+export type PartyParticipant = { id: string; name: string; isGuest: boolean; isHost: boolean }
+
+export type PartyCartItem = {
+  dishId: string
+  nameAr: string
+  imageUrl: string | null
+  count: number
+  /** Participant ids. */
+  addedBy: string[]
+  addedByMe: boolean
+}
+
+export type Party = {
+  code: string
+  status: PartyStatus
+  isHost: boolean
+  myParticipantId: string
+  participants: PartyParticipant[]
+  cart: PartyCartItem[]
+  decidedDish: { dishId: string; nameAr: string; imageUrl: string | null } | null
+}

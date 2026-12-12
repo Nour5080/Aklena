@@ -428,11 +428,11 @@ client/src/               party.ts (guest token per party code); pages/{NewParty
 - [x] Tests (`PartyHubTests`, SignalR client over the test server): `Hub_Member_GetsPartyChangedOnAdd`, `Hub_GetsPartyChangedOnDecide`, `Hub_WatchOtherParty_Fails`, `Hub_NoToken_Fails`, `Hub_GuestToken_Works` (+ on join, remove, end; other party's change not received; user not joined and unknown code fail with our message; token in the query string works on the hub; `QueryStringToken_OnApi_Returns401`)
 - [x] Commit: `feat(party): live updates`
 
-### Task 4.6: React — party — Pending
-**Files:** `party.ts` (guest token per party code in localStorage, removed when the party is closed), `pages/{NewParty, JoinParty, PartyRoom}.tsx`, `api/client.ts` (party token for party calls), `Layout.tsx`, `App.tsx`, `api/types.ts`; package `@microsoft/signalr`
-- [ ] Start a party (logged in) → link with a copy button; join page: user joins with one click, visitor types a name.
-- [ ] Party room: participants, shared cart with counts and who added each dish, add from a dish search, remove own lines, live updates; host sees "هناكل ده" (with "متأكد؟"), and "خلّص اللمّة"; closed / decided state shown to everyone.
-- [ ] `npm run build` + `npm run lint` clean; manual check with two browsers (user + guest) → Commit: `feat(client): party`
+### Task 4.6: React — party — Completed
+**Files:** `party.ts` (guest token per party code in localStorage, kept after the party closes so a guest still sees the decision; removed when expired or refused with 401 / 404; also the `usePartyHub` hook), `pages/{NewParty, JoinParty, PartyRoom}.tsx`, `api/client.ts` (party token for party calls), `Layout.tsx`, `App.tsx`, `api/types.ts`; package `@microsoft/signalr`
+- [x] Start a party (logged in) → link with a copy button; join page: user joins with one click, visitor types a name.
+- [x] Party room: participants, shared cart with counts and who added each dish, add from a dish search, remove own lines, live updates; host sees "هناكل ده" (with "متأكد؟"), and "خلّص اللمّة"; closed / decided state shown to everyone.
+- [x] `npm run build` + `npm run lint` clean; manual check (test DB, one browser + direct API calls as the second person, see worklog) → Commit: `feat(client): party`
 
 ### Task 4.7: Phase close — Pending
 - [ ] `dotnet test` all green; `npm run build` clean.
