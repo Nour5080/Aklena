@@ -11,7 +11,7 @@ namespace Aklena.Api.Controllers;
 [ApiController]
 [Route("api/admin/dishes")]
 [Authorize(Roles = Roles.Admin)]
-public class AdminDishesController(DishAdminService dishes) : ControllerBase
+public class AdminDishesController(DishAdminService dishes, IngredientAdminService ingredients) : ControllerBase
 {
     [HttpGet]
     public Task<PagedResult<AdminDishDto>> List(
@@ -32,6 +32,18 @@ public class AdminDishesController(DishAdminService dishes) : ControllerBase
     public async Task<IActionResult> Update(Guid id, UpsertDishRequest request, CancellationToken ct)
     {
         await dishes.UpdateAsync(id, request, ct);
+        return NoContent();
+    }
+
+    [HttpGet("{id:guid}/ingredients")]
+    public Task<IReadOnlyList<AdminDishIngredientDto>> GetIngredients(Guid id, CancellationToken ct) =>
+        ingredients.GetDishIngredientsAsync(id, ct);
+
+    /// <summary>Replaces the dish's whole ingredient list, in the order given.</summary>
+    [HttpPut("{id:guid}/ingredients")]
+    public async Task<IActionResult> SetIngredients(Guid id, SetDishIngredientsRequest request, CancellationToken ct)
+    {
+        await ingredients.SetDishIngredientsAsync(id, request, ct);
         return NoContent();
     }
 

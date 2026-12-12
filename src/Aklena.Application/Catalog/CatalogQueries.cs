@@ -83,6 +83,19 @@ public class CatalogQueries(IAppDbContext db, TasteSignals taste, TimeProvider t
             .SingleOrDefaultAsync(ct)
             ?? throw new NotFoundException("Dish not found.");
 
+        var ingredients = await db.DishIngredients
+            .Where(i => i.DishId == id)
+            .OrderBy(i => i.Position)
+            .Select(i => new DishIngredientDto(
+                i.IngredientId,
+                i.Ingredient!.MainIngredientId ?? i.IngredientId,
+                i.Ingredient.NameAr ?? i.Ingredient.NameEn!,
+                i.Ingredient.NameAr != null,
+                i.QuantityAr ?? i.QuantityEn,
+                i.Ingredient.IsStaple))
+            .ToListAsync(ct);
+        dish = dish with { Ingredients = ingredients };
+
         if (userId is null)
             return dish;
 

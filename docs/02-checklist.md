@@ -310,16 +310,16 @@ client/src/pages/         admin/{Ingredients, Methods}.tsx; DishDetails (ingredi
 - Import saves them (`IngredientImport`): existing ingredient by English name (case-insensitive, extra spaces ignored) or a new one with `NameAr = null`; quantity → `QuantityEn`; a name or quantity over 100 characters fails that meal only; a race on a new ingredient name → 409
 - `POST /api/admin/imports/ingredients` [Admin] → `{ filled, failed, errors }`: for imported dishes with an `ExternalId` and no ingredients only (D-47); stops with 502 at the first TheMealDB failure (each call would otherwise wait 10 s); a race with another fill → 409
 - [x] Tests: `Import_SavesIngredientsInOrder`, `Import_SameIngredientTwice_IsOneIngredient`, `Import_ReusesExistingIngredient_IgnoringCase`, `Import_IngredientTooLong_FailsThatMealOnly`, `Import_WhenAnotherImportAddsSameIngredientFirst_Returns409`, `FillIngredients_FillsOnlyDishesWithout`, `FillIngredients_SkipsDishesThatHaveThem`, `FillIngredients_MealGone_IsReported`, `FillIngredients_WhenUpstreamFails_Returns502`, `FillIngredients_WhenAnotherFillSavesFirst_Returns409`, `FillIngredients_NotAdmin_IsRefused` (403 / 401); `GetMeal_ReadsIngredientsInOrder_SkipsBlank`, `GetMeal_NoIngredientFields_IsEmpty` in `TheMealDbClientTests`
-- [ ] Commit: `feat(import): ingredients from TheMealDB` (prepared, Nour runs it)
+- [x] Commit: `feat(import): ingredients from TheMealDB`
 
-### Task 3.3: Admin ingredients & dish ingredients — Pending
-**Produces** (all `[Admin]` unless noted):
-- `GET /api/admin/ingredients?untranslated&search&page` → untranslated first; `PUT /api/admin/ingredients/{id} {nameAr, nameEn, isStaple, mainIngredientId}` → 204 · 409 if the English name is taken · 400 if the main ingredient itself counts as another one (D-54)
-- `POST /api/admin/ingredients {nameAr, nameEn, isStaple}` → 201 (for Egyptian dishes added by hand)
-- `PUT /api/admin/dishes/{id}/ingredients [{ingredientId, quantityEn, quantityAr}]` → 204, replaces the list (max 40 rows); `AdminDishDto` + `Ingredients`
-- `GET /api/dishes/{id}` + `Ingredients: [{id, name, nameIsArabic, quantity, isStaple}]` (Arabic name and quantity when present, else English) — public
-- [ ] Tests: `AdminIngredients_UntranslatedFirst`, `AdminIngredients_Update_IsSaved`, `AdminIngredients_DuplicateEnglishName_Returns409`, `AdminIngredients_SameArabicName_IsAllowed`, `AdminIngredients_MainOfMain_Returns400`, `AdminIngredients_IngredientWithDependents_CannotCountAsAnother_Returns400`, `AdminIngredients_NotAdmin_Returns403`, `DishIngredients_Replace_KeepsOrder`, `DishIngredients_UnknownIngredient_Returns400`, `Details_ShowsIngredients_ArabicWhenTranslated`
-- [ ] Commit: `feat(admin): ingredients`
+### Task 3.3: Admin ingredients & dish ingredients — Completed
+**Produces** (all `[Admin]` unless noted; `IngredientAdminService`):
+- `GET /api/admin/ingredients?untranslated&search&page` → untranslated first, then most used (`DishCount`), then English name; `GET /api/admin/ingredients/{id}`
+- `POST /api/admin/ingredients {nameAr, nameEn, isStaple, mainIngredientId}` → 201 (for Egyptian dishes added by hand); `PUT /api/admin/ingredients/{id}` same body → 204 · 409 if the English name is taken (any case) · 400 no name / unknown main / main that counts as another / ingredient that others count as / itself (D-54)
+- `GET` + `PUT /api/admin/dishes/{id}/ingredients {items: [{ingredientId, quantityEn, quantityAr}]}` → replaces the list in request order (max 40, rows updated in place by position); 400 unknown ingredient (old list kept) · 404 unknown dish. A separate resource instead of `AdminDishDto + Ingredients`, so the dish list stays light.
+- `GET /api/dishes/{id}` + `Ingredients: [{id, mainId, name, nameIsArabic, quantity, isStaple}]` (Arabic name and quantity when present, else English) — public
+- [x] Tests (`AdminIngredientsTests`, 20): `AdminIngredients_UntranslatedFirst`, `AdminIngredients_MostUsedFirst_AmongUntranslated`, `AdminIngredients_Create_Returns201`, `AdminIngredients_Create_NoName_Returns400`, `AdminIngredients_Update_IsSaved`, `AdminIngredients_DuplicateEnglishName_Returns409`, `AdminIngredients_SameArabicName_IsAllowed`, `AdminIngredients_MainOfMain_Returns400`, `AdminIngredients_IngredientWithDependents_CannotCountAsAnother_Returns400`, `AdminIngredients_CannotCountAsItself_Returns400`, `AdminIngredients_UnknownMain_Returns400`, `AdminIngredients_UnknownId_Returns404`, `AdminIngredients_NotAdmin_IsRefused` (403 / 401), `DishIngredients_Replace_KeepsOrder`, `DishIngredients_UnknownIngredient_Returns400`, `DishIngredients_TooMany_Returns400`, `DishIngredients_UnknownDish_Returns404`, `Details_ShowsIngredients_ArabicWhenTranslated`, `Details_NoIngredients_IsEmptyList`
+- [x] Commit: `feat(admin): ingredients`
 
 ### Task 3.4: Fridge, time & effort filters — Pending
 **Produces:**
