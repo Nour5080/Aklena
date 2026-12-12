@@ -19,6 +19,15 @@
 
 ---
 
+## 2026-12-12 — Reactions and settings
+**Phase / Task:** Phase 2 / Task 2.3
+**Done:** Nour applied `TasteAndCart` to the dev DB. `PUT`/`DELETE /api/dishes/{id}/reaction` (like, dislike, clear) and `GET`/`PUT /api/me/settings` (cooldown 1–60), all for any logged-in user. `ReactionService` and `SettingsService` in `Application/Taste`; `User.Id()` reads the id from the token's `sub`. Every query is limited to the caller's rows. A missing `liked` or `cooldownDays` is a 400 (nullable + `[Required]`). New test helper `TestData`: a real user in the database with a client logged in as them, and a dish; Tasks 2.4 and 2.5 reuse it. Done inline, not with Haiku: the tests were short and needed the new helper first.
+**Files changed:** `src/Aklena.Api/{Auth/CurrentUser.cs,Controllers/ReactionsController.cs,Controllers/SettingsController.cs,Program.cs}`, `src/Aklena.Application/Taste/{ReactionService,SettingsService}.cs`, `src/Aklena.Application/Taste/Dtos/TasteDtos.cs`, `tests/Aklena.Api.Tests/{ReactionTests,SettingsTests}.cs`, `tests/Aklena.Api.Tests/Infrastructure/TestData.cs`, `docs/*`
+**Tests:** 16 new test cases; 13 failed first (no routes); the three 404 cases passed early because the route did not exist. Then all passed. `dotnet test`: 195 passed (61 domain, 134 API), 0 failed. `dotnet build`: 0 warnings. LocalDB stopped after the run.
+**New decisions:** none.
+**Issues / Blocked:** a token stays valid after its user is deleted (known since Task 1.4); such a token would now get a 500 on these endpoints because the user row is missing. There is no way to delete a user yet, so it cannot happen today. Two first-time `PUT`s for the same dish at the same moment could also hit the key and return 500; the client will disable the button while a request runs (Task 2.6).
+**Next:** Task 2.4 — cart, "we'll eat it", undo, history.
+
 ## 2026-12-12 — Taste tables
 **Phase / Task:** Phase 2 / Task 2.2
 **Done:** `DishReaction`, `CartItem`, `MealLog` (+ `MealLogSource`), `DishInterest`, `UserSettings` in `Domain/Taste`; one EF configuration each; 5 new `DbSet`s on `IAppDbContext`. Composite keys (UserId, DishId) on reactions, cart and interest; `MealLog.ClearedCart` is a JSON column; indexes on MealLogs (UserId, EatenAtUtc) and (UserId, DishId). Deleting a user deletes their rows; dishes are protected (Restrict). Migration `TasteAndCart` **created, not applied to the dev database**; it only adds tables and indexes. Done inline, not with Haiku: five small files cost less than briefing a subagent.

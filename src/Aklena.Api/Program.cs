@@ -3,6 +3,7 @@ using Aklena.Api.Auth;
 using Aklena.Api.ErrorHandling;
 using Aklena.Application.Abstractions;
 using Aklena.Application.Catalog;
+using Aklena.Application.Taste;
 using Aklena.Infrastructure.Identity;
 using Aklena.Infrastructure.MealDb;
 using Aklena.Infrastructure.Persistence;
@@ -37,6 +38,8 @@ builder.Services.AddHttpClient<IMealSource, TheMealDbClient>((services, http) =>
 builder.Services.AddScoped<CatalogQueries>();
 builder.Services.AddScoped<ImportService>();
 builder.Services.AddScoped<DishAdminService>();
+builder.Services.AddScoped<ReactionService>();
+builder.Services.AddScoped<SettingsService>();
 
 builder.Services.AddAuth(builder.Configuration);
 

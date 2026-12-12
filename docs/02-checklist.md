@@ -209,7 +209,7 @@ client/src/pages/         {Cart, History, Settings}.tsx; DishDetails (buttons), 
 - [x] Failing tests: `Score_UnknownDish_IsNeutral`, `Score_EatenJustNow_IsZero`, `RecencyFactor_AfterCooldown_IsOne`, `RecencyFactor_HalfwayThroughCooldown_IsHalf`, `Score_Liked_RanksAboveUnknown`, `Score_LikedDishEatenYesterday_RanksBelowUnknown`, `Score_Disliked_BelowLikedEatenJustNow`, `Preference_TimesEatenAndInterest_AreCapped`, `RecencyFactor_FutureEatenAt_TreatedAsJustNow`, `RecencyFactor_CooldownBelowOne_Throws`
 - [x] Implement → pass → Commit (prepared): `feat(domain): ranking calculator`
 
-### Task 2.2: Taste entities & database — Needs Decision (apply `TasteAndCart` to the dev DB)
+### Task 2.2: Taste entities & database — Completed
 **Produces:**
 - `DishReaction { Guid UserId; Guid DishId; bool Liked; DateTime UpdatedAtUtc }` — key (UserId, DishId)
 - `CartItem { Guid UserId; Guid DishId; DateTime AddedAtUtc }` — key (UserId, DishId)
@@ -218,16 +218,16 @@ client/src/pages/         {Cart, History, Settings}.tsx; DishDetails (buttons), 
 - `UserSettings { Guid UserId; int CooldownDays = 7 }` — key UserId; a missing row means the defaults
 - All `UserId` → `AspNetUsers` with cascade delete; all `DishId` → `Dishes` with restrict (dishes are never deleted).
 - [x] Tests `TasteEntities_CanSaveAndLoad`, `CartItem_SameDishTwice_IsRejected`, `DeletingUser_RemovesTheirTasteData` (on `Aklena_Tests`); `DefaultCooldown_Is7` (Domain)
-- [x] `dotnet ef migrations add TasteAndCart` (created, additive only) → **STOP: ask Nour before `database update` on the dev DB.**
+- [x] `dotnet ef migrations add TasteAndCart` (created, additive only) → applied to the dev DB by Nour (2026-12-12).
 - [x] Commit (prepared): `feat(infra): taste and cart tables`
 
-### Task 2.3: Reactions & settings — Pending
+### Task 2.3: Reactions & settings — Completed
 **Produces** (all `[Authorize]`, any role):
 - `PUT /api/dishes/{id}/reaction {liked: bool}` → 204 · 404 if the dish is not published
 - `DELETE /api/dishes/{id}/reaction` → 204 (also when there was none)
 - `GET /api/me/settings` → `SettingsDto(int CooldownDays)` · `PUT /api/me/settings {cooldownDays}` → 204 · 400 outside 1–60 (D-45)
-- [ ] Tests: `Reaction_LikeThenDislike_KeepsLast`, `Reaction_Clear_IsIdempotent`, `Reaction_UnpublishedDish_Returns404`, `Reaction_Anonymous_Returns401`, `Settings_Default_Is7`, `Settings_Update_IsSaved`, `Settings_OutOfRange_Returns400`
-- [ ] Commit: `feat(taste): reactions and settings`
+- [x] Tests: `Reaction_LikeThenDislike_KeepsLast`, `Reaction_Clear_IsIdempotent`, `Reaction_IsPerUser`, `Reaction_UnpublishedDish_Returns404`, `Reaction_UnknownDish_Returns404`, `Reaction_WithoutLiked_Returns400`, `Reaction_Anonymous_Returns401`, `Settings_Default_Is7`, `Settings_Update_IsSaved`, `Settings_ArePerUser`, `Settings_OutOfRange_Returns400`, `Settings_Missing_Returns400`, `Settings_Anonymous_Returns401`
+- [x] Commit (prepared): `feat(taste): reactions and settings`
 
 ### Task 2.4: Cart, "we'll eat it", undo, history — Pending
 **Produces** (all `[Authorize]`):
