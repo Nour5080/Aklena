@@ -1,4 +1,4 @@
-import type { DishStatus, Effort, Region } from './api/types'
+import type { DishStatus, Effort, MealLogSource, Region } from './api/types'
 
 export const regionLabels: Record<Region, string> = {
   MiddleEastern: 'شرق أوسطي',
@@ -21,6 +21,15 @@ export const statusLabels: Record<DishStatus, string> = {
   Published: 'منشور',
   Rejected: 'مرفوض',
 }
+
+export const mealSourceLabels: Record<MealLogSource, string> = {
+  Cart: 'من السلة',
+  Party: 'من الحفلة',
+}
+
+/** Date and time in Arabic digits, in the browser's time zone. */
+export const dateTimeLabel = (utc: string) =>
+  new Intl.DateTimeFormat('ar-EG', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(utc))
 
 export function minutesLabel(minutes: number): string {
   if (minutes === 1) return 'دقيقة'

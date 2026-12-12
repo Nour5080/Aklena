@@ -11,13 +11,23 @@ export const clearToken = () => localStorage.removeItem(storageKey)
  * This only decides what to show. The API checks the token itself on every request.
  */
 export function readRole(): string | null {
+  const claims = readClaims()
+  if (!claims) return null
+  return claims.exp * 1000 <= Date.now() ? null : claims.role
+}
+
+/** When the token stops working, in milliseconds since 1970; null without a token. */
+export function readExpiry(): number | null {
+  const claims = readClaims()
+  return claims ? claims.exp * 1000 : null
+}
+
+function readClaims(): { role: string; exp: number } | null {
   const payload = getToken()?.split('.')[1]
   if (!payload) return null
 
   try {
-    const claims = JSON.parse(atob(payload.replace(/-/g, '+').replace(/_/g, '/')))
-    const expired = claims.exp * 1000 <= Date.now()
-    return expired ? null : claims.role
+    return JSON.parse(atob(payload.replace(/-/g, '+').replace(/_/g, '/')))
   } catch {
     return null
   }

@@ -146,3 +146,31 @@ label input, label select, label textarea { font-weight: 400; }
   .dish-grid { grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: 2.25rem 1.75rem; }
   .dish-head { grid-template-columns: auto 1fr; align-items: center; gap: 2.5rem; }
 }
+
+/* Taste: dish page buttons, pick, cart, history */
+.taste { display: grid; gap: .5rem; margin-top: 1.25rem; }
+.taste-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.taste-actions button[aria-pressed='true'] { background: var(--rim); border-color: var(--rim); color: var(--enamel); }
+.taste-login, .taste-note, .hint { color: var(--ink-soft); font-size: .925rem; }
+.taste-login { margin-top: 1.25rem; }
+.taste-error { color: #8c1f14; font-size: .925rem; }
+.pick { display: grid; gap: .5rem; justify-items: start; }
+.browse-hint { color: var(--ink-soft); font-size: .925rem; }
+
+.item-list { list-style: none; margin: 1.25rem 0 0; padding: 0; background: var(--enamel); border-radius: .5rem; }
+.item-list li { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; padding: .75rem 1rem; }
+.item-list li + li { border-top: 1px solid var(--line); }
+.item-list .dish-image { width: 3.5rem; border-width: .2rem; box-shadow: 0 0 0 2px var(--rim); }
+.item-list .dish-image-empty { font-size: 1.5rem; }
+.item-list a { font-weight: 600; overflow-wrap: anywhere; }
+.item-actions { display: flex; gap: .5rem; margin-inline-start: auto; }
+.item-meta { color: var(--ink-soft); font-size: .9rem; margin-inline-start: auto; }
+
+/* Fixed at the bottom so it stays in view; room is left for it under the list. */
+.undo-bar {
+  position: fixed; inset: auto 1rem 1rem; z-index: 10; margin-inline: auto; max-width: 40rem;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem;
+  background: var(--ink); color: var(--enamel); border-radius: .5rem; padding: .75rem 1rem;
+}
+.undo-bar button { flex-shrink: 0; }
+main:has(.undo-bar) { padding-bottom: 7rem; }

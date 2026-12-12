@@ -1,13 +1,17 @@
 import { Link, Route, Routes } from 'react-router-dom'
 import { RequireAdmin } from './auth/RequireAdmin'
+import { RequireLogin } from './auth/RequireLogin'
 import { Layout } from './components/Layout'
 import { DishList } from './pages/admin/DishList'
 import { EditDish, NewDish } from './pages/admin/EditDish'
 import { Import } from './pages/admin/Import'
 import { Browse } from './pages/Browse'
+import { Cart } from './pages/Cart'
 import { DishDetails } from './pages/DishDetails'
+import { History } from './pages/History'
 import { Login } from './pages/Login'
 import { Register } from './pages/Register'
+import { Settings } from './pages/Settings'
 
 export function App() {
   return (
@@ -17,6 +21,11 @@ export function App() {
         <Route path="dishes/:id" element={<DishDetails />} />
         <Route path="login" element={<Login />} />
         <Route path="register" element={<Register />} />
+        <Route element={<RequireLogin />}>
+          <Route path="cart" element={<Cart />} />
+          <Route path="history" element={<History />} />
+          <Route path="settings" element={<Settings />} />
+        </Route>
         <Route path="admin" element={<RequireAdmin />}>
           <Route path="import" element={<Import />} />
           <Route path="dishes" element={<DishList />} />

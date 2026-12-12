@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { api, setUnauthorizedHandler } from '../api/client'
 import { AuthContext } from './AuthContext'
-import { clearToken, readRole, saveToken } from './session'
+import { clearToken, readExpiry, readRole, saveToken } from './session'
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [role, setRole] = useState(readRole)
@@ -22,6 +22,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   useEffect(() => setUnauthorizedHandler(logout), [])
+
+  // Logs out when the token expires. Otherwise the public pages would quietly show the visitor view
+  // (the API ignores an expired token there) while the header still says "logged in".
+  useEffect(() => {
+    const expiry = readExpiry()
+    if (role === null || expiry === null) return
+    const timer = setTimeout(logout, Math.min(expiry - Date.now(), 2 ** 31 - 1)) // setTimeout's maximum
+    return () => clearTimeout(timer)
+  }, [role])
 
   return <AuthContext value={{ role, login, logout }}>{children}</AuthContext>
 }

@@ -19,6 +19,21 @@
 
 ---
 
+## 2026-12-12 — Taste, cart and history pages
+**Phase / Task:** Phase 2 / Task 2.6
+**Done:**
+- Dish page (`components/TasteButtons.tsx`): 👍 / 👎 (`aria-pressed`; pressing the active one clears it) and add to / remove from cart. Visitors see a "log in" link that comes back to the dish. Buttons are disabled while a request runs, so a double click sends one request (the races noted in Tasks 2.3 and 2.4).
+- Browse: "🎲 اختارلي" (logged in) picks with the current region / country and opens the dish; a line says the list follows the user's taste.
+- `/cart`: list, remove, "هناكله" → a bar at the bottom with "تراجع (30…0)"; it hides itself at 0. The countdown runs on the browser's clock from when the answer arrives (the two clocks can differ); the server decides, and a late undo shows "time is up".
+- `/history` (paged, Arabic date and time) and `/settings` (cooldown 1–60, checked by the browser and by the server). The three pages need login (`auth/RequireLogin.tsx`); the header shows السلة / أكلت إيه / الإعدادات.
+- `Layout` remounts the page when the user logs in or out (`<Outlet key={role}>`), so the list reloads ranked or by name.
+- `AuthProvider` logs out when the token expires (the point raised in Task 2.5). `api/client.ts` allows `DELETE`.
+**Files changed:** `client/src/{App.tsx,labels.ts,styles.css}`, `client/src/api/{client,types}.ts`, `client/src/auth/{AuthProvider.tsx,session.ts,RequireLogin.tsx}`, `client/src/components/{Layout,TasteButtons}.tsx`, `client/src/pages/{Browse,DishDetails,Cart,History,Settings}.tsx`, `docs/*`
+**Tests:** `npm run build` and `npm run lint` clean. Manual check on a freshly recreated `Aklena_Tests` with 4 dishes and a new test user: like (and press again to clear) survives a reload; like كشري + dislike ملوخية + طعمية in the cart → order كشري > طعمية > فتة > ملوخية; eat → bar counts down → undo puts the cart back in the same order; eat again and wait 30 s → bar gone, history shows the meal, كشري drops to third; 15 picks never returned ملوخية; settings 61 refused by the browser, 3 saved; /cart while logged out → login; logging in and out reloads the list with and without the token; a token that expires 10 s later logs the user out on time. No console errors. No backend change, so `dotnet test` was not re-run.
+**New decisions:** none.
+**Issues / Blocked:** still open from Task 2.5: the pick can return a dish eaten minutes ago when 5 or fewer dishes are left (seen in the manual check: كشري came up). Nour to decide.
+**Next:** Task 2.7 — phase close and demo.
+
 ## 2026-12-12 — Personal ranking and pick
 **Phase / Task:** Phase 2 / Task 2.5
 **Done:**

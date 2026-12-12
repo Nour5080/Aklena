@@ -1,8 +1,9 @@
 import { useState, type FormEvent } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
-import { errorMessage } from '../api/client'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { api, errorMessage } from '../api/client'
 import type { Cuisine, DishSummary, PagedResult, Region } from '../api/types'
 import { useApi } from '../api/useApi'
+import { useAuth } from '../auth/AuthContext'
 import { DishImage } from '../components/DishImage'
 import { ErrorMessage, Loading } from '../components/Message'
 import { Pager } from '../components/Pager'
@@ -10,6 +11,7 @@ import { minutesLabel, regionLabels } from '../labels'
 
 export function Browse() {
   // The filters live in the address, so Back and shared links keep them.
+  const { role } = useAuth()
   const [params, setParams] = useSearchParams()
   const region = params.get('region') ?? ''
   const cuisineId = params.get('cuisineId') ?? ''
@@ -43,6 +45,7 @@ export function Browse() {
     <>
       <section className="browse-head">
         <h1>هناكل إيه النهارده؟</h1>
+        {role !== null && <p className="browse-hint">مترتبة على ذوقك: اللي بتحبه فوق، واللي أكلته قريب تحت.</p>}
         {/* key: a new search from the address starts with a fresh box */}
         <SearchBox key={search} initial={search} onSearch={(text) => setFilters({ search: text })} />
         <div className="filters">
@@ -61,6 +64,7 @@ export function Browse() {
             </select>
           </label>
         </div>
+        {role !== null && <PickForMe region={region} cuisineId={cuisineId} />}
       </section>
 
       {dishes.loading && <Loading />}
@@ -93,6 +97,37 @@ export function Browse() {
         </>
       )}
     </>
+  )
+}
+
+/** "اختارلي": the server picks among the user's top 5 for the current region / country, then we open it. */
+function PickForMe({ region, cuisineId }: { region: string; cuisineId: string }) {
+  const navigate = useNavigate()
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string>()
+
+  async function pick() {
+    setBusy(true)
+    setError(undefined)
+    const query = new URLSearchParams()
+    if (region) query.set('region', region)
+    if (cuisineId) query.set('cuisineId', cuisineId)
+    try {
+      const dish = await api<DishSummary>(`/api/dishes/pick?${query}`)
+      navigate(`/dishes/${dish.id}`)
+    } catch (e) {
+      setError(errorMessage(e, { 404: 'مفيش طبق يناسب الاختيارات دي (أو كلها مش بتحبها).' }))
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className="pick">
+      <button type="button" className="primary" disabled={busy} onClick={pick}>
+        {busy ? 'بنختار…' : '🎲 اختارلي'}
+      </button>
+      {error && <p className="taste-error" role="alert">{error}</p>}
+    </div>
   )
 }
 

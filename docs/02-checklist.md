@@ -249,13 +249,14 @@ client/src/pages/         {Cart, History, Settings}.tsx; DishDetails (buttons), 
 - [x] Tests: `List_LoggedIn_EatenTodayDropsToBottom`, `List_LoggedIn_LikedFirst`, `List_LoggedIn_DislikedLast`, `List_LoggedIn_CooldownSettingApplies`, `List_LoggedIn_KeepsFiltersAndPaging`, `List_Anonymous_StillByArabicName`, `Pick_ReturnsOneOfTop5`, `Pick_NeverDisliked`, `Pick_NothingMatches_Returns404`, `Pick_Anonymous_Returns401`, `Details_LoggedIn_ShowsMyReactionAndCart`
 - [x] Commit (prepared): `feat(catalog): personal ranking and pick`
 
-### Task 2.6: React — Pending
+### Task 2.6: React — Completed
 **Files:** `src/pages/{Cart,History,Settings}.tsx`, `DishDetails.tsx`, `Browse.tsx`, `Layout.tsx`, `api/types.ts`, `api/client.ts` (add `DELETE` to the allowed methods)
-- [ ] Dish page: like / dislike (press again to clear), add to / remove from cart (logged in only; visitors see "log in").
-- [ ] Cart page: list, remove, "هناكله" per dish → 30 s undo bar with a countdown.
-- [ ] History page with paging; settings page (cooldown 1–60).
-- [ ] Browse: "اختارلي" button (logged in) opens the picked dish.
-- [ ] `npm run build` + `npm run lint` clean; manual check → Commit: `feat(client): taste, cart and history pages`
+- [x] Dish page: like / dislike (press again to clear), add to / remove from cart (logged in only; visitors see "log in").
+- [x] Cart page: list, remove, "هناكله" per dish → 30 s undo bar with a countdown.
+- [x] History page with paging; settings page (cooldown 1–60).
+- [x] Browse: "اختارلي" button (logged in) opens the picked dish.
+- [x] `npm run build` + `npm run lint` clean; manual check → Commit (prepared): `feat(client): taste, cart and history pages`
+- [x] Also: log out when the token expires (the public list would otherwise show the visitor view under a logged-in header)
 
 ### Task 2.7: Phase close — Pending
 - [ ] `dotnet test` all green; `npm run build` clean.

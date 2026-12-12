@@ -19,13 +19,19 @@ export function Layout() {
             {role === null ? (
               <NavLink to="/login">دخول</NavLink>
             ) : (
-              <button type="button" className="link-button" onClick={logout}>خروج</button>
+              <>
+                <NavLink to="/cart">السلة</NavLink>
+                <NavLink to="/history">أكلت إيه</NavLink>
+                <NavLink to="/settings">الإعدادات</NavLink>
+                <button type="button" className="link-button" onClick={logout}>خروج</button>
+              </>
             )}
           </nav>
         </div>
       </header>
       <main className="wrap">
-        <Outlet />
+        {/* key: logging in or out reloads the page's data, so the list switches between ranked and by name */}
+        <Outlet key={role ?? 'visitor'} />
       </main>
     </>
   )

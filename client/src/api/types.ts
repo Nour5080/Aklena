@@ -26,6 +26,9 @@ export type DishDetails = DishSummary & {
   cuisineId: number
   region: Region
   videoUrl: string | null
+  /** The logged-in user's reaction: true = like, false = dislike, null = none (always null for visitors). */
+  myLiked: boolean | null
+  inCart: boolean
 }
 
 export type AdminDish = {
@@ -47,5 +50,15 @@ export type AdminDish = {
   createdAtUtc: string
   publishedAtUtc: string | null
 }
+
+export type CartItem = { dishId: string; nameAr: string; imageUrl: string | null; addedAtUtc: string }
+
+/** `undoUntilUtc` is server time. */
+export type EatResult = { mealLogId: string; undoUntilUtc: string }
+
+export type MealLogSource = 'Cart' | 'Party'
+export type MealLog = { id: string; dishId: string; dishNameAr: string; eatenAtUtc: string; source: MealLogSource }
+
+export type Settings = { cooldownDays: number }
 
 export type ImportResult = { imported: number; skipped: number; failed: number; errors: string[] }

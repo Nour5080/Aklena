@@ -4,6 +4,7 @@ import type { DishDetails as Dish } from '../api/types'
 import { useApi } from '../api/useApi'
 import { DishImage } from '../components/DishImage'
 import { ErrorMessage, Loading } from '../components/Message'
+import { TasteButtons } from '../components/TasteButtons'
 import { effortLabels, minutesLabel } from '../labels'
 import { youtubeId } from '../youtube'
 
@@ -38,6 +39,7 @@ export function DishDetails() {
             {dish.effort && <div><dt>المجهود</dt><dd>{effortLabels[dish.effort]}</dd></div>}
           </dl>
           <BilingualText ar={dish.descriptionAr} en={dish.descriptionEn} />
+          <TasteButtons dishId={dish.id} myLiked={dish.myLiked} inCart={dish.inCart} />
         </div>
       </header>
 
