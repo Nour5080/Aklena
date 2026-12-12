@@ -19,6 +19,15 @@
 
 ---
 
+## 2026-12-12 — Fix: cancelled requests are not errors
+**Phase / Task:** between Phase 3 and Phase 4 — Completed (asked by Nour during the Phase 3 demo)
+**Done:** When the browser cancels a request (page left, React dev mode running an effect twice), ASP.NET Core cancels the request token and EF throws `TaskCanceledException`. It used to end as an unhandled error (500 + error log). `ProblemDetailsExceptionHandler` now treats an `OperationCanceledException` **while the client has gone** (`RequestAborted`) as normal: debug log, status 499 (client closed request), nothing written. A cancel while the client is still waiting (e.g. a timeout inside the server) stays a 500. The Visual Studio debugger can still stop on it (it stops on any exception thrown in our code); unticking "break when user-unhandled" for `TaskCanceledException` or running with Ctrl+F5 avoids that.
+**Files changed:** `src/Aklena.Api/ErrorHandling/ProblemDetailsExceptionHandler.cs`, `tests/Aklena.Api.Tests/RequestCancelledTests.cs`, docs.
+**Tests:** `ClientCancelled_IsHandledWithoutAnError` red first, then green; `CancelledButClientStillWaiting_StaysA500` guards the old behavior. All 341 passed (85 domain + 256 API), 0 warnings.
+**New decisions:** none.
+**Issues / Blocked:** none.
+**Next:** Nour finishes the Phase 3 demo.
+
 ## 2026-12-12 — Phase 4 plan
 **Phase / Task:** Phase 4 / planning — Completed (D-56..D-63 and the packages approved by Nour, 2026-12-12)
 **Done:** Phase 4 (Party) planned: 7 tasks in `02-checklist.md` (entities, create / join / guest token, party cart, decide and close, SignalR, React, phase close), with review focus and named tests. New decisions D-56..D-62 (party cart as D-21's shared cart, link and limits, guest token on its own scheme, cart rules, decision, closing, live updates + two packages) and D-63 (deployment as its own Phase 5, host to choose) — all Proposed / Needs Decision. D-55 records Nour's way-of-working change (commits during the task, dev migrations applied, Nour pushes); working rules 2 and 3 updated to match.

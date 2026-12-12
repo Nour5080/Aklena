@@ -12,6 +12,16 @@ public class ProblemDetailsExceptionHandler(
     public async ValueTask<bool> TryHandleAsync(
         HttpContext context, Exception exception, CancellationToken cancellationToken)
     {
+        // The client left (closed the page, or React dev mode cancelled a request), so the query was
+        // cancelled on purpose. Nobody is waiting for an answer: not an error, nothing to write.
+        // 499 = "client closed request", only for the logs. Any other cancel stays a 500.
+        if (exception is OperationCanceledException && context.RequestAborted.IsCancellationRequested)
+        {
+            logger.LogDebug("The client cancelled {Method} {Path}.", context.Request.Method, context.Request.Path);
+            context.Response.StatusCode = StatusCodes.Status499ClientClosedRequest;
+            return true;
+        }
+
         int? status = exception switch
         {
             DomainException => StatusCodes.Status400BadRequest,
