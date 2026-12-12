@@ -51,3 +51,6 @@ public record DishIngredientDto(
     bool NameIsArabic,
     string? Quantity,
     bool IsStaple);
+
+/// <summary>An ingredient in the fridge picker: a main ingredient (D-54), Arabic name when translated.</summary>
+public record IngredientOptionDto(int Id, string Name, bool NameIsArabic);

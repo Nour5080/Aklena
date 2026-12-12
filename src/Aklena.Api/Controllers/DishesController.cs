@@ -13,22 +13,31 @@ namespace Aklena.Api.Controllers;
 [Route("api/dishes")]
 public class DishesController(CatalogQueries catalog) : ControllerBase
 {
-    /// <summary>Visitors: by Arabic name. Logged in: by the user's own ranking.</summary>
+    /// <summary>Visitors: by Arabic name. Logged in: by the user's own ranking. With have: by % first.</summary>
+    /// <param name="have">Fridge: comma-separated main ingredient ids, at most 50 (D-49).</param>
     [HttpGet]
     public Task<PagedResult<DishSummaryDto>> List(
         Region? region,
         int? cuisineId,
         [MaxLength(200)] string? search,
+        [Range(1, 1440)] int? maxMinutes,
+        Effort? effort,
+        [MaxLength(600)] string? have,
         int page = 1,
         int pageSize = Paging.DefaultPageSize,
         CancellationToken ct = default) =>
-        catalog.ListDishesAsync(User.IdOrNull(), region, cuisineId, search, page, pageSize, ct);
+        catalog.ListDishesAsync(
+            User.IdOrNull(),
+            new DishFilter(region, cuisineId, search, maxMinutes, effort, DishFilter.ParseIds(have)),
+            page, pageSize, ct);
 
-    /// <summary>"اختارلي" (D-45).</summary>
+    /// <summary>"اختارلي" (D-45, D-50, D-53): the same filters as the list, except search.</summary>
     [HttpGet("pick")]
     [Authorize]
-    public Task<DishSummaryDto> Pick(Region? region, int? cuisineId, CancellationToken ct) =>
-        catalog.PickAsync(User.Id(), region, cuisineId, ct);
+    public Task<DishSummaryDto> Pick(
+        Region? region, int? cuisineId, [Range(1, 1440)] int? maxMinutes, Effort? effort, [MaxLength(600)] string? have,
+        CancellationToken ct) =>
+        catalog.PickAsync(User.Id(), new DishFilter(region, cuisineId, null, maxMinutes, effort, DishFilter.ParseIds(have)), ct);
 
     [HttpGet("{id:guid}")]
     public Task<DishDetailsDto> Get(Guid id, CancellationToken ct) => catalog.GetDishAsync(id, User.IdOrNull(), ct);

@@ -14,6 +14,10 @@ namespace Aklena.Application.Catalog;
 public class CatalogQueries(IAppDbContext db, TasteSignals taste, TimeProvider time)
 {
     private const int PickFromTop = 5;
+    private const int MaxIngredientOptions = 20;
+
+    /// <summary>D-53: "pick for me" avoids a dish eaten this recently, when any other dish matches.</summary>
+    private static readonly TimeSpan PickSkipsEatenWithin = TimeSpan.FromHours(24);
 
     private IQueryable<Dish> PublishedDishes => db.Dishes.Where(d => d.Status == DishStatus.Published);
 
@@ -36,26 +40,93 @@ public class CatalogQueries(IAppDbContext db, TasteSignals taste, TimeProvider t
 
     /// <param name="userId">Null for visitors: ordered by Arabic name. Otherwise by the user's ranking (FR-10).</param>
     public async Task<PagedResult<DishSummaryDto>> ListDishesAsync(
-        Guid? userId, Region? region, int? cuisineId, string? search, int page, int pageSize, CancellationToken ct)
+        Guid? userId, DishFilter filter, int page, int pageSize, CancellationToken ct)
     {
-        var byName = ByName(Filter(region, cuisineId, search));
-        if (userId is null)
+        var dishes = Filter(filter);
+        var byName = ByName(dishes);
+        if (userId is null && filter.HaveIds.Count == 0)
             return await byName.ToPagedResultAsync(page, pageSize, ct);
 
         // D-42: rank every matching dish in memory, then take the page.
-        var ranked = await RankAsync(userId.Value, byName, ct);
-        return ranked.ToPagedResult(page, pageSize);
+        var ordered = userId is null ? await byName.ToListAsync(ct) : await RankAsync(userId.Value, byName, ct);
+        if (filter.HaveIds.Count == 0)
+            return ordered.ToPagedResult(page, pageSize);
+
+        // D-49: by % of ingredients you have; equal % keeps the order above (stable sort).
+        var percents = await FridgePercentsAsync(dishes, filter.HaveIds, ct);
+        return ordered
+            .Select(d => d with { MatchPercent = percents.GetValueOrDefault(d.Id) })
+            .Where(d => d.MatchPercent > 0)
+            .OrderByDescending(d => d.MatchPercent)
+            .ToList()
+            .ToPagedResult(page, pageSize);
     }
 
-    /// <summary>"اختارلي": a random dish among the user's top 5 after the filters, never a disliked one (D-45).</summary>
-    public async Task<DishSummaryDto> PickAsync(Guid userId, Region? region, int? cuisineId, CancellationToken ct)
+    /// <summary>
+    /// "اختارلي": a random dish among the user's top 5 after the filters, never a disliked one (D-45, D-50).
+    /// Dishes eaten in the last 24 hours are skipped while any other dish matches (D-53).
+    /// </summary>
+    public async Task<DishSummaryDto> PickAsync(Guid userId, DishFilter filter, CancellationToken ct)
     {
-        var ranked = await RankWithSignalsAsync(userId, ByName(Filter(region, cuisineId, search: null)), ct);
-        var top = ranked.Where(r => r.Signals.Liked != false).Take(PickFromTop).ToList();
+        var dishes = Filter(filter with { Search = null });
+        var candidates = (await RankWithSignalsAsync(userId, ByName(dishes), ct))
+            .Where(r => r.Signals.Liked != false)
+            .ToList();
+
+        if (filter.HaveIds.Count > 0)
+        {
+            var percents = await FridgePercentsAsync(dishes, filter.HaveIds, ct);
+            candidates = candidates
+                .Select(r => r with { Dish = r.Dish with { MatchPercent = percents.GetValueOrDefault(r.Dish.Id) } })
+                .Where(r => r.Dish.MatchPercent > 0)
+                .OrderByDescending(r => r.Dish.MatchPercent)
+                .ToList();
+        }
+
+        var recently = time.GetUtcNow().UtcDateTime - PickSkipsEatenWithin;
+        var notEatenRecently = candidates.Where(r => !(r.Signals.LastEatenAtUtc > recently)).ToList();
+        var top = (notEatenRecently.Count > 0 ? notEatenRecently : candidates).Take(PickFromTop).ToList();
         if (top.Count == 0)
             throw new NotFoundException("No dish matches these filters.");
 
         return top[Random.Shared.Next(top.Count)].Dish;
+    }
+
+    /// <summary>Main ingredients for the fridge picker, or the named ones (to show saved chips).</summary>
+    public Task<List<IngredientOptionDto>> SearchIngredientsAsync(string? search, IReadOnlySet<int> ids, CancellationToken ct)
+    {
+        if (ids.Count > 0)
+        {
+            var idList = ids.ToList(); // EF Core translates List.Contains, not a set's
+            return db.Ingredients
+                .Where(i => idList.Contains(i.Id))
+                .OrderBy(i => i.Id)
+                .Select(i => new IngredientOptionDto(i.Id, i.NameAr ?? i.NameEn!, i.NameAr != null))
+                .ToListAsync(ct);
+        }
+
+        // A main ingredient counts as used when a published dish uses it or one that counts as it (D-54).
+        var publishedRows = db.DishIngredients.Where(di => PublishedDishes.Any(d => d.Id == di.DishId));
+        var mains = db.Ingredients.Where(i => i.MainIngredientId == null && !i.IsStaple);
+
+        var text = ArabicNormalizer.Normalize(search);
+        if (text != "")
+            mains = mains.Where(i => i.SearchText.Contains(text)
+                || db.Ingredients.Any(x => x.MainIngredientId == i.Id && x.SearchText.Contains(text)));
+
+        return mains
+            .Select(i => new
+            {
+                i.Id,
+                Name = i.NameAr ?? i.NameEn!,
+                IsArabic = i.NameAr != null,
+                Uses = publishedRows.Count(di => di.IngredientId == i.Id || di.Ingredient!.MainIngredientId == i.Id)
+            })
+            .Where(x => x.Uses > 0)
+            .OrderByDescending(x => x.Uses).ThenBy(x => x.Name).ThenBy(x => x.Id)
+            .Take(MaxIngredientOptions)
+            .Select(x => new IngredientOptionDto(x.Id, x.Name, x.IsArabic))
+            .ToListAsync(ct);
     }
 
     /// <param name="userId">Null for visitors: MyLiked is null and InCart is false.</param>
@@ -107,20 +178,39 @@ public class CatalogQueries(IAppDbContext db, TasteSignals taste, TimeProvider t
         return dish with { MyLiked = liked, InCart = inCart };
     }
 
-    private IQueryable<Dish> Filter(Region? region, int? cuisineId, string? search)
+    private IQueryable<Dish> Filter(DishFilter filter)
     {
         var dishes = PublishedDishes;
 
-        if (region is not null)
-            dishes = dishes.Where(d => d.Cuisine!.Region == region);
-        if (cuisineId is not null)
-            dishes = dishes.Where(d => d.CuisineId == cuisineId);
+        if (filter.Region is not null)
+            dishes = dishes.Where(d => d.Cuisine!.Region == filter.Region);
+        if (filter.CuisineId is not null)
+            dishes = dishes.Where(d => d.CuisineId == filter.CuisineId);
+        // D-50: an unknown time cannot be promised as "under X minutes".
+        if (filter.MaxMinutes is not null)
+            dishes = dishes.Where(d => d.PrepMinutes != null && d.PrepMinutes <= filter.MaxMinutes);
+        if (filter.Effort is not null)
+            dishes = dishes.Where(d => d.Effort == filter.Effort);
 
-        var text = ArabicNormalizer.Normalize(search);
+        var text = ArabicNormalizer.Normalize(filter.Search);
         if (text != "")
             dishes = dishes.Where(d => d.SearchText.Contains(text));
 
         return dishes;
+    }
+
+    /// <summary>% per dish (FridgeMatch); dishes without ingredient rows are missing from the result.</summary>
+    private async Task<Dictionary<Guid, int?>> FridgePercentsAsync(
+        IQueryable<Dish> dishes, IReadOnlySet<int> have, CancellationToken ct)
+    {
+        var rows = await db.DishIngredients
+            .Where(i => dishes.Any(d => d.Id == i.DishId))
+            .Select(i => new { i.DishId, MainId = i.Ingredient!.MainIngredientId ?? i.IngredientId, i.Ingredient.IsStaple })
+            .ToListAsync(ct);
+
+        return rows
+            .GroupBy(r => r.DishId)
+            .ToDictionary(g => g.Key, g => FridgeMatch.Percent(g.Select(r => (r.MainId, r.IsStaple)), have));
     }
 
     private static IQueryable<DishSummaryDto> ByName(IQueryable<Dish> dishes) =>

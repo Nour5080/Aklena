@@ -19,6 +19,15 @@
 
 ---
 
+## 2026-12-12 — Task 3.4 fridge, time & effort filters
+**Phase / Task:** Phase 3 / Task 3.4 — Completed
+**Done:** `DishFilter` record replaces the growing parameter list of `ListDishesAsync` / `PickAsync`; `ParseIds` reads `have` / `ids` from the address (bad id, id <= 0 or more than 50 → 400). `maxMinutes` hides slow dishes and dishes with no prep time (D-50); `effort` filters exactly. With `have`, `FridgePercentsAsync` loads (dish, main id, staple) rows for the filtered dishes in one query and `FridgeMatch` gives the %; dishes with 0 % or no ingredient rows drop out; a stable `OrderByDescending` on % keeps the visitor name order or the user's ranking for ties (D-49). Pick uses the same filters (search still excluded) and skips dishes eaten in the last 24 hours while any other dish matches (D-53, closes the Task 2.5 open item). New public `GET /api/ingredients` for the fridge picker: main, non-staple, used by a published dish directly or through "counts as", most used first, max 20; `?ids=` returns named ingredients for saved chips.
+**Files changed:** `src/Aklena.Application/Catalog/{DishFilter,CatalogQueries}.cs`, `src/Aklena.Application/Catalog/Dtos/{CatalogDtos,IngredientDtos}.cs`, `src/Aklena.Api/Controllers/{Dishes,Ingredients}Controller.cs`, `tests/Aklena.Api.Tests/FilterTests.cs`, docs.
+**Tests:** contract first, test file by a Haiku subagent from an exact spec, reviewed. 16 of 23 red against the old behavior; the 7 green were the 6 validation cases (attributes and `ParseIds` already in the contract) and `Fridge_Ties_KeepPersonalRanking` (tie order already existed; after the change it proves the % sort keeps it). Then 23/23, stable over 3 more runs (pick is random). All: 304 passed (77 domain + 227 API), 0 warnings.
+**New decisions:** none (D-49, D-50, D-53 implemented as approved).
+**Issues / Blocked:** none. The fridge list ranks every matching dish in memory, like D-42; fine at today's size.
+**Next:** Task 3.5 — shopping list.
+
 ## 2026-12-12 — Task 3.3 admin ingredients & dish ingredients
 **Phase / Task:** Phase 3 / Task 3.3 — Completed
 **Done:** Nour committed 3.2 (54f1e7b) and changed the way of working: Claude now commits, applies dev-DB migrations and starts the next task when tests are green; Nour pushes; subagents (Haiku for repetitive work, Sonnet for judgment work) with Claude orchestrating. New `IngredientAdminService` + `AdminIngredientsController`: list (untranslated first, then most used), get, create, update with the full "counts as" rules (D-54): unknown main, main of a main, an ingredient that others count as, itself → 400; English name taken (database ignores case) → 409, checked before the save and again if the save hits the unique index. Dish ingredient list as its own resource `GET/PUT /api/admin/dishes/{id}/ingredients`, replaced in request order; rows are updated in place by position, because deleting and re-adding the same (DishId, Position) key in one save would make EF Core track two rows with one key. Public dish page now returns `Ingredients` with the Arabic name and quantity when present and the main id for fridge marks.

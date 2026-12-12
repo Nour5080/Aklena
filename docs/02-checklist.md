@@ -321,13 +321,14 @@ client/src/pages/         admin/{Ingredients, Methods}.tsx; DishDetails (ingredi
 - [x] Tests (`AdminIngredientsTests`, 20): `AdminIngredients_UntranslatedFirst`, `AdminIngredients_MostUsedFirst_AmongUntranslated`, `AdminIngredients_Create_Returns201`, `AdminIngredients_Create_NoName_Returns400`, `AdminIngredients_Update_IsSaved`, `AdminIngredients_DuplicateEnglishName_Returns409`, `AdminIngredients_SameArabicName_IsAllowed`, `AdminIngredients_MainOfMain_Returns400`, `AdminIngredients_IngredientWithDependents_CannotCountAsAnother_Returns400`, `AdminIngredients_CannotCountAsItself_Returns400`, `AdminIngredients_UnknownMain_Returns400`, `AdminIngredients_UnknownId_Returns404`, `AdminIngredients_NotAdmin_IsRefused` (403 / 401), `DishIngredients_Replace_KeepsOrder`, `DishIngredients_UnknownIngredient_Returns400`, `DishIngredients_TooMany_Returns400`, `DishIngredients_UnknownDish_Returns404`, `Details_ShowsIngredients_ArabicWhenTranslated`, `Details_NoIngredients_IsEmptyList`
 - [x] Commit: `feat(admin): ingredients`
 
-### Task 3.4: Fridge, time & effort filters — Pending
+### Task 3.4: Fridge, time & effort filters — Completed
 **Produces:**
-- `GET /api/ingredients?search` → up to 20 **main** ingredients used (directly or through "counts as") by published dishes, for the fridge picker — public
-- `GET /api/dishes` + `have` (comma-separated ids, max 50), `maxMinutes` (1–1440), `effort`; with `have`: only dishes with ≥ 1 match, ordered by % then ranking / name; `DishSummaryDto` + `int? MatchPercent` (D-49, D-50)
-- `GET /api/dishes/pick` accepts the same three filters (D-50) and applies D-53 if approved
-- [ ] Tests: `Filter_MaxMinutes_HidesSlowAndUnknown`, `Filter_Effort`, `Fridge_OrdersByPercent`, `Fridge_StaplesDoNotCount`, `Fridge_MatchesThroughMainIngredient`, `Fridge_NoMatch_IsHidden`, `Fridge_DishWithoutIngredients_IsHidden`, `Fridge_TooManyIds_Returns400`, `Fridge_BadId_Returns400`, `Pick_KeepsNewFilters`, `IngredientSearch_OnlyUsedByPublishedDishes`; if D-53 is approved: `Pick_SkipsDishEatenToday`, `Pick_OnlyDishEatenToday_StillPicksIt`
-- [ ] Commit: `feat(catalog): fridge, time and effort filters`
+- `GET /api/ingredients?search` → up to 20 **main**, non-staple ingredients used (directly or through "counts as") by published dishes, most used first; search also matches an ingredient that counts as the main one; `?ids=1,2` → those ingredients (for saved fridge chips) — public
+- `DishFilter(Region, CuisineId, Search, MaxMinutes, Effort, Have)` + `DishFilter.ParseIds` (comma-separated, ids > 0, max 50 → else 400)
+- `GET /api/dishes` + `have`, `maxMinutes` (1–1440), `effort`; with `have`: only dishes with ≥ 1 match, ordered by % then ranking / name (stable sort); `DishSummaryDto` + `int? MatchPercent` (D-49, D-50)
+- `GET /api/dishes/pick` accepts the same three filters (D-50) and skips dishes eaten in the last 24 hours while any other dish matches (D-53)
+- [x] Tests (`FilterTests`, 23 cases): `Filter_MaxMinutes_HidesSlowAndUnknown`, `Filter_Effort`, `Filter_MaxMinutes_OutOfRange_Returns400`, `Fridge_OrdersByPercent`, `Fridge_StaplesDoNotCount`, `Fridge_MatchesThroughMainIngredient`, `Fridge_NoMatch_IsHidden`, `Fridge_DishWithoutIngredients_IsHidden`, `Fridge_TooManyIds_Returns400`, `Fridge_BadId_Returns400`, `Fridge_Ties_KeepPersonalRanking`, `Fridge_CombinesWithOtherFilters`, `Pick_KeepsNewFilters`, `Pick_SkipsDishEatenToday`, `Pick_OnlyDishEatenToday_StillPicksIt`, `IngredientSearch_OnlyUsedByPublishedDishes`, `IngredientSearch_FindsMainThroughCountsAs`, `IngredientSearch_HidesStaples`, `IngredientSearch_ByIds`, `IngredientSearch_AtMost20`
+- [x] Commit: `feat(catalog): fridge, time and effort filters`
 
 ### Task 3.5: Shopping list — Pending
 **Produces:** `GET /api/cart/shopping-list?have` [Authorize] → `[{ingredientId, name, isStaple, have, uses: [{dishId, dishNameAr, quantity}]}]`, one line per main ingredient across the cart's published dishes, missing first; the client shows missing only by default when `have` is set (D-17, D-51)
