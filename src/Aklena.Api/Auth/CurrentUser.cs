@@ -10,4 +10,8 @@ public static class CurrentUser
     /// </summary>
     public static Guid Id(this ClaimsPrincipal user) =>
         Guid.Parse(user.Identity?.Name ?? throw new InvalidOperationException("No logged-in user."));
+
+    /// <summary>The user's id on endpoints that visitors can call too; null for a visitor.</summary>
+    public static Guid? IdOrNull(this ClaimsPrincipal user) =>
+        user.Identity?.IsAuthenticated == true ? user.Id() : null;
 }

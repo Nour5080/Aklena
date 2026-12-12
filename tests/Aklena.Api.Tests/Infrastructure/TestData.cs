@@ -40,11 +40,12 @@ public static class TestData
         this WebApplicationFactory<Program> api,
         string nameAr = "طبق تجربة",
         DishStatus status = DishStatus.Published,
-        int cuisineId = Egypt)
+        int cuisineId = Egypt,
+        string nameEn = "Test dish")
     {
         using var scope = api.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-        var dish = new Dish { NameAr = nameAr, NameEn = "Test dish", CuisineId = cuisineId, CreatedAtUtc = DateTime.UtcNow };
+        var dish = new Dish { NameAr = nameAr, NameEn = nameEn, CuisineId = cuisineId, CreatedAtUtc = DateTime.UtcNow };
         if (status == DishStatus.Published)
             dish.Publish(DateTime.UtcNow);
         if (status == DishStatus.Rejected)

@@ -40,6 +40,7 @@ builder.Services.AddScoped<ImportService>();
 builder.Services.AddScoped<DishAdminService>();
 builder.Services.AddScoped<ReactionService>();
 builder.Services.AddScoped<SettingsService>();
+builder.Services.AddScoped<TasteSignals>();
 builder.Services.AddScoped<CartService>();
 builder.Services.AddScoped<MealService>();
 

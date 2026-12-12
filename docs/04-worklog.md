@@ -19,6 +19,19 @@
 
 ---
 
+## 2026-12-12 — Personal ranking and pick
+**Phase / Task:** Phase 2 / Task 2.5
+**Done:**
+- `GET /api/dishes`: visitors still get the Arabic-name order in SQL. A logged-in user gets every matching dish (same filters and search) ranked in memory with `RankingCalculator.Score` and their cooldown (D-41, D-42), then the page is cut with the same paging rules (new `Paging.ToPagedResult` for in-memory lists; both share one page clamp). Equal scores keep the Arabic-name order because the database sorts by name first and `OrderByDescending` is a stable sort.
+- `GET /api/dishes/pick?region&cuisineId` [Authorize]: random among the top 5 after the filters, disliked dishes removed first (D-45); 404 when nothing is left. No search parameter, as in the plan.
+- `GET /api/dishes/{id}`: adds `MyLiked` and `InCart` (null / false for visitors).
+- `TasteSignals` (Application/Taste) loads one user's reactions, meal counts and last meal, interest and cooldown in four small queries; `User.IdOrNull()` lets public endpoints see a logged-in caller.
+**Files changed:** `src/Aklena.Application/Catalog/CatalogQueries.cs`, `src/Aklena.Application/Catalog/Dtos/CatalogDtos.cs`, `src/Aklena.Application/Common/Paging.cs`, `src/Aklena.Application/Taste/TasteSignals.cs`, `src/Aklena.Api/{Auth/CurrentUser.cs,Controllers/DishesController.cs,Program.cs}`, `tests/Aklena.Api.Tests/RankedCatalogTests.cs`, `tests/Aklena.Api.Tests/Infrastructure/TestData.cs` (optional `nameEn`), `docs/*`
+**Tests:** 11 new; 9 failed first; `List_Anonymous_StillByArabicName` passed early on purpose (it guards today's behavior) and `Pick_NothingMatches_Returns404` passed early because the route did not exist. First full run: 2 failures, both in the new tests: a tuple holding a list compared by reference, and the pick tests used country id 1, which `AppDbContextTests` also uses. Fixed in the tests (countries 4, 5, 6). `dotnet test`: 227 passed (61 domain, 166 API), 0 failed; the ranking tests passed 3 more runs in a row. `dotnet build`: 0 warnings. LocalDB stopped after the run.
+**New decisions:** none. Nour approved Task 2.4's choices (2026-12-12); the cart-cap gap from undo stays as is unless he says otherwise.
+**Issues / Blocked:** the pick ignores the cooldown when 5 or fewer dishes are left after the filters, so a dish eaten an hour ago can come up (Nour to decide). An expired or invalid token on the public list and details gets the visitor view, not a 401. Logged-in search results are ordered by ranking, not by how well the name matches. A token for a user that no longer exists now gets a ranked list with no taste data (no error). A logged-in list loads every matching dish to rank it (D-42); fine for hundreds of dishes, to revisit if the catalog grows into the thousands.
+**Next:** Task 2.6 — React screens for the taste features.
+
 ## 2026-12-12 — Cart, meals and undo
 **Phase / Task:** Phase 2 / Task 2.4
 **Done:** `GET /api/cart`, `PUT`/`DELETE /api/cart/{dishId}`, `POST /api/cart/{dishId}/eat`, `POST /api/meals/{id}/undo`, `GET /api/meals` (paged history), all for any logged-in user. `CartService` and `MealService` in `Application/Taste`.

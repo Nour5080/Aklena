@@ -11,6 +11,8 @@ public record DishSummaryDto(
     int? PrepMinutes,
     string? Effort);
 
+/// <param name="MyLiked">The caller's reaction; null for visitors and for no reaction.</param>
+/// <param name="InCart">Whether the dish is in the caller's cart; false for visitors.</param>
 public record DishDetailsDto(
     Guid Id,
     string NameAr,
@@ -25,4 +27,6 @@ public record DishDetailsDto(
     string? VideoUrl,
     string? ImageUrl,
     int? PrepMinutes,
-    string? Effort);
+    string? Effort,
+    bool? MyLiked = null,
+    bool InCart = false);

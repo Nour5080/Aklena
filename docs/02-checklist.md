@@ -241,13 +241,13 @@ client/src/pages/         {Cart, History, Settings}.tsx; DishDetails (buttons), 
 - Tests control time with a small `TestClock : TimeProvider` (no new package), only for the 30 s undo. Token checks use the real clock, so ranking and cooldown tests seed past `EatenAtUtc` values instead of moving the clock by days.
 - [x] Commit (prepared): `feat(taste): cart, meals and undo`
 
-### Task 2.5: Ranked browse & pick-for-me — Pending
+### Task 2.5: Ranked browse & pick-for-me — Completed
 **Produces:**
 - `GET /api/dishes` (same filters and paging): anonymous → ordered by `NameAr` as today; logged in → ordered by `RankingCalculator.Score` with the user's cooldown, ties by `NameAr` (computed in memory: D-42)
 - `GET /api/dishes/pick?region&cuisineId` [Authorize] → `DishSummaryDto`, random among the top 5 after filters, never a disliked dish · 404 when nothing matches
 - `GET /api/dishes/{id}` → `DishDetailsDto` + `bool? MyLiked`, `bool InCart` (null / false for visitors)
-- [ ] Tests: `List_LoggedIn_EatenTodayDropsToBottom`, `List_LoggedIn_DislikedLast`, `List_LoggedIn_CooldownSettingApplies`, `List_LoggedIn_KeepsFiltersAndPaging`, `List_Anonymous_StillByArabicName`, `Pick_ReturnsOneOfTop5`, `Pick_NeverDisliked`, `Pick_NothingMatches_Returns404`, `Pick_Anonymous_Returns401`, `Details_LoggedIn_ShowsMyReactionAndCart`
-- [ ] Commit: `feat(catalog): personal ranking and pick`
+- [x] Tests: `List_LoggedIn_EatenTodayDropsToBottom`, `List_LoggedIn_LikedFirst`, `List_LoggedIn_DislikedLast`, `List_LoggedIn_CooldownSettingApplies`, `List_LoggedIn_KeepsFiltersAndPaging`, `List_Anonymous_StillByArabicName`, `Pick_ReturnsOneOfTop5`, `Pick_NeverDisliked`, `Pick_NothingMatches_Returns404`, `Pick_Anonymous_Returns401`, `Details_LoggedIn_ShowsMyReactionAndCart`
+- [x] Commit (prepared): `feat(catalog): personal ranking and pick`
 
 ### Task 2.6: React — Pending
 **Files:** `src/pages/{Cart,History,Settings}.tsx`, `DishDetails.tsx`, `Browse.tsx`, `Layout.tsx`, `api/types.ts`, `api/client.ts` (add `DELETE` to the allowed methods)
