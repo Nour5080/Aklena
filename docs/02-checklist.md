@@ -384,7 +384,7 @@ client/src/pages/         admin/{Ingredients, Methods}.tsx; DishDetails (ingredi
 ### File structure (new)
 ```
 src/Aklena.Domain/        Parties/{Party, PartyParticipant, PartyCartItem, PartyStatus, PartyCode}.cs
-src/Aklena.Application/   Parties/{PartyService, PartyCartService, IPartyNotifier}.cs, Parties/Dtos/PartyDtos.cs
+src/Aklena.Application/   Parties/{PartyService (incl. the party cart), PartyCaller, IPartyNotifier}.cs, Parties/Dtos/PartyDtos.cs
 src/Aklena.Infrastructure/Persistence/Configurations/PartyConfiguration.cs (all three configurations)
                           Persistence/Migrations/*_Parties.cs; Identity/GuestTokenService.cs
 src/Aklena.Api/           Auth/{AuthSetup (guest scheme, PartyMember policy), CurrentParticipant}.cs
@@ -413,10 +413,10 @@ client/src/               party.ts (guest token per party code); pages/{NewParty
 - [x] Tests (`PartyJoinTests`, `GuestIsolationTests`): `Party_Create_Returns201WithCode`, `Party_CreateTwice_ReturnsTheOpenOne`, `Party_Join_AsUser`, `Party_Join_AsGuest_GetsToken`, `Party_JoinTwice_SameParticipant`, `Party_Join_Full_Returns409`, `Party_ShowsDisplayNamesNotEmails`, `Party_NotMember_Returns403`, `Party_OtherParty_Returns404`, `GuestToken_RejectedByUserEndpoints` (19 routes), `GuestToken_OnDishList_IsVisitor`, `GuestToken_WrongSignature_Returns401` (+ create after closed, preview, name taken, no name, closed, no token, unknown code, host view, guest token works on its own party)
 - [x] Commit: `feat(party): create, join and guest token`
 
-### Task 4.3: Party cart — Pending
+### Task 4.3: Party cart — Completed
 **Produces** (D-59): `PUT /api/parties/{code}/cart/{dishId}` → 204 (adding twice = no-op; published dishes only; max 30 dishes) · `DELETE` → 204 own line only, 404 otherwise · each change counts as activity; a registered participant's add counts interest (D-43)
-- [ ] Tests (`PartyCartTests`): `PartyCart_Add_CountsPeople`, `PartyCart_AddTwice_IsOne`, `PartyCart_UnpublishedDish_Returns404`, `PartyCart_ThirtyFirstDish_Returns400`, `PartyCart_RemoveOwn`, `PartyCart_RemoveOthersLine_Returns404`, `PartyCart_UserAdd_CountsInterestOncePerDay`, `PartyCart_GuestAdd_NoSignal`
-- [ ] Commit: `feat(party): shared cart`
+- [x] Tests (`PartyCartTests`): `PartyCart_Add_CountsPeople`, `PartyCart_AddTwice_IsOne`, `PartyCart_UnpublishedDish_Returns404`, `PartyCart_ThirtyFirstDish_Returns400`, `PartyCart_RemoveOwn`, `PartyCart_RemoveOthersLine_Returns404`, `PartyCart_UserAdd_CountsInterestOncePerDay`, `PartyCart_GuestAdd_NoSignal` (+ closed party 409, add is activity, not member 403, no token 401, guest of another party 404; domain `Party_Touch_OpenMovesLastActivity_ClosedThrows`)
+- [x] Commit: `feat(party): shared cart`
 
 ### Task 4.4: Decide, end, inactivity — Pending
 **Produces** (D-60, D-61): `POST /api/parties/{code}/decide {dishId}` [host] → 204: a `MealLog` (`Party`) per registered participant, party `Decided` · `POST /api/parties/{code}/end` [host] → 204 · on every use: inactive for 3 h → closed · writes on a closed party → 409, reads still work for members

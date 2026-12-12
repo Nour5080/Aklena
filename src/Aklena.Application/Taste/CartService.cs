@@ -34,28 +34,11 @@ public class CartService(IAppDbContext db, TimeProvider time)
 
         var now = time.GetUtcNow().UtcDateTime;
         db.CartItems.Add(new CartItem { UserId = userId, DishId = dishId, AddedAtUtc = now });
-        await CountInterestAsync(userId, dishId, now, ct);
+        await InterestCounter.CountAsync(db, userId, dishId, now, ct);
         await db.SaveChangesAsync(ct); // the item and the interest are saved together
     }
 
     /// <summary>Not being in the cart is not an error.</summary>
     public Task RemoveAsync(Guid userId, Guid dishId, CancellationToken ct) =>
         db.CartItems.Where(c => c.UserId == userId && c.DishId == dishId).ExecuteDeleteAsync(ct);
-
-    /// <summary>+1 at most once per dish per UTC day (D-43), so add/remove spam cannot inflate it.</summary>
-    private async Task CountInterestAsync(Guid userId, Guid dishId, DateTime nowUtc, CancellationToken ct)
-    {
-        var interest = await db.DishInterests.SingleOrDefaultAsync(i => i.UserId == userId && i.DishId == dishId, ct);
-        if (interest is null)
-        {
-            db.DishInterests.Add(new DishInterest { UserId = userId, DishId = dishId, Count = 1, LastCountedAtUtc = nowUtc });
-            return;
-        }
-
-        if (interest.LastCountedAtUtc.Date < nowUtc.Date)
-        {
-            interest.Count++;
-            interest.LastCountedAtUtc = nowUtc;
-        }
-    }
 }

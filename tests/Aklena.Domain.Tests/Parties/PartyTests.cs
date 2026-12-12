@@ -213,6 +213,19 @@ public class PartyTests
     }
 
     [Fact]
+    public void Party_Touch_OpenMovesLastActivity_ClosedThrows()
+    {
+        var party = Party.Start(Guid.NewGuid(), Now);
+
+        party.Touch(Now.AddMinutes(10));
+        Assert.Equal(Now.AddMinutes(10), party.LastActivityUtc);
+
+        party.End(Now.AddMinutes(20));
+        Assert.Throws<StateConflictException>(() => party.Touch(Now.AddMinutes(30)));
+        Assert.Equal(Now.AddMinutes(20), party.LastActivityUtc);
+    }
+
+    [Fact]
     public void Party_Closed_IsNeverInactive()
     {
         var ended = Party.Start(Guid.NewGuid(), Now);

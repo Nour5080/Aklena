@@ -1,7 +1,9 @@
 using Aklena.Application.Abstractions;
 using Aklena.Application.Common;
 using Aklena.Application.Parties.Dtos;
+using Aklena.Application.Taste;
 using Aklena.Domain.Catalog;
+using Aklena.Domain.Common;
 using Aklena.Domain.Parties;
 using Microsoft.EntityFrameworkCore;
 
@@ -104,6 +106,59 @@ public class PartyService(IAppDbContext db, IUserDirectory users, TimeProvider t
             : null;
 
         return new PartyDto(party.Code, party.Status, me.UserId == party.HostUserId, me.Id, participants, cart, decided);
+    }
+
+    /// <summary>
+    /// Adds the caller's own line (D-59): a published dish, adding twice is nothing, at most
+    /// PartyCartItem.MaxDishes different dishes. A registered user's add counts interest (D-43); a guest's does not.
+    /// </summary>
+    public async Task AddToCartAsync(string code, PartyCaller caller, Guid dishId, CancellationToken ct)
+    {
+        var party = await FindAsync(code, ct);
+        var me = FindMember(party, caller);
+        var now = Now;
+        party.Touch(now); // a closed party refuses changes (409); saved only with the change below
+
+        if (!await db.Dishes.AnyAsync(d => d.Id == dishId && d.Status == DishStatus.Published, ct))
+            throw new NotFoundException("Dish not found.");
+
+        var lines = db.PartyCartItems.Where(c => c.PartyId == party.Id);
+        if (await lines.AnyAsync(c => c.ParticipantId == me.Id && c.DishId == dishId, ct))
+            return; // already picked: nothing to do
+
+        // The limit counts different dishes, so joining someone else's pick always works.
+        if (!await lines.AnyAsync(c => c.DishId == dishId, ct))
+        {
+            var dishes = await (
+                    from line in lines
+                    join dish in db.Dishes on line.DishId equals dish.Id
+                    where dish.Status == DishStatus.Published
+                    select line.DishId)
+                .Distinct()
+                .CountAsync(ct);
+            if (dishes >= PartyCartItem.MaxDishes)
+                throw new DomainException($"The party cart can hold at most {PartyCartItem.MaxDishes} dishes.");
+        }
+
+        db.PartyCartItems.Add(new PartyCartItem { PartyId = party.Id, DishId = dishId, ParticipantId = me.Id, AddedAtUtc = now });
+        if (me.UserId is { } userId)
+            await InterestCounter.CountAsync(db, userId, dishId, now, ct);
+        await db.SaveChangesAsync(ct); // the line, the interest and the activity together
+    }
+
+    /// <summary>Removes the caller's own line only; 404 when they have none for this dish.</summary>
+    public async Task RemoveFromCartAsync(string code, PartyCaller caller, Guid dishId, CancellationToken ct)
+    {
+        var party = await FindAsync(code, ct);
+        var me = FindMember(party, caller);
+        party.Touch(Now);
+
+        var line = await db.PartyCartItems.SingleOrDefaultAsync(
+                c => c.PartyId == party.Id && c.ParticipantId == me.Id && c.DishId == dishId, ct)
+            ?? throw new NotFoundException("You have not picked this dish.");
+
+        db.PartyCartItems.Remove(line);
+        await db.SaveChangesAsync(ct);
     }
 
     /// <summary>The party with its participants; a party left for 3 h is closed here (D-61).</summary>

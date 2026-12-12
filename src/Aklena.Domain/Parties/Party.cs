@@ -83,8 +83,12 @@ public class Party
         return Add(new PartyParticipant(Id, null, name, nowUtc), nowUtc);
     }
 
-    /// <summary>Something happened (join, add, remove): the 3 h start again.</summary>
-    public void Touch(DateTime nowUtc) => LastActivityUtc = nowUtc;
+    /// <summary>Something happened (join, add, remove): the 3 h start again. A closed party refuses changes.</summary>
+    public void Touch(DateTime nowUtc)
+    {
+        EnsureOpen();
+        LastActivityUtc = nowUtc;
+    }
 
     /// <summary>"We'll eat it" (D-60): the party is decided and closed.</summary>
     public void Decide(Guid dishId, DateTime nowUtc)

@@ -44,4 +44,22 @@ public class PartiesController(PartyService parties, GuestTokenService guestToke
     [HttpGet("{code:length(22)}")]
     [Authorize(Policy = AuthSetup.PartyMemberPolicy)]
     public Task<PartyDto> Get(string code, CancellationToken ct) => parties.GetAsync(code, User.PartyCaller(), ct);
+
+    /// <summary>Adds the caller's own pick to the shared cart (D-59).</summary>
+    [HttpPut("{code:length(22)}/cart/{dishId:guid}")]
+    [Authorize(Policy = AuthSetup.PartyMemberPolicy)]
+    public async Task<IActionResult> AddToCart(string code, Guid dishId, CancellationToken ct)
+    {
+        await parties.AddToCartAsync(code, User.PartyCaller(), dishId, ct);
+        return NoContent();
+    }
+
+    /// <summary>Removes the caller's own pick; someone else's pick is a 404.</summary>
+    [HttpDelete("{code:length(22)}/cart/{dishId:guid}")]
+    [Authorize(Policy = AuthSetup.PartyMemberPolicy)]
+    public async Task<IActionResult> RemoveFromCart(string code, Guid dishId, CancellationToken ct)
+    {
+        await parties.RemoveFromCartAsync(code, User.PartyCaller(), dishId, ct);
+        return NoContent();
+    }
 }

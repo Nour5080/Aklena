@@ -19,6 +19,15 @@
 
 ---
 
+## 2026-12-12 — Task 4.3: party cart
+**Phase / Task:** Phase 4 / Task 4.3 — Completed
+**Done:** `PUT /api/parties/{code}/cart/{dishId}` and `DELETE` for any member (user or guest token). Each person has their own line; adding twice does nothing; published dishes only; at most 30 different dishes (joining someone else's pick always works). Delete removes only the caller's own line, else 404. Each change is activity; `Party.Touch` now refuses a closed party, so writes on a closed party are 409. A registered participant's add counts interest like the personal cart (D-43); a guest's adds nothing. The interest code moved out of `CartService` into `InterestCounter`, shared by both carts (the personal-cart tests still pass). The cart methods live in `PartyService` next to the member checks, instead of a separate `PartyCartService` (plan file list updated).
+**Files changed:** `src/Aklena.Application/Parties/PartyService.cs`, `src/Aklena.Application/Taste/{InterestCounter,CartService}.cs`, `src/Aklena.Domain/Parties/{Party,PartyCartItem}.cs`, `src/Aklena.Api/Controllers/PartiesController.cs`, `tests/Aklena.Api.Tests/PartyCartTests.cs`, `tests/Aklena.Domain.Tests/Parties/PartyTests.cs`, docs.
+**Tests:** 13 API tests red first (1 passed already: no token → 401 comes from the policy), then green; the new domain test red, then green. All 420 passed (105 domain + 315 API), 0 warnings.
+**New decisions:** none.
+**Issues / Blocked:** none.
+**Next:** Task 4.4 — decide, end, inactivity.
+
 ## 2026-12-12 — Task 4.2: create, join and guest token
 **Phase / Task:** Phase 4 / Task 4.2 — Completed
 **Done:** Second JWT scheme `PartyGuest` (audience `aklena-party`, claims `pid` + `party`, no `sub`, 4 h) and `GuestTokenService`. Policy `PartyMember` accepts the normal scheme or the guest scheme; every existing `[Authorize]` keeps the default scheme only, so a guest token is a 401 there (19 routes tested) and a visitor on the public dish list. `PartyService`: start (or get back the open party; one left 3 h closes on the way, D-61), preview (host display name, status, count), join (user with the account, same participant again; visitor with a guest name → guest token), read (participants with names only, cart lines with counts and who added them, decided dish). A guest token of another party → 404; a user who has not joined → 403 (new `ForbiddenException` → 403). Codes are compared case-sensitively after the lookup (the database compares text without case). The code route is `{code:length(22)}`, so other lengths are a 404 with no query.

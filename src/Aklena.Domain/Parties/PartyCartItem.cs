@@ -6,6 +6,9 @@ namespace Aklena.Domain.Parties;
 /// </summary>
 public class PartyCartItem
 {
+    /// <summary>Different dishes in one party cart, like the personal cart (D-56).</summary>
+    public const int MaxDishes = 30;
+
     public required Guid PartyId { get; init; }
     public required Guid DishId { get; init; }
     public required Guid ParticipantId { get; init; }
