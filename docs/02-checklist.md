@@ -7,8 +7,8 @@
 
 ## Working rules
 1. **One phase at a time.** Next phase starts only after Nour explicitly approves the previous one.
-2. **Database:** creating a migration is allowed. **Applying it (`database update`), changing schema/data, or any destructive DB operation requires Nour's approval first.** Exception: the test DB `Aklena_Tests` (D-25).
-3. **Git (D-32):** prepare each commit (files + message + exact commands). **Nour runs commit and push.** No co-author or generated-by trailers.
+2. **Database:** creating a migration is allowed; since D-55 (2026-12-12) dev-DB migrations are applied during the task. **Any destructive DB operation still requires Nour's approval first.** The test DB `Aklena_Tests` is free to use (D-25).
+3. **Git (D-32, D-55):** each task ends with a commit (explicit files, no co-author or generated-by trailers). **Nour pushes.** No pull, merge, rebase, reset or force.
 4. Read existing code first; never invent files or methods.
 5. New decision → add to `03-decisions.md` before implementing. Never change an Approved decision without Nour.
 6. Nothing is `Completed` before its tests pass (Nour runs them locally and reports output).
@@ -366,11 +366,78 @@ client/src/pages/         admin/{Ingredients, Methods}.tsx; DishDetails (ingredi
 - [ ] Update `04-worklog.md` + checkboxes → demo to Nour → wait for Phase 4 approval.
 
 # Phase 4: Party — Pending
-**Objective:** household decides together. **Depends on:** Phase 3 approved.
-- [ ] `Party(HostUserId, Code, Status, LastActivityUtc)` + `PartyParticipant(UserId? | GuestName)` + shared cart (reuse cart logic, D-21).
-- [ ] Temporary guest token scoped to its party (tests for isolation).
-- [ ] SignalR hub: join, add/remove, live counts.
-- [ ] Host-only "we'll eat it" → `MealLog` per registered participant + interest signal.
-- [ ] Auto-close after 3 h inactivity (simple background job).
-- [ ] React: create party, share link, guest page, live shared cart.
-- [ ] Portfolio deployment (new decision needed).
+
+**Objective:** the household decides together: the host opens a party, shares a link, everyone (users or guests with a name only) adds dishes to one shared cart with live counts, the host presses "we'll eat it".
+**Scope:** party, participants and party cart; guest token scoped to one party; live updates with SignalR; host-only decision logged for registered participants; closing on decision or after 3 h; React pages.
+**Dependencies:** Phase 3 approved (Task 3.9 demo); D-56..D-62 approved; Nour approves the two new packages (`@microsoft/signalr`, `Microsoft.AspNetCore.SignalR.Client`, D-62).
+**Deliverables:** API with passing tests (incl. guest isolation and hub tests); party pages: create, share link, join as guest or user, live shared cart, host decision.
+**Completion criteria:** all tests pass; Task 4.7 manual checklist done; a real party at home ends with a decision in < 5 min (BRD success measure); demo approved.
+
+### Review focus (Phase 4)
+1. A guest token never works on any user endpoint (cart, history, settings, reactions, pick, methods, admin) → Task 4.2 `GuestToken_RejectedByUserEndpoints` (a theory over every `[Authorize]` route), `GuestToken_OnDishList_IsVisitor`
+2. A member of party A (guest or user) cannot read or change party B → Task 4.2 `Party_OtherParty_Returns404`, Task 4.5 `Hub_WatchOtherParty_Fails`
+3. Only the host decides; anyone removes only their own line → Task 4.4 `Decide_NotHost_Returns403`, Task 4.3 `PartyCart_RemoveOthersLine_Returns404`
+4. The decision is logged once for every registered participant, never for guests, and personal carts stay as they were → Task 4.4 `Decide_LogsEveryRegisteredParticipant`, `Decide_GuestsGetNothing`, `Decide_PersonalCartsUntouched`
+5. A party closes on decision and after 3 h without activity; a closed party refuses writes → Task 4.4 `Party_InactiveThreeHours_Closes`, `ClosedParty_Write_Returns409`
+6. Names only, never emails; the link code is 128 random bits → Task 4.2 `Party_ShowsDisplayNamesNotEmails`, Task 4.1 `PartyCode_Is22UrlSafeChars`
+
+### File structure (new)
+```
+src/Aklena.Domain/        Party/{Party, PartyParticipant, PartyCartItem, PartyStatus, PartyCode}.cs
+src/Aklena.Application/   Party/{PartyService, PartyCartService, IPartyNotifier}.cs, Party/Dtos/PartyDtos.cs
+src/Aklena.Infrastructure/Persistence/Configurations/{Party, PartyParticipant, PartyCartItem}Configuration.cs
+                          Persistence/Migrations/*_Parties.cs; Identity/GuestTokenService.cs
+src/Aklena.Api/           Auth/{AuthSetup (guest scheme, PartyMember policy), CurrentParticipant}.cs
+                          Controllers/PartiesController.cs; Hubs/{PartyHub, SignalRPartyNotifier}.cs
+tests/Aklena.Domain.Tests/Party/PartyTests.cs
+tests/Aklena.Api.Tests/   {PartyTables, PartyJoin, GuestIsolation, PartyCart, PartyDecide, PartyHub}Tests.cs
+client/src/               party.ts (guest token per party code); pages/{NewParty, JoinParty, PartyRoom}.tsx
+```
+
+### Task 4.1: Party entities & database — Pending
+**Produces** (D-56, D-57):
+- `Party { Id, HostUserId, Code, Status (Open / Decided / Ended), CreatedAtUtc, LastActivityUtc, DecidedDishId?, ClosedAtUtc? }` with `Join`, `Touch(now)`, `IsInactive(now)` (3 h), `Decide(dishId, now)`, `End(now)`; the host is a participant from the start
+- `PartyParticipant { Id, PartyId, UserId?, GuestName?, JoinedAtUtc }` (exactly one of user / guest name; one row per user per party); `PartyCartItem { PartyId, DishId, ParticipantId, AddedAtUtc }`
+- `PartyCode.New()`: 16 random bytes → 22 base64url characters
+- Configurations (unique code, unique (party, user) filtered, cascade paths checked), migration `Parties` → applied to the dev DB
+- [ ] Domain tests (`PartyTests`): `Party_Create_HostIsParticipant`, `Party_Join_TwentyFirst_Throws`, `Party_GuestName_TrimmedAndLimited`, `Party_GuestName_DuplicateIgnoringCase_Throws`, `Party_IsInactive_AfterThreeHours`, `Party_Decide_ClosesIt`, `Party_Closed_RefusesJoin`, `PartyCode_Is22UrlSafeChars`
+- [ ] DB tests (`PartyTablesTests`): `Party_SavesWithParticipantsAndCart`, `Party_CodeIsUnique`, `DeletingHost_RemovesTheirParties`, `DeletingParticipantUser_RemovesTheirLines`
+- [ ] Commit: `feat(party): entities and tables`
+
+### Task 4.2: Create, join, guest token — Pending
+**Produces** (D-57, D-58):
+- Second JWT scheme `Party` (audience `aklena-party`, claims `pid` + `party`, no `sub`, 4 h) + `GuestTokenService`; policy `PartyMember` accepts both schemes; every existing endpoint stays on the default scheme
+- `POST /api/parties` [user] → 201 `{code, ...}` (or the host's open party) · `GET /api/parties/{code}/preview` (anonymous) → host display name + status, 404 unknown code
+- `POST /api/parties/{code}/join` → user: no body, joins with their account (joining twice = same participant); visitor: `{guestName}` → `{participantId, guestToken}` · 400 name · 409 full / closed / name taken
+- `GET /api/parties/{code}` [PartyMember] → status, isHost, participants (names), cart lines with counts and who added them, decided dish
+- [ ] Tests (`PartyJoinTests`, `GuestIsolationTests`): `Party_Create_Returns201WithCode`, `Party_CreateTwice_ReturnsTheOpenOne`, `Party_Join_AsUser`, `Party_Join_AsGuest_GetsToken`, `Party_JoinTwice_SameParticipant`, `Party_Join_Full_Returns409`, `Party_ShowsDisplayNamesNotEmails`, `Party_NotMember_Returns403`, `Party_OtherParty_Returns404`, `GuestToken_RejectedByUserEndpoints`, `GuestToken_OnDishList_IsVisitor`, `GuestToken_WrongSignature_Returns401`
+- [ ] Commit: `feat(party): create, join and guest token`
+
+### Task 4.3: Party cart — Pending
+**Produces** (D-59): `PUT /api/parties/{code}/cart/{dishId}` → 204 (adding twice = no-op; published dishes only; max 30 dishes) · `DELETE` → 204 own line only, 404 otherwise · each change counts as activity; a registered participant's add counts interest (D-43)
+- [ ] Tests (`PartyCartTests`): `PartyCart_Add_CountsPeople`, `PartyCart_AddTwice_IsOne`, `PartyCart_UnpublishedDish_Returns404`, `PartyCart_ThirtyFirstDish_Returns400`, `PartyCart_RemoveOwn`, `PartyCart_RemoveOthersLine_Returns404`, `PartyCart_UserAdd_CountsInterestOncePerDay`, `PartyCart_GuestAdd_NoSignal`
+- [ ] Commit: `feat(party): shared cart`
+
+### Task 4.4: Decide, end, inactivity — Pending
+**Produces** (D-60, D-61): `POST /api/parties/{code}/decide {dishId}` [host] → 204: a `MealLog` (`Party`) per registered participant, party `Decided` · `POST /api/parties/{code}/end` [host] → 204 · on every use: inactive for 3 h → closed · writes on a closed party → 409, reads still work for members
+- [ ] Tests (`PartyDecideTests`): `Decide_NotHost_Returns403`, `Decide_DishNotInPartyCart_Returns400`, `Decide_AnyDishNotOnlyTop`, `Decide_LogsEveryRegisteredParticipant`, `Decide_GuestsGetNothing`, `Decide_PersonalCartsUntouched`, `Decide_ClosesParty`, `ClosedParty_Write_Returns409`, `ClosedParty_MembersCanStillRead`, `Party_InactiveThreeHours_Closes`, `Party_ActivityKeepsItOpen`, `End_ByHost_ClosesWithoutMeal`
+- [ ] Commit: `feat(party): decide and close`
+
+### Task 4.5: Live updates (SignalR) — Pending
+**Produces** (D-62): hub `/hubs/party` with `Watch(code)` (members only, both schemes, token from the query string on this path only); `IPartyNotifier` (Application) → `SignalRPartyNotifier` (Api) sends `PartyChanged` to the party's group after join, add, remove, decide, end
+- [ ] Tests (`PartyHubTests`, SignalR client over the test server): `Hub_Member_GetsPartyChangedOnAdd`, `Hub_GetsPartyChangedOnDecide`, `Hub_WatchOtherParty_Fails`, `Hub_NoToken_Fails`, `Hub_GuestToken_Works`
+- [ ] Commit: `feat(party): live updates`
+
+### Task 4.6: React — party — Pending
+**Files:** `party.ts` (guest token per party code in localStorage, removed when the party is closed), `pages/{NewParty, JoinParty, PartyRoom}.tsx`, `api/client.ts` (party token for party calls), `Layout.tsx`, `App.tsx`, `api/types.ts`; package `@microsoft/signalr`
+- [ ] Start a party (logged in) → link with a copy button; join page: user joins with one click, visitor types a name.
+- [ ] Party room: participants, shared cart with counts and who added each dish, add from a dish search, remove own lines, live updates; host sees "هناكل ده" (with "متأكد؟"), and "خلّص اللمّة"; closed / decided state shown to everyone.
+- [ ] `npm run build` + `npm run lint` clean; manual check with two browsers (user + guest) → Commit: `feat(client): party`
+
+### Task 4.7: Phase close — Pending
+- [ ] `dotnet test` all green; `npm run build` clean.
+- [ ] Manual: user A starts a party → copies the link → user B joins → a guest joins in a private window with a name → all three add dishes, counts update live on every screen → B removes their own line, cannot remove A's → the guest's token does not open `/api/cart` → A picks a dish that is not the top one → A's and B's history show it (source Party), the guest has none, A's personal cart is unchanged → the party shows as closed for everyone; a second party left alone 3 h (clock moved in a test) closes.
+- [ ] Update `04-worklog.md` + checkboxes → demo to Nour → wait for Phase 5 approval.
+
+# Phase 5: Deployment — Pending (D-63 Needs Decision)
+- [ ] Choose the host (D-63), then plan.

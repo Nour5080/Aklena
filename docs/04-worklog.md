@@ -19,6 +19,15 @@
 
 ---
 
+## 2026-12-12 — Phase 4 plan
+**Phase / Task:** Phase 4 / planning — Needs Decision
+**Done:** Phase 4 (Party) planned: 7 tasks in `02-checklist.md` (entities, create / join / guest token, party cart, decide and close, SignalR, React, phase close), with review focus and named tests. New decisions D-56..D-62 (party cart as D-21's shared cart, link and limits, guest token on its own scheme, cart rules, decision, closing, live updates + two packages) and D-63 (deployment as its own Phase 5, host to choose) — all Proposed / Needs Decision. D-55 records Nour's way-of-working change (commits during the task, dev migrations applied, Nour pushes); working rules 2 and 3 updated to match.
+**Files changed:** `docs/02-checklist.md`, `docs/03-decisions.md`, `docs/04-worklog.md`.
+**Tests:** none (plan only).
+**New decisions:** D-55 (Approved, Nour's instruction), D-56..D-63 (Needs Decision).
+**Issues / Blocked:** Phase 4 starts only after the Phase 3 demo is approved and D-56..D-62 + the two packages are approved. Found while planning: every `[Authorize]` endpoint accepts any valid token and reads `sub`, so the guest token must not be a normal user token (D-58).
+**Next:** Nour reviews D-56..D-63.
+
 ## 2026-12-12 — Task 3.9 Phase 3 close
 **Phase / Task:** Phase 3 / Task 3.9 — In Progress (waiting for Nour's demo and Phase 4 approval)
 **Done:** Final checks for Phase 3. Commits this phase: `a20bbdc` ingredients model, `54f1e7b` import, `44652ff` admin ingredients API, `2e9f511` filters, `12120e5` shopping list, `7b5400c` preparation methods, `aeaa477` admin pages, `10b1f4f` user pages.
