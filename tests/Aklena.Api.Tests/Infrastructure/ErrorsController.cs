@@ -16,6 +16,9 @@ public class ErrorsController : ControllerBase
     [HttpGet("not-found")]
     public IActionResult Missing() => throw new NotFoundException("Dish not found.");
 
+    [HttpGet("conflict")]
+    public IActionResult Clash() => throw new ConflictException("Someone else changed it first.");
+
     [HttpGet("upstream")]
     public IActionResult Upstream() => throw new UpstreamUnavailableException(
         "TheMealDB is not available.", new HttpRequestException("secret-host refused"));

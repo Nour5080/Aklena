@@ -27,6 +27,10 @@ public class ErrorHandlingTests(ApiFactory factory) : IDisposable
         await AssertProblemAsync("/test-errors/not-found", HttpStatusCode.NotFound, "Dish not found.");
 
     [Fact]
+    public async Task ConflictException_MapsTo409ProblemDetails() =>
+        await AssertProblemAsync("/test-errors/conflict", HttpStatusCode.Conflict, "Someone else changed it first.");
+
+    [Fact]
     public async Task UpstreamUnavailable_MapsTo502WithoutInnerDetails()
     {
         var body = await AssertProblemAsync(

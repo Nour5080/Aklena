@@ -97,6 +97,19 @@ public class ImportTests : IDisposable
         Assert.Single(await DishesAsync(good));
     }
 
+    [Fact]
+    public async Task Import_WhenAnotherImportSavesFirst_Returns409()
+    {
+        var id = _source.Add();
+        // While this import is still reading meals, another import of the same area saves the meal.
+        _source.WhileReading = SaveDishFromOtherImportAsync;
+
+        var response = await ImportAsync(Roles.Admin, "Egypt");
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        Assert.Single(await DishesAsync(id));
+    }
+
     [Theory]
     [InlineData("https://evil.com/video", "http://img.test/not-https.jpg")]
     [InlineData("javascript:alert(1)", "javascript:alert(1)")]
@@ -142,6 +155,17 @@ public class ImportTests : IDisposable
         return await db.Dishes.Where(d => d.ExternalId == externalId).ToListAsync();
     }
 
+    private async Task SaveDishFromOtherImportAsync(string externalId)
+    {
+        using var scope = _api.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        db.Dishes.Add(new Dish
+        {
+            NameEn = "Meal", CuisineId = 52, ExternalId = externalId, CreatedAtUtc = DateTime.UtcNow
+        });
+        await db.SaveChangesAsync();
+    }
+
     private async Task<string?> CuisineAreaAsync(int cuisineId)
     {
         using var scope = _api.Services.CreateScope();
@@ -155,6 +179,9 @@ public class ImportTests : IDisposable
 
         public Exception? ListError { get; set; }
         public HashSet<string> BrokenIds { get; } = [];
+
+        /// <summary>Runs before a meal is returned, to simulate something happening at the same time.</summary>
+        public Func<string, Task>? WhileReading { get; set; }
 
         public string Add(Func<MealDto, MealDto>? change = null)
         {
@@ -175,9 +202,13 @@ public class ImportTests : IDisposable
                 ? Task.FromResult<IReadOnlyList<string>>(_meals.Keys.ToList())
                 : Task.FromException<IReadOnlyList<string>>(ListError);
 
-        public Task<MealDto?> GetMealAsync(string id, CancellationToken ct) =>
-            BrokenIds.Contains(id)
-                ? Task.FromException<MealDto?>(new UpstreamUnavailableException("TheMealDB is down."))
-                : Task.FromResult(_meals[id]);
+        public async Task<MealDto?> GetMealAsync(string id, CancellationToken ct)
+        {
+            if (WhileReading is not null)
+                await WhileReading(id);
+            if (BrokenIds.Contains(id))
+                throw new UpstreamUnavailableException("TheMealDB is down.");
+            return _meals[id];
+        }
     }
 }

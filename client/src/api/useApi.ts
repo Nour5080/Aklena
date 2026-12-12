@@ -28,6 +28,10 @@ export function useApi<T>(path: string) {
     data: current.data,
     error: current.error,
     loading: current.data === undefined && current.error === undefined,
-    reload: () => setVersion((v) => v + 1),
+    // Forgets the old answer first, so the page shows "loading" again instead of the old error.
+    reload: () => {
+      setState({ path })
+      setVersion((v) => v + 1)
+    },
   }
 }

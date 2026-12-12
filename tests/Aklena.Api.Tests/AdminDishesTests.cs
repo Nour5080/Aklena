@@ -162,7 +162,13 @@ public class AdminDishesTests(ApiFactory factory)
     }
 
     [Fact]
-    public async Task List_HugePage_IsEmpty() => Assert.Empty((await ListAsync($"?page={int.MaxValue}")).Items);
+    public async Task List_HugePage_ReturnsLastPage()
+    {
+        // int.MaxValue also checks that "rows to skip" does not overflow.
+        var result = await ListAsync($"?page={int.MaxValue}");
+
+        Assert.Equal(Math.Max(1, (result.TotalCount + result.PageSize - 1) / result.PageSize), result.Page);
+    }
 
     [Fact]
     public async Task UnknownDish_Returns404()

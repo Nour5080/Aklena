@@ -23,7 +23,8 @@ public class ImportService(IAppDbContext db, IMealSource source, TimeProvider ti
 
         var imported = 0;
         var errors = new List<string>();
-        foreach (var id in ids.Except(known))
+        var newIds = ids.Except(known).ToList();
+        foreach (var id in newIds)
         {
             try
             {
@@ -39,9 +40,27 @@ public class ImportService(IAppDbContext db, IMealSource source, TimeProvider ti
         }
 
         // One save at the end: if the request is cancelled half way, nothing is stored.
-        await db.SaveChangesAsync(ct);
+        try
+        {
+            await db.SaveChangesAsync(ct);
+        }
+        // Another import of the same area saved some of these meals while this one was reading.
+        // The unique index on ExternalId stopped the duplicates; tell the admin instead of a 500.
+        catch (DbUpdateException)
+        {
+            if (!await AnyStoredAsync(newIds, ct))
+                throw; // a different database problem: stays a 500
+
+            throw new ConflictException(
+                "Another import of this country saved some of these dishes first. Import again to add the rest.");
+        }
+
         return new ImportResultDto(imported, known.Count, errors.Count, errors);
     }
+
+    /// <summary>Asks the database itself; the dishes this import added are not counted.</summary>
+    private Task<bool> AnyStoredAsync(List<string?> externalIds, CancellationToken ct) =>
+        db.Dishes.AnyAsync(d => d.ExternalId != null && externalIds.Contains(d.ExternalId), ct);
 
     private Dish ToDish(MealDto meal, int cuisineId)
     {

@@ -1,5 +1,7 @@
 using System.Net;
 using Aklena.Api.Tests.Infrastructure;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace Aklena.Api.Tests;
 
@@ -39,6 +41,23 @@ public class CorsTests(ApiFactory factory)
 
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
         Assert.Contains("authorization", response.Headers.GetValues("Access-Control-Allow-Headers").Single());
+    }
+
+    [Fact]
+    public async Task Development_DoesNotRedirectToHttps()
+    {
+        // The client calls the http address. A redirect would break CORS, so the https profile
+        // (which knows the https port) must still answer on http in Development.
+        using var api = factory.WithWebHostBuilder(builder => builder.UseSetting("https_port", "7264"));
+        var request = new HttpRequestMessage(HttpMethod.Options, "/api/admin/dishes");
+        request.Headers.Add("Origin", ClientOrigin);
+        request.Headers.Add("Access-Control-Request-Method", "GET");
+        request.Headers.Add("Access-Control-Request-Headers", "authorization");
+
+        var response = await api.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false })
+            .SendAsync(request);
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
     }
 
     private Task<HttpResponseMessage> SendAsync(

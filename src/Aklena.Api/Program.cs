@@ -46,7 +46,10 @@ var app = builder.Build();
 app.UseExceptionHandler();
 app.UseStatusCodePages(); // gives empty 401, 403 and 404 responses a ProblemDetails body
 
-app.UseHttpsRedirection();
+// In Development the web client calls the http address. A redirect to https would break its
+// CORS requests, so it is skipped there (D-38). Production keeps it.
+if (!app.Environment.IsDevelopment())
+    app.UseHttpsRedirection();
 
 app.UseCors();
 app.UseAuthentication();

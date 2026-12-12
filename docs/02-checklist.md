@@ -29,7 +29,7 @@
 - Video URL: `https` + host in {`youtube.com`, `www.youtube.com`, `m.youtube.com`, `youtu.be`} (D-19).
 - All errors as `ProblemDetails`; never return entities.
 - Roles: `Admin`, `User`.
-- Paging: `page` starts at 1; `pageSize` default 20, max 50 (larger values clamped).
+- Paging: `page` starts at 1; `pageSize` default 20, max 50 (larger values clamped); a page past the end returns the last page (D-39).
 - Secrets (JWT key, admin password, connection strings with credentials) only in user-secrets, never committed.
 
 ## Review focus (cases the spec implies but could bite users)
@@ -165,6 +165,7 @@ client/                     (React + TS + Vite)
 ### Task 1.12: Phase close — Needs Decision
 - [x] `dotnet test` all green; `npm run build` clean.
 - [x] Manual (how it was done: worklog): import Egyptian → review 3 dishes → publish → visible in browse → Arabic search finds them.
+- [x] Code review of Tasks 1.5–1.12 (2026-12-12): 1 important + 4 minor findings, all fixed (`Import_WhenAnotherImportSavesFirst_Returns409`, `ConflictException_MapsTo409ProblemDetails`, `Development_DoesNotRedirectToHttps`, `Page_PastTheEnd_ReturnsLastPage`, `Page_WhenNothingMatches_IsOne`).
 - [ ] Update `04-worklog.md` + checkboxes → **demo to Nour → wait for Phase 2 approval.**
 
 ---

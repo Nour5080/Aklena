@@ -19,6 +19,15 @@
 
 ---
 
+## 2026-12-12 — Review fixes
+**Phase / Task:** Phase 1 / Task 1.12
+**Done:** reviewed the 8 unpushed commits (Tasks 1.5–1.12) and fixed all 5 findings. (1) Two imports of the same country at once: the slower one now gets 409 with a clear message instead of 500; the unique index already kept the data clean. New `ConflictException` → 409. (2) The `https` launch profile broke the client: Development no longer redirects to https (D-38). (3) The admin form asks before reject / return-to-review throw away typed changes. (4) A page past the end returns the last page (D-39). The import conflict is D-40. (5) "Try again" shows loading again instead of the old error. The import page has an Arabic message for 409.
+**Files changed:** `src/Aklena.Application/Common/{ConflictException,Paging}.cs`, `src/Aklena.Application/Catalog/ImportService.cs`, `src/Aklena.Api/{Program.cs,ErrorHandling/ProblemDetailsExceptionHandler.cs}`, `client/src/api/useApi.ts`, `client/src/pages/admin/{EditDish,Import}.tsx`, `tests/Aklena.Api.Tests/**`, `docs/*`
+**Tests:** 5 new tests failed first (the import one returned 500, as found), then passed; 1 existing test changed on purpose. `List_HugePage_IsEmpty` became `List_HugePage_ReturnsLastPage` because the behaviour changed on purpose; it still sends `int.MaxValue`. `dotnet test`: 153 passed (38 domain, 115 API), 0 failed, 0 warnings. `npm run build` and `npm run lint` clean. Checked in a browser on `Aklena_Tests`: `?page=99` shows "page 2 of 2" with dishes; editing then rejecting asks first and cancel keeps the text; rejecting with no edits does not ask; "try again" after the API came back showed loading, then 20 dishes.
+**New decisions:** D-38, D-39, D-40 (implemented; Nour to confirm). They were logged after the code, not before.
+**Issues / Blocked:** none
+**Next:** Nour reviews and commits these fixes, pushes, then the Phase 1 demo.
+
 ## 2026-12-11 — Phase 1 checks
 **Phase / Task:** Phase 1 / Task 1.12
 **Done:** final checks. Tasks 1.5–1.11 were built and committed locally while Nour was away, on Nour's instruction; none is reviewed yet.

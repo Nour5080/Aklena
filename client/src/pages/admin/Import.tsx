@@ -23,7 +23,7 @@ export function Import() {
     try {
       setResult(await api<ImportResult>('/api/admin/imports/themealdb', { method: 'POST', body: { area } }))
     } catch (e) {
-      setError(errorMessage(e))
+      setError(errorMessage(e, { 409: 'فيه استيراد تاني لنفس البلد حفظ الأول. استورد تاني عشان تجيب الباقي.' }))
     } finally {
       setBusy(false)
     }

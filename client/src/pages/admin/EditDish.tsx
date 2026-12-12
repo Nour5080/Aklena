@@ -34,7 +34,8 @@ function DishForm({ dish, cuisines }: { dish?: AdminDish; cuisines: Cuisine[] })
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string>()
   // Inputs hold text, so every field is a string here and is converted when saving.
-  const [form, setForm] = useState({
+  // `initial` keeps the loaded values, to tell whether the admin changed anything.
+  const [initial] = useState(() => ({
     nameAr: dish?.nameAr ?? '',
     nameEn: dish?.nameEn ?? '',
     cuisineId: dish ? String(dish.cuisineId) : '',
@@ -46,7 +47,8 @@ function DishForm({ dish, cuisines }: { dish?: AdminDish; cuisines: Cuisine[] })
     instructionsEn: dish?.instructionsEn ?? '',
     videoUrl: dish?.videoUrl ?? '',
     imageUrl: dish?.imageUrl ?? '',
-  })
+  }))
+  const [form, setForm] = useState(initial)
 
   /** The props that connect one input to one field of the form. */
   function field(name: keyof typeof form) {
@@ -61,6 +63,11 @@ function DishForm({ dish, cuisines }: { dish?: AdminDish; cuisines: Cuisine[] })
     // Each button carries its action, so one form can save, publish or reject.
     const button = (event.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null
     const action = (button?.value || 'save') as Action
+
+    // Reject and return-to-review only change the status, so typed changes would be lost.
+    const changed = (Object.keys(form) as (keyof typeof form)[]).some((name) => form[name] !== initial[name])
+    const keepsEdits = action === 'save' || action === 'publish'
+    if (!keepsEdits && changed && !window.confirm('التعديلات اللي كتبتها مش هتتحفظ. تكمّل من غيرها؟')) return
 
     if ((action === 'publish' || !dish || dish.status === 'Published') && action !== 'reject' && !form.nameAr.trim()) {
       setError('اكتب الاسم العربي الأول. الطبق مابيتنشرش من غيره.')

@@ -141,6 +141,23 @@ public class PublicCatalogTests(ApiFactory factory)
     [Fact]
     public async Task PageSize_Over50_Clamped() => Assert.Equal(50, (await ListAsync("?pageSize=1000")).PageSize);
 
+    [Fact]
+    public async Task Page_PastTheEnd_ReturnsLastPage()
+    {
+        await DishAsync("أ");
+        await DishAsync("ب");
+        await DishAsync("ت");
+
+        var result = await ListAsync($"?search={_mark}&pageSize=2&page=5");
+
+        Assert.Equal(2, result.Page);
+        Assert.Equal("ت", Assert.Single(result.Items).NameAr);
+    }
+
+    [Fact]
+    public async Task Page_WhenNothingMatches_IsOne() =>
+        Assert.Equal(1, (await ListAsync($"?search={_mark}&page=3")).Page);
+
     [Theory]
     [InlineData("?region=Mars")]
     [InlineData("?cuisineId=abc")]
