@@ -170,7 +170,7 @@ client/                     (React + TS + Vite)
 
 ---
 
-# Phase 2: Taste & ranking — In Progress
+# Phase 2: Taste & ranking — Completed
 
 **Objective:** every logged-in user gets their own ranked list; cart + "we'll eat it" + history close the loop.
 **Scope:** taste entities, ranking, reactions, cart, eat + undo, history, settings, ranked browse, pick-for-me, React for all of it.
@@ -258,10 +258,11 @@ client/src/pages/         {Cart, History, Settings}.tsx; DishDetails (buttons), 
 - [x] `npm run build` + `npm run lint` clean; manual check → Commit (prepared): `feat(client): taste, cart and history pages`
 - [x] Also: log out when the token expires (the public list would otherwise show the visitor view under a logged-in header)
 
-### Task 2.7: Phase close — Pending
-- [ ] `dotnet test` all green; `npm run build` clean.
-- [ ] Manual: like 2 dishes, dislike 1 → order changes; add 3 to cart → eat one → it drops, cart empty → undo → back; history shows it; cooldown 1 day → order changes.
-- [ ] Update `04-worklog.md` + checkboxes → demo to Nour → wait for Phase 3 approval.
+### Task 2.7: Phase close — Completed
+- [x] `dotnet test` all green; `npm run build` clean.
+- [x] Manual: like 2 dishes, dislike 1 → order changes; add 3 to cart → eat one → it drops, cart empty → undo → back; history shows it; cooldown 1 day → order changes.
+- [x] Update `04-worklog.md` + checkboxes → demo to Nour (2026-12-12, on `Aklena_Tests`)
+- [ ] Phase 3 approval from Nour
 
 # Phase 3: Content & filters — Pending
 **Objective:** smarter browsing + user content. **Depends on:** Phase 2 approved.

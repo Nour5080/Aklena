@@ -19,6 +19,22 @@
 
 ---
 
+## 2026-12-12 — Phase 2 closed
+**Phase / Task:** Phase 2 / Task 2.7
+**Done:** Phase 2 checks and demo. Nour committed Tasks 2.3–2.6 (5ba5dbc, 120ea5f, 4edf972, 50a027a).
+- `dotnet build`: 0 warnings. `dotnet test`: 227 passed (61 domain, 166 API), 0 failed. `npm run build` and `npm run lint` clean.
+- Demo on a recreated `Aklena_Tests` (5 Egyptian dishes added by the admin, a new user registered in the app):
+  1. Visitor order by name: طعمية > فتة > كشري > محشي > ملوخية.
+  2. Liked ملوخية and محشي, disliked طعمية (dish page buttons) → محشي > ملوخية > فتة > كشري > طعمية.
+  3. Put فتة, كشري, محشي in the cart; "هناكله" on محشي → cart empty, undo bar counting down, محشي dropped to fourth (ملوخية > فتة > كشري > محشي > طعمية).
+  4. Undo → "رجّعنا السلة زي ما كانت", cart back in the same order, محشي first again.
+  5. Ate محشي again without undo → history shows it with date, time and "من السلة".
+  6. Cooldown: one كشري meal from 3 days ago was inserted straight into `Aklena_Tests` (the app cannot go back in time). Cooldown 7 → كشري below فتة; set 1 in the settings page → ملوخية > كشري > فتة > محشي > طعمية. محشي stays low: eaten minutes ago, still inside one day.
+- Servers and LocalDB stopped afterwards.
+**New decisions:** none.
+**Issues / Blocked:** open for Nour: should "اختارلي" skip dishes still inside the cooldown when others are available (today it can return a dish eaten minutes ago when 5 or fewer dishes are left)? Other known limits are in the Task 2.3–2.6 entries (same-moment requests, cart cap after undo, in-memory ranking size, token rejected for reasons other than expiry).
+**Next:** Phase 3 — waits for Nour's approval.
+
 ## 2026-12-12 — Taste, cart and history pages
 **Phase / Task:** Phase 2 / Task 2.6
 **Done:**
