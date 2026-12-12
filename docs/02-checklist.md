@@ -369,7 +369,7 @@ client/src/pages/         admin/{Ingredients, Methods}.tsx; DishDetails (ingredi
 
 **Objective:** the household decides together: the host opens a party, shares a link, everyone (users or guests with a name only) adds dishes to one shared cart with live counts, the host presses "we'll eat it".
 **Scope:** party, participants and party cart; guest token scoped to one party; live updates with SignalR; host-only decision logged for registered participants; closing on decision or after 3 h; React pages.
-**Dependencies:** Phase 3 approved (Task 3.9 demo); D-56..D-62 approved; Nour approves the two new packages (`@microsoft/signalr`, `Microsoft.AspNetCore.SignalR.Client`, D-62).
+**Dependencies:** Phase 3 approved (Task 3.9 demo); D-56..D-63 and the two new packages (`@microsoft/signalr`, `Microsoft.AspNetCore.SignalR.Client`, D-62) approved by Nour 2026-12-12.
 **Deliverables:** API with passing tests (incl. guest isolation and hub tests); party pages: create, share link, join as guest or user, live shared cart, host decision.
 **Completion criteria:** all tests pass; Task 4.7 manual checklist done; a real party at home ends with a decision in < 5 min (BRD success measure); demo approved.
 
@@ -439,5 +439,5 @@ client/src/               party.ts (guest token per party code); pages/{NewParty
 - [ ] Manual: user A starts a party → copies the link → user B joins → a guest joins in a private window with a name → all three add dishes, counts update live on every screen → B removes their own line, cannot remove A's → the guest's token does not open `/api/cart` → A picks a dish that is not the top one → A's and B's history show it (source Party), the guest has none, A's personal cart is unchanged → the party shows as closed for everyone; a second party left alone 3 h (clock moved in a test) closes.
 - [ ] Update `04-worklog.md` + checkboxes → demo to Nour → wait for Phase 5 approval.
 
-# Phase 5: Deployment — Pending (D-63 Needs Decision)
-- [ ] Choose the host (D-63), then plan.
+# Phase 5: Deployment — Pending (D-63: its own phase; the host is chosen when it starts)
+- [ ] Choose the host (D-63 options), then plan.

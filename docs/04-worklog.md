@@ -20,7 +20,7 @@
 ---
 
 ## 2026-12-12 — Phase 4 plan
-**Phase / Task:** Phase 4 / planning — Needs Decision
+**Phase / Task:** Phase 4 / planning — Completed (D-56..D-63 and the packages approved by Nour, 2026-12-12)
 **Done:** Phase 4 (Party) planned: 7 tasks in `02-checklist.md` (entities, create / join / guest token, party cart, decide and close, SignalR, React, phase close), with review focus and named tests. New decisions D-56..D-62 (party cart as D-21's shared cart, link and limits, guest token on its own scheme, cart rules, decision, closing, live updates + two packages) and D-63 (deployment as its own Phase 5, host to choose) — all Proposed / Needs Decision. D-55 records Nour's way-of-working change (commits during the task, dev migrations applied, Nour pushes); working rules 2 and 3 updated to match.
 **Files changed:** `docs/02-checklist.md`, `docs/03-decisions.md`, `docs/04-worklog.md`.
 **Tests:** none (plan only).
