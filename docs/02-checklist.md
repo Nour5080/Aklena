@@ -440,4 +440,4 @@ client/src/               party.ts (guest token per party code); pages/{NewParty
 - [ ] Update `04-worklog.md` + checkboxes → demo to Nour → wait for Phase 5 approval.
 
 # Phase 5: Deployment — Pending (D-63: its own phase; the host is chosen when it starts)
-- [ ] Choose the host (D-63 options), then plan.
+- [ ] Choose a free host (D-63, D-64: no cost at all; check free tiers live first), then plan.
