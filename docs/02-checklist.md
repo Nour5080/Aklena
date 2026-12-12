@@ -335,14 +335,15 @@ client/src/pages/         admin/{Ingredients, Methods}.tsx; DishDetails (ingredi
 - [x] Tests (`ShoppingListTests`, 9): `ShoppingList_MergesSameIngredient`, `ShoppingList_MergesThroughMainIngredient`, `ShoppingList_MarksWhatYouHave`, `ShoppingList_StaplesNeverMissing`, `ShoppingList_EmptyCart_IsEmpty`, `ShoppingList_IsPerUser`, `ShoppingList_SkipsUnpublishedDish`, `ShoppingList_BadHave_Returns400`, `ShoppingList_Anonymous_Returns401`
 - [x] Commit: `feat(taste): shopping list`
 
-### Task 3.6: Preparation methods (API) — Pending
+### Task 3.6: Preparation methods (API) — Completed
 **Produces** (D-52):
-- `PreparationMethod { Guid Id; Guid DishId; Guid UserId; string Title; string Instructions; MethodStatus Status; DateTime CreatedAtUtc; DateTime? ReviewedAtUtc }` + migration `PreparationMethods` → **STOP: ask Nour before applying it to the dev DB.**
-- `GET /api/dishes/{id}/methods` → published ones `{id, title, instructions, authorName, createdAtUtc}` + the caller's own pending / rejected ones with their status
+- `PreparationMethod { Id, DishId, UserId, Title, Instructions, MethodStatus Status, CreatedAtUtc, ReviewedAtUtc? }` (`Domain/Content`), `Submit` trims and checks 3–100 / 20–4000; migration `PreparationMethods` → applied to the dev DB by Claude (2026-12-12, per Nour's instruction)
+- `IUserDirectory` (Application) / `UserDirectory` (Infrastructure): display names without exposing Identity or emails
+- `GET /api/dishes/{id}/methods` → published ones + the caller's own in any status `{id, title, instructions, authorName, status, isMine, createdAtUtc}`; 404 if the dish is not published
 - `POST /api/dishes/{id}/methods` [Authorize] → 201 · 400 limits / 3 pending · 404 dish not published; `DELETE /api/methods/{id}` [Authorize] → 204 own only, 404 otherwise
-- `GET /api/admin/methods?status&page`, `POST /api/admin/methods/{id}/publish`, `POST /api/admin/methods/{id}/reject` [Admin]
-- [ ] Tests: `Methods_Submit_IsPending`, `Methods_PendingHiddenFromOthers`, `Methods_AuthorSeesOwnPending`, `Methods_Publish_ShowsToEveryone`, `Methods_ShowDisplayNameNotEmail`, `Methods_FourthPending_Returns400`, `Methods_TooShort_Returns400`, `Methods_DeleteOthers_Returns404`, `Methods_Reject_HidesPublished`, `Methods_AdminOnly_Returns403`, `DeletingUser_RemovesTheirMethods`
-- [ ] Commit: `feat(content): preparation methods`
+- `GET /api/admin/methods?status&page` (oldest first), `POST /api/admin/methods/{id}/publish`, `POST /api/admin/methods/{id}/reject` [Admin]
+- [x] Tests: domain `PreparationMethodTests` (8); API `PreparationMethodsTests` (18): `Methods_Submit_IsPending`, `Methods_PendingHiddenFromOthers`, `Methods_AuthorSeesOwnPending`, `Methods_Publish_ShowsToEveryone`, `Methods_ShowDisplayNameNotEmail`, `Methods_FourthPending_Returns400`, `Methods_TooShort_Returns400`, `Methods_StepsOf19CharsAfterTrim_Returns400`, `Methods_DishNotPublished_Returns404`, `Methods_DeleteOwn_IsGone`, `Methods_DeleteOthers_Returns404`, `Methods_Reject_HidesPublished`, `Methods_AdminQueue_OldestFirst`, `Methods_AdminOnly`, `Methods_AdminUnknownId_Returns404`, `DeletingUser_RemovesTheirMethods`
+- [x] Commit: `feat(content): preparation methods`
 
 ### Task 3.7: React — admin — Pending
 **Files:** `pages/admin/{Ingredients,Methods}.tsx`, `pages/admin/EditDish.tsx` (ingredient rows), `pages/admin/Import.tsx` ("fill ingredients" button), `Layout.tsx`, `api/types.ts`

@@ -1,5 +1,6 @@
 using Aklena.Application.Abstractions;
 using Aklena.Domain.Catalog;
+using Aklena.Domain.Content;
 using Aklena.Domain.Taste;
 using Aklena.Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity;
@@ -20,6 +21,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<MealLog> MealLogs => Set<MealLog>();
     public DbSet<DishInterest> DishInterests => Set<DishInterest>();
     public DbSet<UserSettings> UserSettings => Set<UserSettings>();
+    public DbSet<PreparationMethod> PreparationMethods => Set<PreparationMethod>();
 
     public override int SaveChanges(bool acceptAllChangesOnSuccess)
     {

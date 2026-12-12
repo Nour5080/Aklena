@@ -1,4 +1,5 @@
 using Aklena.Domain.Catalog;
+using Aklena.Domain.Content;
 using Aklena.Domain.Taste;
 using Microsoft.EntityFrameworkCore;
 
@@ -15,6 +16,7 @@ public interface IAppDbContext
     DbSet<MealLog> MealLogs { get; }
     DbSet<DishInterest> DishInterests { get; }
     DbSet<UserSettings> UserSettings { get; }
+    DbSet<PreparationMethod> PreparationMethods { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

@@ -19,6 +19,15 @@
 
 ---
 
+## 2026-12-12 — Task 3.6 preparation methods (API)
+**Phase / Task:** Phase 3 / Task 3.6 — Completed
+**Done:** `PreparationMethod` entity (`Domain/Content`) with `Submit` (trim + length checks), `Publish`, `Reject`; plain text only, no editing (D-52). Configuration: user → cascade (deleted with the user), dish → restrict; indexes for the dish page, the pending limit and the admin queue. Migration `PreparationMethods` (one new table, nothing changed) created and applied to the dev DB by Claude, per Nour's new instruction. New `IUserDirectory` abstraction so Application can read display names without referencing Identity; it never returns emails. `PreparationMethodService`: dish page shows published methods plus the caller's own (any status, `isMine`); submit limited to 3 pending per user across dishes; delete own only (someone else's → the same 404, so ids cannot be probed); admin queue oldest first with publish / reject (reject also hides a published one).
+**Files changed:** `src/Aklena.Domain/Content/{PreparationMethod,MethodStatus}.cs`, `src/Aklena.Application/Abstractions/{IAppDbContext,IUserDirectory}.cs`, `src/Aklena.Application/Content/{PreparationMethodService.cs,Dtos/MethodDtos.cs}`, `src/Aklena.Infrastructure/Identity/UserDirectory.cs`, `src/Aklena.Infrastructure/Persistence/{AppDbContext.cs,Configurations/PreparationMethodConfiguration.cs,Migrations/20261212095927_PreparationMethods*.cs,Migrations/AppDbContextModelSnapshot.cs}`, `src/Aklena.Api/Controllers/{PreparationMethods,AdminPreparationMethods}Controller.cs`, `src/Aklena.Api/Program.cs`, tests `Domain.Tests/Content/PreparationMethodTests.cs`, `Api.Tests/PreparationMethodsTests.cs`, docs.
+**Tests:** entity, contract and stub by Claude; tests by a Haiku subagent and the service by a Sonnet subagent in parallel (written to the scratchpad, swapped in only after the red run); both reviewed. API: 14 of 18 red against the stub (the 4 green: two DataAnnotations 400s and the 401 / 403 checks; the 19-chars-after-trim case was red, so it really tests the entity's trim). Then all green: 339 passed (85 domain + 254 API), 0 warnings.
+**New decisions:** none.
+**Issues / Blocked:** none. Known limit: two submits at the same moment can pass the 3-pending check together (no lock); acceptable at this size.
+**Next:** Task 3.7 — React admin pages.
+
 ## 2026-12-12 — Task 3.5 shopping list
 **Phase / Task:** Phase 3 / Task 3.5 — Completed
 **Done:** `ShoppingListService` + `GET /api/cart/shopping-list?have=`. One query joins the caller's cart (published dishes only) to the dish ingredient rows; lines are grouped in memory by main ingredient (D-54). Quantities are text, so each dish's line is listed under the ingredient instead of added up. A line is a staple when all its rows are staples (the ingredient or its main); staples are always "have" (D-48). Missing first, then by name. "Missing only" stays a client toggle, default on when the fridge has items (D-17, D-51).
