@@ -54,6 +54,24 @@ public class PartiesController(PartyService parties, GuestTokenService guestToke
         return NoContent();
     }
 
+    /// <summary>"هناكلها" (D-60): host only; logs the meal for every registered participant and closes the party.</summary>
+    [HttpPost("{code:length(22)}/decide")]
+    [Authorize(Policy = AuthSetup.PartyMemberPolicy)]
+    public async Task<IActionResult> Decide(string code, DecidePartyRequest body, CancellationToken ct)
+    {
+        await parties.DecideAsync(code, User.PartyCaller(), body.DishId!.Value, ct);
+        return NoContent();
+    }
+
+    /// <summary>The host closes the party without a decision.</summary>
+    [HttpPost("{code:length(22)}/end")]
+    [Authorize(Policy = AuthSetup.PartyMemberPolicy)]
+    public async Task<IActionResult> End(string code, CancellationToken ct)
+    {
+        await parties.EndAsync(code, User.PartyCaller(), ct);
+        return NoContent();
+    }
+
     /// <summary>Removes the caller's own pick; someone else's pick is a 404.</summary>
     [HttpDelete("{code:length(22)}/cart/{dishId:guid}")]
     [Authorize(Policy = AuthSetup.PartyMemberPolicy)]

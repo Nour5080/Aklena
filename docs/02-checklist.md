@@ -418,10 +418,10 @@ client/src/               party.ts (guest token per party code); pages/{NewParty
 - [x] Tests (`PartyCartTests`): `PartyCart_Add_CountsPeople`, `PartyCart_AddTwice_IsOne`, `PartyCart_UnpublishedDish_Returns404`, `PartyCart_ThirtyFirstDish_Returns400`, `PartyCart_RemoveOwn`, `PartyCart_RemoveOthersLine_Returns404`, `PartyCart_UserAdd_CountsInterestOncePerDay`, `PartyCart_GuestAdd_NoSignal` (+ closed party 409, add is activity, not member 403, no token 401, guest of another party 404; domain `Party_Touch_OpenMovesLastActivity_ClosedThrows`)
 - [x] Commit: `feat(party): shared cart`
 
-### Task 4.4: Decide, end, inactivity — Pending
+### Task 4.4: Decide, end, inactivity — Completed
 **Produces** (D-60, D-61): `POST /api/parties/{code}/decide {dishId}` [host] → 204: a `MealLog` (`Party`) per registered participant, party `Decided` · `POST /api/parties/{code}/end` [host] → 204 · on every use: inactive for 3 h → closed · writes on a closed party → 409, reads still work for members
-- [ ] Tests (`PartyDecideTests`): `Decide_NotHost_Returns403`, `Decide_DishNotInPartyCart_Returns400`, `Decide_AnyDishNotOnlyTop`, `Decide_LogsEveryRegisteredParticipant`, `Decide_GuestsGetNothing`, `Decide_PersonalCartsUntouched`, `Decide_ClosesParty`, `ClosedParty_Write_Returns409`, `ClosedParty_MembersCanStillRead`, `Party_InactiveThreeHours_Closes`, `Party_ActivityKeepsItOpen`, `End_ByHost_ClosesWithoutMeal`
-- [ ] Commit: `feat(party): decide and close`
+- [x] Tests (`PartyDecideTests`): `Decide_NotHost_Returns403`, `Decide_DishNotInPartyCart_Returns400`, `Decide_AnyDishNotOnlyTop`, `Decide_LogsEveryRegisteredParticipant`, `Decide_GuestsGetNothing`, `Decide_PersonalCartsUntouched`, `Decide_ClosesParty`, `ClosedParty_Write_Returns409`, `ClosedParty_MembersCanStillRead`, `Party_InactiveThreeHours_Closes`, `Party_ActivityKeepsItOpen`, `End_ByHost_ClosesWithoutMeal` (+ missing dish 400, shows in history as Party, a party meal cannot be undone, end not host 403, viewing is not activity, start after inactive creates a new party)
+- [x] Commit: `feat(party): decide and close`
 
 ### Task 4.5: Live updates (SignalR) — Pending
 **Produces** (D-62): hub `/hubs/party` with `Watch(code)` (members only, both schemes, token from the query string on this path only); `IPartyNotifier` (Application) → `SignalRPartyNotifier` (Api) sends `PartyChanged` to the party's group after join, add, remove, decide, end

@@ -14,6 +14,9 @@ public record PartyPreviewDto(string HostName, PartyStatus Status, int Participa
 /// <param name="GuestName">Only for visitors; a logged-in user joins with their account and this is ignored.</param>
 public record JoinPartyRequest([StringLength(100)] string? GuestName);
 
+/// <param name="DishId">Required: Guid? lets a missing value become a 400.</param>
+public record DecidePartyRequest([Required] Guid? DishId);
+
 public record PartyJoinResult(Guid PartyId, Guid ParticipantId, bool IsGuest);
 
 /// <param name="GuestToken">Only for guests: send it as "Bearer" on the party endpoints (D-58).</param>

@@ -19,6 +19,15 @@
 
 ---
 
+## 2026-12-12 — Task 4.4: decide, end, inactivity
+**Phase / Task:** Phase 4 / Task 4.4 — Completed
+**Done:** `POST /api/parties/{code}/decide {dishId}` (host only, else 403; the dish must be a published dish in the party cart, else 400; any dish, not only the top one) → party `Decided` and closed, one `MealLog` (`Source = Party`, empty `ClearedCart`) per registered participant, guests nothing, personal carts untouched, all in one save. `POST /api/parties/{code}/end` (host only) → `Ended`, nothing logged. `MealService.UndoAsync` refuses a party meal (400), so nobody undoes the host's decision for everyone (D-60). The 3 h close on use (D-61) was already in place since Task 4.2; its tests are here: inactive for 3 h → `Ended` on the next request, writes 409, activity resets the 3 h, viewing does not, starting again gives a new party. Closed parties stay readable by members.
+**Files changed:** `src/Aklena.Application/Parties/PartyService.cs`, `src/Aklena.Application/Parties/Dtos/PartyDtos.cs`, `src/Aklena.Application/Taste/MealService.cs`, `src/Aklena.Api/Controllers/PartiesController.cs`, `tests/Aklena.Api.Tests/PartyDecideTests.cs`, docs.
+**Tests:** 18 new tests: 13 red first, then green; 5 passed from the start (missing dish → 400 from model validation; the four inactivity tests, because the lazy close came with Task 4.2). All 438 passed (105 domain + 333 API), 0 warnings.
+**New decisions:** none (the undo refusal applies D-60 "no undo").
+**Issues / Blocked:** none.
+**Next:** Task 4.5 — live updates with SignalR.
+
 ## 2026-12-12 — Task 4.3: party cart
 **Phase / Task:** Phase 4 / Task 4.3 — Completed
 **Done:** `PUT /api/parties/{code}/cart/{dishId}` and `DELETE` for any member (user or guest token). Each person has their own line; adding twice does nothing; published dishes only; at most 30 different dishes (joining someone else's pick always works). Delete removes only the caller's own line, else 404. Each change is activity; `Party.Touch` now refuses a closed party, so writes on a closed party are 409. A registered participant's add counts interest like the personal cart (D-43); a guest's adds nothing. The interest code moved out of `CartService` into `InterestCounter`, shared by both carts (the personal-cart tests still pass). The cart methods live in `PartyService` next to the member checks, instead of a separate `PartyCartService` (plan file list updated).

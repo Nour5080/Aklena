@@ -49,6 +49,10 @@ public class MealService(IAppDbContext db, TimeProvider time)
         var meal = await db.MealLogs.SingleOrDefaultAsync(m => m.Id == mealId && m.UserId == userId, ct)
             ?? throw new NotFoundException("Meal not found.");
 
+        // The host's decision is logged for several people at once, so one of them cannot undo it (D-60).
+        if (meal.Source == MealLogSource.Party)
+            throw new DomainException("A party decision cannot be undone.");
+
         var now = time.GetUtcNow().UtcDateTime;
         if (!meal.CanUndo(now))
             throw new DomainException("It is too late to undo this meal.");

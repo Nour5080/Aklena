@@ -5,6 +5,7 @@ using Aklena.Application.Taste;
 using Aklena.Domain.Catalog;
 using Aklena.Domain.Common;
 using Aklena.Domain.Parties;
+using Aklena.Domain.Taste;
 using Microsoft.EntityFrameworkCore;
 
 namespace Aklena.Application.Parties;
@@ -161,6 +162,50 @@ public class PartyService(IAppDbContext db, IUserDirectory users, TimeProvider t
         await db.SaveChangesAsync(ct);
     }
 
+    /// <summary>
+    /// "We'll eat it" (D-60): host only (403 otherwise); the dish must be in the party cart (400 otherwise).
+    /// One MealLog (Source Party) for every registered participant; guests get nothing; personal carts stay.
+    /// The party becomes Decided and closes. No undo.
+    /// </summary>
+    public async Task DecideAsync(string code, PartyCaller caller, Guid dishId, CancellationToken ct)
+    {
+        var party = await FindHostAsync(code, caller, ct);
+        var now = Now;
+        party.Touch(now); // a closed party refuses changes (409)
+
+        var inCart = await (
+                from line in db.PartyCartItems
+                join dish in db.Dishes on line.DishId equals dish.Id
+                where line.PartyId == party.Id && line.DishId == dishId && dish.Status == DishStatus.Published
+                select line)
+            .AnyAsync(ct);
+        if (!inCart)
+            throw new DomainException("Choose a dish from the party cart.");
+
+        party.Decide(dishId, now);
+        foreach (var userId in party.Participants.Where(p => p.UserId is not null).Select(p => p.UserId!.Value))
+        {
+            db.MealLogs.Add(new MealLog
+            {
+                Id = Guid.NewGuid(),
+                UserId = userId,
+                DishId = dishId,
+                EatenAtUtc = now,
+                Source = MealLogSource.Party // ClearedCart stays empty: personal carts are not touched
+            });
+        }
+
+        await db.SaveChangesAsync(ct); // the decision and every meal together
+    }
+
+    /// <summary>The host closes the party without a decision (D-57); nothing is logged.</summary>
+    public async Task EndAsync(string code, PartyCaller caller, CancellationToken ct)
+    {
+        var party = await FindHostAsync(code, caller, ct);
+        party.End(Now);
+        await db.SaveChangesAsync(ct);
+    }
+
     /// <summary>The party with its participants; a party left for 3 h is closed here (D-61).</summary>
     private async Task<Party> FindAsync(string code, CancellationToken ct)
     {
@@ -172,6 +217,15 @@ public class PartyService(IAppDbContext db, IUserDirectory users, TimeProvider t
 
         if (party.CloseIfInactive(Now))
             await db.SaveChangesAsync(ct);
+        return party;
+    }
+
+    /// <summary>The party, when the caller is its host: 403 for any other member (a guest is never the host).</summary>
+    private async Task<Party> FindHostAsync(string code, PartyCaller caller, CancellationToken ct)
+    {
+        var party = await FindAsync(code, ct);
+        if (FindMember(party, caller).UserId != party.HostUserId)
+            throw new ForbiddenException("Only the host can do this.");
         return party;
     }
 
