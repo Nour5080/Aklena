@@ -19,6 +19,15 @@
 
 ---
 
+## 2026-12-12 — Task 4.7: Phase 4 ready for the demo
+**Phase / Task:** Phase 4 / Task 4.7 — In Progress (waiting for Nour's demo)
+**Done:** Tasks 4.1–4.6 Completed. Final run: `dotnet build` 0 warnings, `dotnet test` all green, client build and lint clean. The `Parties` migration is applied to the dev DB.
+**Files changed:** docs.
+**Tests:** 451 passed (105 domain + 346 API), 0 warnings.
+**New decisions:** none.
+**Issues / Blocked:** the three-screen manual run (two accounts + a private window) is not done yet; it is the demo.
+**Next:** Nour runs the demo on the dev DB → approves Phase 4 → Phase 5 (deployment, free only, D-63/D-64) waits for his approval.
+
 ## 2026-12-12 — Task 4.6: React party pages
 **Phase / Task:** Phase 4 / Task 4.6 — Completed
 **Done:** `/party/new` (logged in: "ابدأ لمّة"), `/party/:code` (anyone): no token or not a member → the join view (preview with the host's name; a user joins with one click, a visitor types a name and gets a guest token); members → the room: share link with "انسخ اللينك", participants (host and "(إنت)" marked), the shared cart with counts and names, "وأنا كمان" / "شيل اختياري", a dish search to add, host-only "هناكل ده" (with "متأكد؟", no undo) and "خلّص اللمّة", a banner for decided / ended. Live updates with `@microsoft/signalr` (`usePartyHub`: connect, `Watch`, reload on `PartyChanged`, watch again after a reconnect). `api()` takes an optional token; a guest token's 401 never logs a user out. Nav link "لمّة". Package `@microsoft/signalr` 11.0.0 (approved in D-62; the JS client works with the .NET 10 hub).
