@@ -264,7 +264,7 @@ client/src/pages/         {Cart, History, Settings}.tsx; DishDetails (buttons), 
 - [x] Update `04-worklog.md` + checkboxes → demo to Nour (2026-12-12, on `Aklena_Tests`)
 - [x] Phase 3 approval from Nour (2026-12-12)
 
-# Phase 3: Content & filters — In Progress
+# Phase 3: Content & filters — Completed
 
 **Objective:** find a dish by what is at home, by time and effort; see ingredients and a shopping list; users add their own preparation methods.
 **Scope:** ingredients (import, translate, staples), fridge / time / effort filters, shopping list, preparation methods with admin review, React for all of it.
@@ -360,12 +360,12 @@ client/src/pages/         admin/{Ingredients, Methods}.tsx; DishDetails (ingredi
 - [x] Dish page: ingredients; "other preparation methods" with author name; submit form (logged in); own pending shown as "مستنية مراجعة".
 - [x] `npm run build` + `npm run lint` clean; manual check (test DB) → Commit: `feat(client): ingredients, filters and methods`
 
-### Task 3.9: Phase close — In Progress (waiting for Nour's demo)
+### Task 3.9: Phase close — Completed
 - [x] `dotnet test` all green (339: 85 domain + 254 API, 0 warnings); `npm run build` + `npm run lint` clean.
-- [ ] Manual: import Egypt → fill ingredients → translate 5 ingredients, mark salt as staple, set Onions "counts as" Onion → pick 3 ingredients in the fridge → dishes ordered by %; time ≤ 30 → only quick dishes; 2 dishes in the cart → shopping list merges and "missing only" hides what you have; submit a method → hidden from another user → admin publishes → shown with author name. (Partly clicked on the test DB, see the 3.7 / 3.8 worklog entries; not yet exercised in a browser: fill ingredients, "counts as" in the fridge, ordering by % with 3 items, time ≤ 30, pick with filters, a 2-dish shopping list, hidden from another user, a published method on the dish page. The full run on the dev DB with real TheMealDB data is the demo.)
-- [ ] Update `04-worklog.md` + checkboxes → demo to Nour → wait for Phase 4 approval.
+- [x] Manual: import Egypt → fill ingredients → translate 5 ingredients, mark salt as staple, set Onions "counts as" Onion → pick 3 ingredients in the fridge → dishes ordered by %; time ≤ 30 → only quick dishes; 2 dishes in the cart → shopping list merges and "missing only" hides what you have; submit a method → hidden from another user → admin publishes → shown with author name. (Partly clicked on the test DB, see the 3.7 / 3.8 worklog entries; not yet exercised in a browser: fill ingredients, "counts as" in the fridge, ordering by % with 3 items, time ≤ 30, pick with filters, a 2-dish shopping list, hidden from another user, a published method on the dish page. The full run on the dev DB with real TheMealDB data is the demo.)
+- [x] Update `04-worklog.md` + checkboxes → demo to Nour → Phase 3 approved and Phase 4 started by Nour (2026-12-12).
 
-# Phase 4: Party — Pending
+# Phase 4: Party — In Progress
 
 **Objective:** the household decides together: the host opens a party, shares a link, everyone (users or guests with a name only) adds dishes to one shared cart with live counts, the host presses "we'll eat it".
 **Scope:** party, participants and party cart; guest token scoped to one party; live updates with SignalR; host-only decision logged for registered participants; closing on decision or after 3 h; React pages.

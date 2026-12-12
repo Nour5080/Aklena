@@ -19,6 +19,15 @@
 
 ---
 
+## 2026-12-12 — Phase 3 approved, Phase 4 started
+**Phase / Task:** Phase 3 — Completed; Phase 4 — In Progress
+**Done:** Nour ran the Phase 3 demo on the dev DB (after setting user-secrets and the fix for cancelled requests) and approved the phase; he started Phase 4.
+**Files changed:** `docs/02-checklist.md`, `docs/04-worklog.md`.
+**Tests:** —
+**New decisions:** none.
+**Issues / Blocked:** none.
+**Next:** Task 4.1 — party entities and tables.
+
 ## 2026-12-12 — Fix: cancelled requests are not errors
 **Phase / Task:** between Phase 3 and Phase 4 — Completed (asked by Nour during the Phase 3 demo)
 **Done:** When the browser cancels a request (page left, React dev mode running an effect twice), ASP.NET Core cancels the request token and EF throws `TaskCanceledException`. It used to end as an unhandled error (500 + error log). `ProblemDetailsExceptionHandler` now treats an `OperationCanceledException` **while the client has gone** (`RequestAborted`) as normal: debug log, status 499 (client closed request), nothing written. A cancel while the client is still waiting (e.g. a timeout inside the server) stays a 500. The Visual Studio debugger can still stop on it (it stops on any exception thrown in our code); unticking "break when user-unhandled" for `TaskCanceledException` or running with Ctrl+F5 avoids that.
