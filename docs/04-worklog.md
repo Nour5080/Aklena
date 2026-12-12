@@ -19,6 +19,21 @@
 
 ---
 
+## 2026-12-12 — Cart, meals and undo
+**Phase / Task:** Phase 2 / Task 2.4
+**Done:** `GET /api/cart`, `PUT`/`DELETE /api/cart/{dishId}`, `POST /api/cart/{dishId}/eat`, `POST /api/meals/{id}/undo`, `GET /api/meals` (paged history), all for any logged-in user. `CartService` and `MealService` in `Application/Taste`.
+- Cart: newest first; only published dishes are shown and counted toward the limit of 30 (D-45); adding a dish that is already there does nothing (204), even when the cart is full. A real add counts interest at most once per dish per UTC day (D-43), in the same save as the item.
+- "We'll eat it": the dish must be in the cart and still published. The meal (with the cart's dish ids, newest first) is added and the cart rows removed in one `SaveChanges`, so a failure leaves both as they were.
+- Undo: 30 s by the server clock, inclusive (`MealLog.UndoWindow`, `CanUndo`); same constant gives `UndoUntilUtc`. Removes the meal and puts back the snapshot's dishes in one save, skipping dishes already back in the cart (would break the key) or no longer published. Undo does not count interest.
+- History: own meals, newest first, stable order for paging; dishes rejected later still appear (name falls back to `NameEn`).
+- Tests move time with `TestClock` on a second host made by `WithWebHostBuilder` (same test DB), so the shared `ApiFactory` keeps the real clock. The next-day interest case seeds yesterday's date instead of moving the clock.
+- Nour committed Task 2.3 (5ba5dbc) before the shared files were edited, so each task has its own commit.
+**Files changed:** `src/Aklena.Domain/Taste/{CartItem,MealLog}.cs`, `src/Aklena.Application/Taste/{CartService,MealService}.cs`, `src/Aklena.Application/Taste/Dtos/CartDtos.cs`, `src/Aklena.Api/Controllers/{CartController,MealsController}.cs`, `src/Aklena.Api/Program.cs`, `tests/Aklena.Api.Tests/{CartTests,MealTests}.cs`, `tests/Aklena.Api.Tests/Infrastructure/TestClock.cs`, `docs/*`
+**Tests:** 21 new test cases; 18 failed first (no routes); 3 "returns 404" cases passed early because the routes did not exist. Then all passed. `dotnet test`: 216 passed (61 domain, 155 API), 0 failed. `dotnet build`: 0 warnings. LocalDB stopped after the run.
+**New decisions:** none (details above follow D-20, D-43, D-44, D-45).
+**Issues / Blocked:** two requests at the same moment can still give a 500: two first adds of the same dish (key), two undos of the same meal, or an add racing an undo. Two adds at once could also reach 31 dishes. The client will disable its buttons while a request runs (Task 2.6); a database-level guard is not worth it yet. Undo can also take the cart past 30 (D-45): eat from a full cart, add new dishes within 30 s, then undo; and the limit counts only published dishes, so stored rows can pass 30 after a dish is rejected. Left as is for now; Nour to decide.
+**Next:** Task 2.5 — ranked browse and pick-for-me.
+
 ## 2026-12-12 — Reactions and settings
 **Phase / Task:** Phase 2 / Task 2.3
 **Done:** Nour applied `TasteAndCart` to the dev DB. `PUT`/`DELETE /api/dishes/{id}/reaction` (like, dislike, clear) and `GET`/`PUT /api/me/settings` (cooldown 1–60), all for any logged-in user. `ReactionService` and `SettingsService` in `Application/Taste`; `User.Id()` reads the id from the token's `sub`. Every query is limited to the caller's rows. A missing `liked` or `cooldownDays` is a 400 (nullable + `[Required]`). New test helper `TestData`: a real user in the database with a client logged in as them, and a dish; Tasks 2.4 and 2.5 reuse it. Done inline, not with Haiku: the tests were short and needed the new helper first.

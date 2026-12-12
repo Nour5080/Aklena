@@ -229,7 +229,7 @@ client/src/pages/         {Cart, History, Settings}.tsx; DishDetails (buttons), 
 - [x] Tests: `Reaction_LikeThenDislike_KeepsLast`, `Reaction_Clear_IsIdempotent`, `Reaction_IsPerUser`, `Reaction_UnpublishedDish_Returns404`, `Reaction_UnknownDish_Returns404`, `Reaction_WithoutLiked_Returns400`, `Reaction_Anonymous_Returns401`, `Settings_Default_Is7`, `Settings_Update_IsSaved`, `Settings_ArePerUser`, `Settings_OutOfRange_Returns400`, `Settings_Missing_Returns400`, `Settings_Anonymous_Returns401`
 - [x] Commit (prepared): `feat(taste): reactions and settings`
 
-### Task 2.4: Cart, "we'll eat it", undo, history — Pending
+### Task 2.4: Cart, "we'll eat it", undo, history — Completed
 **Produces** (all `[Authorize]`):
 - `GET /api/cart` → `CartItemDto(Guid DishId, string NameAr, string? ImageUrl, DateTime AddedAtUtc)[]`, newest first; only published dishes
 - `PUT /api/cart/{dishId}` → 204 (adding twice keeps one item) · 404 not published · 400 when the cart has 30 dishes (D-45). Counts interest at most once per dish per UTC day (D-43).
@@ -237,9 +237,9 @@ client/src/pages/         {Cart, History, Settings}.tsx; DishDetails (buttons), 
 - `POST /api/cart/{dishId}/eat` → 200 `EatResultDto(Guid MealLogId, DateTime UndoUntilUtc)` · 404 if the dish is not in the cart. Creates `MealLog(Source=Cart)` with a snapshot of the cart, then clears the cart (D-20, D-44).
 - `POST /api/meals/{id}/undo` → 204 within 30 s of `EatenAtUtc` (server clock) · 400 after · 404 if not the caller's. Deletes the log and puts back the snapshot's dishes that are still published.
 - `GET /api/meals?page&pageSize` → `PagedResult<MealLogDto(Guid Id, Guid DishId, string DishNameAr, DateTime EatenAtUtc, string Source)>` (named `MealLogDto` because `MealDto` is the TheMealDB shape), newest first, own meals only
-- [ ] Tests: `Cart_AddTwice_KeepsOneItem`, `Cart_AddUnpublished_Returns404`, `Cart_Full_Returns400`, `Cart_IsPerUser`, `Cart_HidesDishThatIsNoLongerPublished`, `Cart_Add_CountsInterestOncePerDay`, `Eat_LogsMealAndClearsCart`, `Eat_DishNotInCart_Returns404`, `Undo_Within30Seconds_RestoresCartAndRemovesMeal`, `Undo_After30Seconds_Returns400`, `Undo_OtherUsersMeal_Returns404`, `History_NewestFirst_OwnMealsOnly`
+- [x] Tests: `Cart_AddTwice_KeepsOneItem`, `Cart_NewestFirst`, `Cart_AddUnpublished_Returns404`, `Cart_Full_Returns400`, `Cart_Remove_IsIdempotent`, `Cart_IsPerUser`, `Cart_HidesDishThatIsNoLongerPublished`, `Cart_Add_CountsInterestOncePerDay`, `Cart_Anonymous_Returns401`, `Eat_LogsMealAndClearsCart`, `Eat_DishNotInCart_Returns404`, `Eat_DishNoLongerPublished_Returns404`, `Undo_Within30Seconds_RestoresCartAndRemovesMeal`, `Undo_After30Seconds_Returns400`, `Undo_At30Seconds_StillWorks`, `Undo_SkipsDishesReAddedOrNoLongerPublished`, `Undo_OtherUsersMeal_Returns404`, `History_NewestFirst_OwnMealsOnly`, `History_Paging`, `Meals_Anonymous_Returns401`
 - Tests control time with a small `TestClock : TimeProvider` (no new package), only for the 30 s undo. Token checks use the real clock, so ranking and cooldown tests seed past `EatenAtUtc` values instead of moving the clock by days.
-- [ ] Commit: `feat(taste): cart, meals and undo`
+- [x] Commit (prepared): `feat(taste): cart, meals and undo`
 
 ### Task 2.5: Ranked browse & pick-for-me — Pending
 **Produces:**
