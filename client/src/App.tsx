@@ -5,6 +5,8 @@ import { Layout } from './components/Layout'
 import { DishList } from './pages/admin/DishList'
 import { EditDish, NewDish } from './pages/admin/EditDish'
 import { Import } from './pages/admin/Import'
+import { Ingredients } from './pages/admin/Ingredients'
+import { Methods } from './pages/admin/Methods'
 import { Browse } from './pages/Browse'
 import { Cart } from './pages/Cart'
 import { DishDetails } from './pages/DishDetails'
@@ -28,6 +30,8 @@ export function App() {
         </Route>
         <Route path="admin" element={<RequireAdmin />}>
           <Route path="import" element={<Import />} />
+          <Route path="ingredients" element={<Ingredients />} />
+          <Route path="methods" element={<Methods />} />
           <Route path="dishes" element={<DishList />} />
           <Route path="dishes/new" element={<NewDish />} />
           <Route path="dishes/:id" element={<EditDish />} />

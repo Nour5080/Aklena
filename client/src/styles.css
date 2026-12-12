@@ -174,3 +174,31 @@ label input, label select, label textarea { font-weight: 400; }
 }
 .undo-bar button { flex-shrink: 0; }
 main:has(.undo-bar) { padding-bottom: 7rem; }
+
+/* Admin: ingredients and methods */
+.check-label { display: flex; align-items: center; gap: .5rem; font-weight: 600; }
+.check-label input { width: auto; }
+.status-filter { max-width: 16rem; margin-block: 1rem; }
+
+.ingredient-add, .ingredient-rows li, .method-list li {
+  background: var(--enamel); border-radius: .5rem; padding: 1rem; display: grid; gap: .75rem;
+}
+.ingredient-add { margin-block: 1rem; justify-items: start; }
+.ingredient-rows, .method-list { list-style: none; margin: 1.25rem 0 0; padding: 0; display: grid; gap: .75rem; }
+.ingredient-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: .75rem; align-items: end; width: 100%; }
+.ingredient-main, .ingredient-foot { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
+.ingredient-foot .item-meta { margin-inline-end: auto; margin-inline-start: 0; }
+
+.ingredient-search { display: grid; gap: .5rem; width: 100%; }
+.ingredient-results { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem; }
+
+.method-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.dish-ingredients { display: grid; gap: 1rem; margin-top: 1.5rem; }
+.dish-ingredient-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: .75rem; }
+.dish-ingredient-rows li {
+  display: grid; grid-template-columns: minmax(8rem, 1fr) minmax(8rem, 1fr) minmax(8rem, 1fr) auto; gap: .5rem; align-items: center;
+}
+@media (max-width: 40rem) {
+  .dish-ingredient-rows li { grid-template-columns: 1fr; }
+}

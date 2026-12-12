@@ -19,6 +19,15 @@
 
 ---
 
+## 2026-12-12 — Task 3.7 React admin pages
+**Phase / Task:** Phase 3 / Task 3.7 — Completed
+**Done:** Admin screens for Phase 3. `Ingredients` page: add form, search, "untranslated only" (default on), one row per ingredient with its own state (Arabic / English name, staple, "counts as" picker, save enabled only when the row changed, row error). `Methods` page: status filter in the URL, plain-text steps (`white-space: pre-wrap`, never HTML), publish / reject buttons by status. `EditDish`: ingredient editor under the form for existing dishes (search to add, quantities, ↑ ↓ ✕, one save for the whole list, max 40). `Import`: "fill ingredients" button with its result. Shared `IngredientSearch` (not a `<form>`, so it can sit inside forms; Enter searches). All Phase 3 types added to `api/types.ts`.
+**Files changed:** `client/src/{App.tsx,labels.ts,styles.css,api/types.ts}`, `client/src/components/{Layout.tsx,IngredientSearch.tsx}`, `client/src/pages/admin/{Ingredients,Methods,EditDish,Import}.tsx`, docs.
+**Tests:** pages written by a Sonnet subagent from my spec; reviewed. Fixed after review: name inputs `maxLength` 200 → 100 (the domain limit). Fixed after the browser check: user-written titles / steps got `dir="auto"` (English text showed the period on the wrong side), and steps lost `max-width` (English text looked centered). `npm run build` + `npm run lint` clean. Manual check against the test DB (`api-testdb`): edited an ingredient (Arabic name + "counts as") → saved, button disabled again; published a method → left the pending list; added an ingredient with an Arabic quantity to a dish → saved and still there after reload; import page shows the new section; no console errors. Not clicked: "fill ingredients" (would call the real TheMealDB; covered by API tests).
+**New decisions:** none.
+**Issues / Blocked:** none.
+**Next:** Task 3.8 — React user pages.
+
 ## 2026-12-12 — Task 3.6 preparation methods (API)
 **Phase / Task:** Phase 3 / Task 3.6 — Completed
 **Done:** `PreparationMethod` entity (`Domain/Content`) with `Submit` (trim + length checks), `Publish`, `Reject`; plain text only, no editing (D-52). Configuration: user → cascade (deleted with the user), dish → restrict; indexes for the dish page, the pending limit and the admin queue. Migration `PreparationMethods` (one new table, nothing changed) created and applied to the dev DB by Claude, per Nour's new instruction. New `IUserDirectory` abstraction so Application can read display names without referencing Identity; it never returns emails. `PreparationMethodService`: dish page shows published methods plus the caller's own (any status, `isMine`); submit limited to 3 pending per user across dishes; delete own only (someone else's → the same 404, so ids cannot be probed); admin queue oldest first with publish / reject (reject also hides a published one).

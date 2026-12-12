@@ -1,4 +1,4 @@
-import type { DishStatus, Effort, MealLogSource, Region } from './api/types'
+import type { DishStatus, Effort, MealLogSource, MethodStatus, Region } from './api/types'
 
 export const regionLabels: Record<Region, string> = {
   MiddleEastern: 'شرق أوسطي',
@@ -20,6 +20,12 @@ export const statusLabels: Record<DishStatus, string> = {
   PendingReview: 'مستني مراجعة',
   Published: 'منشور',
   Rejected: 'مرفوض',
+}
+
+export const methodStatusLabels: Record<MethodStatus, string> = {
+  PendingReview: 'مستنية مراجعة',
+  Published: 'منشورة',
+  Rejected: 'مرفوضة',
 }
 
 export const mealSourceLabels: Record<MealLogSource, string> = {

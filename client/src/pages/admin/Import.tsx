@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { api, errorMessage } from '../../api/client'
-import type { Cuisine, ImportResult } from '../../api/types'
+import type { Cuisine, FillIngredientsResult, ImportResult } from '../../api/types'
 import { useApi } from '../../api/useApi'
 import { ErrorMessage, Loading } from '../../components/Message'
 
@@ -30,6 +30,7 @@ export function Import() {
   }
 
   return (
+    <>
     <form className="panel" onSubmit={submit}>
       <h1>استيراد أطباق</h1>
       <p>الأطباق بتيجي من TheMealDB وتستنى مراجعتك قبل ما تظهر لحد.</p>
@@ -48,6 +49,53 @@ export function Import() {
       {error && <ErrorMessage>{error}</ErrorMessage>}
       {result && <ResultSummary result={result} />}
     </form>
+    <FillIngredients />
+    </>
+  )
+}
+
+/** Adds ingredients to dishes that were imported before ingredients existed. */
+function FillIngredients() {
+  const [result, setResult] = useState<FillIngredientsResult>()
+  const [error, setError] = useState<string>()
+  const [busy, setBusy] = useState(false)
+
+  async function run() {
+    setBusy(true)
+    setError(undefined)
+    setResult(undefined)
+    try {
+      setResult(await api<FillIngredientsResult>('/api/admin/imports/ingredients', { method: 'POST' }))
+    } catch (e) {
+      setError(errorMessage(e))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <section className="panel">
+      <h2>ملء المكونات للأطباق القديمة</h2>
+      <p>بنجيب المكونات من TheMealDB للأطباق اللي اتستوردت قبل كده من غير مكونات.</p>
+      <button type="button" className="primary" disabled={busy} onClick={() => void run()}>
+        {busy ? 'بنملّي… ممكن تاخد دقيقة' : 'املّي المكونات'}
+      </button>
+
+      {error && <ErrorMessage>{error}</ErrorMessage>}
+      {result && (
+        <div className="message message-ok" role="status">
+          <p>اتملّى: {result.filled} · فشل: {result.failed}</p>
+          {result.failed > 0 && (
+            <>
+              <p>شغّل الزرار تاني عشان تجيب اللي فشل بس.</p>
+              <ul className="import-errors" lang="en" dir="ltr">
+                {result.errors.map((e) => <li key={e}>{e}</li>)}
+              </ul>
+            </>
+          )}
+        </div>
+      )}
+    </section>
   )
 }
 

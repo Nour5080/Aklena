@@ -13,6 +13,8 @@ export function Layout() {
             {role === 'Admin' && (
               <>
                 <NavLink to="/admin/dishes">الأطباق</NavLink>
+                <NavLink to="/admin/ingredients">المكونات</NavLink>
+                <NavLink to="/admin/methods">طرق التحضير</NavLink>
                 <NavLink to="/admin/import">استيراد</NavLink>
               </>
             )}

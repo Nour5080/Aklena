@@ -1,8 +1,9 @@
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { api, errorMessage } from '../../api/client'
-import type { AdminDish, Cuisine, Effort } from '../../api/types'
+import type { AdminDish, AdminDishIngredient, AdminIngredient, Cuisine, Effort } from '../../api/types'
 import { useApi } from '../../api/useApi'
+import { IngredientName, IngredientSearch } from '../../components/IngredientSearch'
 import { ErrorMessage, Loading } from '../../components/Message'
 import { effortLabels, statusLabels } from '../../labels'
 
@@ -99,6 +100,7 @@ function DishForm({ dish, cuisines }: { dish?: AdminDish; cuisines: Cuisine[] })
   }
 
   return (
+    <>
     <form className="panel panel-wide" onSubmit={submit}>
       <header>
         <h1>{dish ? dish.nameAr ?? dish.nameEn : 'طبق جديد'}</h1>
@@ -154,5 +156,171 @@ function DishForm({ dish, cuisines }: { dish?: AdminDish; cuisines: Cuisine[] })
         )}
       </div>
     </form>
+      {/* A new dish has no id yet, so its ingredients can only be added after it is saved. */}
+      {dish && <DishIngredientsEditor dishId={dish.id} />}
+    </>
+  )
+}
+
+const maxIngredients = 40
+
+type IngredientRow = {
+  /** Only for React: the same ingredient may appear twice, and rows move around. */
+  key: number
+  ingredientId: number
+  nameAr: string | null
+  nameEn: string | null
+  quantityEn: string
+  quantityAr: string
+}
+
+/** Loads the dish's ingredient list, then hands it to the editor. */
+function DishIngredientsEditor({ dishId }: { dishId: string }) {
+  const list = useApi<AdminDishIngredient[]>(`/api/admin/dishes/${dishId}/ingredients`)
+
+  return (
+    <section className="panel panel-wide dish-ingredients">
+      <h2>المكونات</h2>
+      {list.loading && <Loading />}
+      {list.error !== undefined && <ErrorMessage onRetry={list.reload}>{errorMessage(list.error)}</ErrorMessage>}
+      {list.data && <IngredientsForm dishId={dishId} initial={list.data} />}
+    </section>
+  )
+}
+
+function IngredientsForm({ dishId, initial }: { dishId: string; initial: AdminDishIngredient[] }) {
+  const nextKey = useRef(initial.length)
+  const [rows, setRows] = useState<IngredientRow[]>(() =>
+    initial.map((i, index) => ({
+      key: index,
+      ingredientId: i.ingredientId,
+      nameAr: i.nameAr,
+      nameEn: i.nameEn,
+      quantityEn: i.quantityEn ?? '',
+      quantityAr: i.quantityAr ?? '',
+    })),
+  )
+  const [adding, setAdding] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string>()
+  const [saved, setSaved] = useState(false)
+
+  const tooMany = rows.length > maxIngredients
+
+  function update(key: number, patch: Partial<IngredientRow>) {
+    setSaved(false)
+    setRows(rows.map((r) => (r.key === key ? { ...r, ...patch } : r)))
+  }
+
+  function move(index: number, by: -1 | 1) {
+    const target = index + by
+    if (target < 0 || target >= rows.length) return
+    const next = [...rows]
+    ;[next[index], next[target]] = [next[target], next[index]]
+    setSaved(false)
+    setRows(next)
+  }
+
+  function add(ingredient: AdminIngredient) {
+    setSaved(false)
+    setRows([
+      ...rows,
+      {
+        key: nextKey.current++,
+        ingredientId: ingredient.id,
+        nameAr: ingredient.nameAr,
+        nameEn: ingredient.nameEn,
+        quantityEn: '',
+        quantityAr: '',
+      },
+    ])
+    setAdding(false)
+  }
+
+  async function save() {
+    setBusy(true)
+    setError(undefined)
+    setSaved(false)
+    try {
+      // The whole list is replaced, in this order.
+      const items = rows.map((r) => ({
+        ingredientId: r.ingredientId,
+        quantityEn: r.quantityEn.trim() || null,
+        quantityAr: r.quantityAr.trim() || null,
+      }))
+      await api(`/api/admin/dishes/${dishId}/ingredients`, { method: 'PUT', body: { items } })
+      setSaved(true)
+    } catch (e) {
+      setError(errorMessage(e, { 400: 'فيه مكوّن مش موجود أو عدد المكونات كبير. راجع القايمة وجرّب تاني.' }))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <>
+      {rows.length === 0 && <p className="hint">لسه مفيش مكونات للطبق ده.</p>}
+      <ol className="dish-ingredient-rows">
+        {rows.map((row, index) => (
+          <li key={row.key}>
+            <strong className="dish-ingredient-name">
+              <IngredientName nameAr={row.nameAr} nameEn={row.nameEn} />
+            </strong>
+            <input
+              dir="ltr"
+              lang="en"
+              maxLength={100}
+              placeholder="Quantity"
+              aria-label="الكمية بالإنجليزي"
+              value={row.quantityEn}
+              onChange={(e) => update(row.key, { quantityEn: e.target.value })}
+            />
+            <input
+              maxLength={100}
+              placeholder="الكمية"
+              aria-label="الكمية بالعربي"
+              value={row.quantityAr}
+              onChange={(e) => update(row.key, { quantityAr: e.target.value })}
+            />
+            <div className="item-actions">
+              <button type="button" aria-label="لفوق" disabled={index === 0} onClick={() => move(index, -1)}>↑</button>
+              <button type="button" aria-label="لتحت" disabled={index === rows.length - 1} onClick={() => move(index, 1)}>↓</button>
+              <button
+                type="button"
+                className="danger"
+                aria-label="شيل المكوّن"
+                onClick={() => {
+                  setSaved(false)
+                  setRows(rows.filter((r) => r.key !== row.key))
+                }}
+              >
+                ✕
+              </button>
+            </div>
+          </li>
+        ))}
+      </ol>
+
+      {adding ? (
+        <>
+          <IngredientSearch autoFocus onPick={add} />
+          <button type="button" onClick={() => setAdding(false)}>إلغاء</button>
+        </>
+      ) : (
+        <div>
+          <button type="button" onClick={() => setAdding(true)}>إضافة مكوّن</button>
+        </div>
+      )}
+
+      {tooMany && <ErrorMessage>الحد الأقصى {maxIngredients} مكوّن. شيل {rows.length - maxIngredients} عشان تقدر تحفظ.</ErrorMessage>}
+      {error && <ErrorMessage>{error}</ErrorMessage>}
+      {saved && <p className="message message-ok" role="status">اتحفظت المكونات.</p>}
+
+      <div className="actions">
+        <button type="button" className="primary" disabled={busy || tooMany} onClick={() => void save()}>
+          حفظ المكونات
+        </button>
+      </div>
+    </>
   )
 }

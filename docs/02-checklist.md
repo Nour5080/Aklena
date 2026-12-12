@@ -345,12 +345,12 @@ client/src/pages/         admin/{Ingredients, Methods}.tsx; DishDetails (ingredi
 - [x] Tests: domain `PreparationMethodTests` (8); API `PreparationMethodsTests` (18): `Methods_Submit_IsPending`, `Methods_PendingHiddenFromOthers`, `Methods_AuthorSeesOwnPending`, `Methods_Publish_ShowsToEveryone`, `Methods_ShowDisplayNameNotEmail`, `Methods_FourthPending_Returns400`, `Methods_TooShort_Returns400`, `Methods_StepsOf19CharsAfterTrim_Returns400`, `Methods_DishNotPublished_Returns404`, `Methods_DeleteOwn_IsGone`, `Methods_DeleteOthers_Returns404`, `Methods_Reject_HidesPublished`, `Methods_AdminQueue_OldestFirst`, `Methods_AdminOnly`, `Methods_AdminUnknownId_Returns404`, `DeletingUser_RemovesTheirMethods`
 - [x] Commit: `feat(content): preparation methods`
 
-### Task 3.7: React — admin — Pending
-**Files:** `pages/admin/{Ingredients,Methods}.tsx`, `pages/admin/EditDish.tsx` (ingredient rows), `pages/admin/Import.tsx` ("fill ingredients" button), `Layout.tsx`, `api/types.ts`
-- [ ] Ingredients page: untranslated first, edit Arabic / English name, staple and "counts as", add new.
-- [ ] Dish edit: ingredient rows (pick an ingredient, quantities, remove; order = order of the rows).
-- [ ] Methods queue: read, publish, reject.
-- [ ] `npm run build` + `npm run lint` clean; manual check → Commit: `feat(client): admin ingredients and methods`
+### Task 3.7: React — admin — Completed
+**Files:** `pages/admin/{Ingredients,Methods}.tsx`, `components/IngredientSearch.tsx` (shared search), `pages/admin/EditDish.tsx` (ingredient rows), `pages/admin/Import.tsx` ("fill ingredients" button), `Layout.tsx`, `App.tsx`, `labels.ts`, `styles.css`, `api/types.ts` (all Phase 3 types)
+- [x] Ingredients page: untranslated first, edit Arabic / English name, staple and "counts as", add new.
+- [x] Dish edit: ingredient rows (pick an ingredient, quantities, remove; order = order of the rows).
+- [x] Methods queue: read, publish, reject.
+- [x] `npm run build` + `npm run lint` clean; manual check (test DB) → Commit: `feat(client): admin ingredients and methods`
 
 ### Task 3.8: React — users — Pending
 **Files:** `pages/DishDetails.tsx` (ingredients with "عندي" marks, methods + submit form), `pages/Browse.tsx` (fridge picker, time, effort), `pages/Cart.tsx` (shopping list with "missing only"), `fridge.ts` (localStorage), `api/types.ts`
