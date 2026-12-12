@@ -262,16 +262,106 @@ client/src/pages/         {Cart, History, Settings}.tsx; DishDetails (buttons), 
 - [x] `dotnet test` all green; `npm run build` clean.
 - [x] Manual: like 2 dishes, dislike 1 → order changes; add 3 to cart → eat one → it drops, cart empty → undo → back; history shows it; cooldown 1 day → order changes.
 - [x] Update `04-worklog.md` + checkboxes → demo to Nour (2026-12-12, on `Aklena_Tests`)
-- [ ] Phase 3 approval from Nour
+- [x] Phase 3 approval from Nour (2026-12-12)
 
-# Phase 3: Content & filters — Pending
-**Objective:** smarter browsing + user content. **Depends on:** Phase 2 approved.
-- [ ] `Ingredient(NameAr, NameEn)` + `DishIngredient(Quantity text)`; re-fetch TheMealDB ingredients via `ExternalId`; translate in review.
-- [ ] Fridge filter ranked by % available.
-- [ ] Time/effort filter.
-- [ ] Shopping list (all / missing only).
-- [ ] `DishVariant(UserId, DishId, Title, Instructions, Status)` + admin approval + shown under "other preparation methods" with author name.
-- [ ] React for all of the above.
+# Phase 3: Content & filters — In Progress
+
+**Objective:** find a dish by what is at home, by time and effort; see ingredients and a shopping list; users add their own preparation methods.
+**Scope:** ingredients (import, translate, staples), fridge / time / effort filters, shopping list, preparation methods with admin review, React for all of it.
+**Dependencies:** Phase 2 (done); D-46..D-54 (Needs Decision); Nour's approval to apply two migrations (`Ingredients`, `PreparationMethods`) to the dev DB.
+**Deliverables:** API with passing tests; dish page with ingredients and preparation methods; fridge and time / effort filters; cart shopping list; admin pages for ingredients and preparation methods.
+**Completion criteria:** all tests pass on Nour's machine; Task 3.9 manual checklist done; demo approved.
+
+### Review focus (Phase 3)
+1. Onions, Red Onions and Onion all match "بصل" in the fridge once "counts as" is set → Task 3.1 `FridgeMatch_CountsAsMainIngredient`, Task 3.4 `Fridge_MatchesThroughMainIngredient`
+2. Re-import and the "fill ingredients" action never duplicate ingredients and never overwrite the admin's edits → Task 3.2 `Import_SameIngredientTwice_IsOneIngredient`, `FillIngredients_SkipsDishesThatHaveThem`
+3. Staples never make a dish look less makeable and never appear as missing → Task 3.4 `Fridge_StaplesDoNotCount`, Task 3.5 `ShoppingList_StaplesNeverMissing`
+4. `have`, `maxMinutes`, `effort` are validated and bounded (max 50 ids) → Task 3.4 `Fridge_TooManyIds_Returns400`
+5. Unreviewed preparation methods are never visible to others; only the author's display name is shown → Task 3.6 `Methods_PendingHiddenFromOthers`, `Methods_ShowDisplayNameNotEmail`
+6. A user cannot delete or see another user's pending method → Task 3.6 `Methods_DeleteOthers_Returns404`
+
+### File structure (new)
+```
+src/Aklena.Domain/        Catalog/{Ingredient, DishIngredient}.cs; Content/{PreparationMethod, MethodStatus}.cs
+src/Aklena.Application/   Catalog/{IngredientService, IngredientImport}.cs, Catalog/CatalogQueries.cs (filters, fridge, ingredients on details)
+                          Taste/ShoppingListService.cs; Content/PreparationMethodService.cs; Dtos for each
+                          Catalog/Dtos/MealDto.cs (+ ingredients)
+src/Aklena.Infrastructure/MealDb/{MealDbModels, TheMealDbClient}.cs (strIngredient1..20 / strMeasure1..20)
+                          Persistence/Configurations/{Ingredient, DishIngredient, PreparationMethod}Configuration.cs
+                          Persistence/Migrations/*_Ingredients.cs, *_PreparationMethods.cs
+src/Aklena.Api/           Controllers/{Ingredients, AdminIngredients, PreparationMethods, AdminPreparationMethods}Controller.cs; Dishes/Cart/AdminDishes/AdminImports (new actions)
+tests/Aklena.Domain.Tests/Catalog/IngredientTests.cs, Catalog/FridgeMatchTests.cs
+tests/Aklena.Api.Tests/   {IngredientTables, IngredientImport, AdminIngredients, Filters, ShoppingList, PreparationMethods}Tests.cs
+client/src/pages/         admin/{Ingredients, Methods}.tsx; DishDetails (ingredients, methods), Browse (fridge, time, effort), Cart (shopping list)
+```
+
+### Task 3.1: Ingredient entities & database — Pending
+**Produces:**
+- `Ingredient { int Id; string? NameAr; string? NameEn; bool IsStaple; int? MainIngredientId; string SearchText }` — at least one name; unique `NameEn` when not null (filtered unique index); `NameAr` not unique (D-46); `MainIngredientId` → another ingredient that has none itself (one level, D-54)
+- `DishIngredient { Guid DishId; int Position; int IngredientId; string? QuantityEn; string? QuantityAr }` — key (DishId, Position), index on IngredientId; dish → cascade, ingredient → restrict
+- Domain helper `FridgeMatch.Percent(IReadOnlyCollection<(int MainId, bool IsStaple)> dishIngredients, IReadOnlySet<int> have)` → `int?` (null when the dish has no non-staple ingredient); `MainId` = `MainIngredientId ?? Id`
+- [ ] Tests: `Ingredient_NeedsAName`, `Ingredient_SearchText_IsNormalized` (Domain); `FridgeMatch_AllAvailable_Is100`, `FridgeMatch_StaplesIgnored`, `FridgeMatch_DuplicateIngredientCountsOnce`, `FridgeMatch_OnlyStaples_IsNull`, `FridgeMatch_CountsAsMainIngredient`, `Ingredient_MainCannotHaveAMain` (Domain); `Ingredients_CanSaveAndLoad`, `Ingredient_SameEnglishNameTwice_IsRejected` (DB)
+- [ ] `dotnet ef migrations add Ingredients` (additive) → **STOP: ask Nour before `database update` on the dev DB.**
+- [ ] Commit: `feat(infra): ingredient tables`
+
+### Task 3.2: Ingredients from TheMealDB — Pending
+**Produces:**
+- `MealDto` + `IReadOnlyList<MealIngredientDto(string Name, string? Measure)>`, read from `strIngredient1..20` / `strMeasure1..20` (blank ones skipped)
+- Import saves them: existing ingredient by English name (case-insensitive, trimmed) or a new one with `NameAr = null`; quantity → `QuantityEn`
+- `POST /api/admin/imports/ingredients` [Admin] → `{ filled, skipped, failed }`: for imported dishes with an `ExternalId` and no ingredients only (D-47); 502 if TheMealDB is down
+- [ ] Tests: `Import_SavesIngredientsInOrder`, `Import_SameIngredientTwice_IsOneIngredient`, `Import_ReusesExistingIngredient_IgnoringCase`, `FillIngredients_FillsOnlyDishesWithout`, `FillIngredients_SkipsDishesThatHaveThem`, `FillIngredients_NotAdmin_Returns403`; client parsing test in `TheMealDbClientTests`
+- [ ] Commit: `feat(import): ingredients from TheMealDB`
+
+### Task 3.3: Admin ingredients & dish ingredients — Pending
+**Produces** (all `[Admin]` unless noted):
+- `GET /api/admin/ingredients?untranslated&search&page` → untranslated first; `PUT /api/admin/ingredients/{id} {nameAr, nameEn, isStaple, mainIngredientId}` → 204 · 409 if the English name is taken · 400 if the main ingredient itself counts as another one (D-54)
+- `POST /api/admin/ingredients {nameAr, nameEn, isStaple}` → 201 (for Egyptian dishes added by hand)
+- `PUT /api/admin/dishes/{id}/ingredients [{ingredientId, quantityEn, quantityAr}]` → 204, replaces the list (max 40 rows); `AdminDishDto` + `Ingredients`
+- `GET /api/dishes/{id}` + `Ingredients: [{id, name, nameIsArabic, quantity, isStaple}]` (Arabic name and quantity when present, else English) — public
+- [ ] Tests: `AdminIngredients_UntranslatedFirst`, `AdminIngredients_Update_IsSaved`, `AdminIngredients_DuplicateEnglishName_Returns409`, `AdminIngredients_SameArabicName_IsAllowed`, `AdminIngredients_MainOfMain_Returns400`, `AdminIngredients_NotAdmin_Returns403`, `DishIngredients_Replace_KeepsOrder`, `DishIngredients_UnknownIngredient_Returns400`, `Details_ShowsIngredients_ArabicWhenTranslated`
+- [ ] Commit: `feat(admin): ingredients`
+
+### Task 3.4: Fridge, time & effort filters — Pending
+**Produces:**
+- `GET /api/ingredients?search` → up to 20 **main** ingredients used (directly or through "counts as") by published dishes, for the fridge picker — public
+- `GET /api/dishes` + `have` (comma-separated ids, max 50), `maxMinutes` (1–1440), `effort`; with `have`: only dishes with ≥ 1 match, ordered by % then ranking / name; `DishSummaryDto` + `int? MatchPercent` (D-49, D-50)
+- `GET /api/dishes/pick` accepts the same three filters (D-50) and applies D-53 if approved
+- [ ] Tests: `Filter_MaxMinutes_HidesSlowAndUnknown`, `Filter_Effort`, `Fridge_OrdersByPercent`, `Fridge_StaplesDoNotCount`, `Fridge_MatchesThroughMainIngredient`, `Fridge_NoMatch_IsHidden`, `Fridge_DishWithoutIngredients_IsHidden`, `Fridge_TooManyIds_Returns400`, `Fridge_BadId_Returns400`, `Pick_KeepsNewFilters`, `IngredientSearch_OnlyUsedByPublishedDishes`; if D-53 is approved: `Pick_SkipsDishEatenToday`, `Pick_OnlyDishEatenToday_StillPicksIt`
+- [ ] Commit: `feat(catalog): fridge, time and effort filters`
+
+### Task 3.5: Shopping list — Pending
+**Produces:** `GET /api/cart/shopping-list?have` [Authorize] → `[{ingredientId, name, isStaple, have, uses: [{dishId, dishNameAr, quantity}]}]`, one line per main ingredient across the cart's published dishes, missing first; the client shows missing only by default when `have` is set (D-17, D-51)
+- [ ] Tests: `ShoppingList_MergesSameIngredient`, `ShoppingList_MergesThroughMainIngredient`, `ShoppingList_MarksWhatYouHave`, `ShoppingList_StaplesNeverMissing`, `ShoppingList_EmptyCart_IsEmpty`, `ShoppingList_IsPerUser`
+- [ ] Commit: `feat(taste): shopping list`
+
+### Task 3.6: Preparation methods (API) — Pending
+**Produces** (D-52):
+- `PreparationMethod { Guid Id; Guid DishId; Guid UserId; string Title; string Instructions; MethodStatus Status; DateTime CreatedAtUtc; DateTime? ReviewedAtUtc }` + migration `PreparationMethods` → **STOP: ask Nour before applying it to the dev DB.**
+- `GET /api/dishes/{id}/methods` → published ones `{id, title, instructions, authorName, createdAtUtc}` + the caller's own pending / rejected ones with their status
+- `POST /api/dishes/{id}/methods` [Authorize] → 201 · 400 limits / 3 pending · 404 dish not published; `DELETE /api/methods/{id}` [Authorize] → 204 own only, 404 otherwise
+- `GET /api/admin/methods?status&page`, `POST /api/admin/methods/{id}/publish`, `POST /api/admin/methods/{id}/reject` [Admin]
+- [ ] Tests: `Methods_Submit_IsPending`, `Methods_PendingHiddenFromOthers`, `Methods_AuthorSeesOwnPending`, `Methods_Publish_ShowsToEveryone`, `Methods_ShowDisplayNameNotEmail`, `Methods_FourthPending_Returns400`, `Methods_TooShort_Returns400`, `Methods_DeleteOthers_Returns404`, `Methods_Reject_HidesPublished`, `Methods_AdminOnly_Returns403`, `DeletingUser_RemovesTheirMethods`
+- [ ] Commit: `feat(content): preparation methods`
+
+### Task 3.7: React — admin — Pending
+**Files:** `pages/admin/{Ingredients,Methods}.tsx`, `pages/admin/EditDish.tsx` (ingredient rows), `pages/admin/Import.tsx` ("fill ingredients" button), `Layout.tsx`, `api/types.ts`
+- [ ] Ingredients page: untranslated first, edit Arabic / English name, staple and "counts as", add new.
+- [ ] Dish edit: ingredient rows (pick an ingredient, quantities, remove; order = order of the rows).
+- [ ] Methods queue: read, publish, reject.
+- [ ] `npm run build` + `npm run lint` clean; manual check → Commit: `feat(client): admin ingredients and methods`
+
+### Task 3.8: React — users — Pending
+**Files:** `pages/DishDetails.tsx` (ingredients with "عندي" marks, methods + submit form), `pages/Browse.tsx` (fridge picker, time, effort), `pages/Cart.tsx` (shopping list with "missing only"), `fridge.ts` (localStorage), `api/types.ts`
+- [ ] Fridge picker: search ingredients, chips, kept in the address and localStorage; match % on cards.
+- [ ] Time and effort selects; pick keeps every filter.
+- [ ] Cart shopping list: missing only by default when the fridge has items (D-17), toggle to all.
+- [ ] Dish page: ingredients; "other preparation methods" with author name; submit form (logged in); own pending shown as "مستنية مراجعة".
+- [ ] `npm run build` + `npm run lint` clean; manual check → Commit: `feat(client): ingredients, filters and methods`
+
+### Task 3.9: Phase close — Pending
+- [ ] `dotnet test` all green; `npm run build` clean.
+- [ ] Manual: import Egypt → fill ingredients → translate 5 ingredients, mark salt as staple, set Onions "counts as" Onion → pick 3 ingredients in the fridge → dishes ordered by %; time ≤ 30 → only quick dishes; 2 dishes in the cart → shopping list merges and "missing only" hides what you have; submit a method → hidden from another user → admin publishes → shown with author name.
+- [ ] Update `04-worklog.md` + checkboxes → demo to Nour → wait for Phase 4 approval.
 
 # Phase 4: Party — Pending
 **Objective:** household decides together. **Depends on:** Phase 3 approved.

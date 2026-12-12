@@ -19,6 +19,15 @@
 
 ---
 
+## 2026-12-12 — Phase 3 planned
+**Phase / Task:** Phase 3 / planning
+**Done:** Nour approved Phase 3 after the Phase 2 demo. Read FR-14..FR-17, design 4.2 / 4.4 / 4.5 and D-16 / D-17, and checked live TheMealDB data: each meal has up to 20 `strIngredient` / `strMeasure` pairs (Egyptian Fatteh: 15, quantities like "1/4 cup", "To taste"); `list.php?i=list` has 992 ingredient names, English only, no case duplicates, but many near-duplicates (6 singular / plural pairs such as Onion / Onions, Egg / Eggs, Tomato / Tomatoes, plus variants like Red Onions, Chopped Onion, Yellow Onion). Wrote the Phase 3 plan (Tasks 3.1–3.9 with endpoints, test names, review focus, file structure) and proposed D-46..D-54. D-54 ("counts as" a main ingredient) answers the near-duplicates, so `NameAr` is not unique. D-51 keeps D-17 (missing only by default when the user entered what they have). D-53 is the "pick skips dishes eaten today" question left open in Phase 2. The old Phase 3 line named the entity `DishVariant`; the plan uses `PreparationMethod`, the name in FR-14 and the UI (part of D-52).
+**Files changed:** `docs/02-checklist.md`, `docs/03-decisions.md`, `docs/04-worklog.md`
+**Tests:** none (docs only).
+**New decisions:** D-46..D-54 proposed (Needs Decision).
+**Issues / Blocked:** Task 3.1 waits for Nour's answer on D-46..D-54. Two migrations in this phase will need his approval before they touch the dev DB.
+**Next:** Task 3.1 — ingredient entities and database.
+
 ## 2026-12-12 — Phase 2 closed
 **Phase / Task:** Phase 2 / Task 2.7
 **Done:** Phase 2 checks and demo. Nour committed Tasks 2.3–2.6 (5ba5dbc, 120ea5f, 4edf972, 50a027a).
