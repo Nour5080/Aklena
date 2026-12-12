@@ -19,6 +19,15 @@
 
 ---
 
+## 2026-12-12 — Task 4.2: create, join and guest token
+**Phase / Task:** Phase 4 / Task 4.2 — Completed
+**Done:** Second JWT scheme `PartyGuest` (audience `aklena-party`, claims `pid` + `party`, no `sub`, 4 h) and `GuestTokenService`. Policy `PartyMember` accepts the normal scheme or the guest scheme; every existing `[Authorize]` keeps the default scheme only, so a guest token is a 401 there (19 routes tested) and a visitor on the public dish list. `PartyService`: start (or get back the open party; one left 3 h closes on the way, D-61), preview (host display name, status, count), join (user with the account, same participant again; visitor with a guest name → guest token), read (participants with names only, cart lines with counts and who added them, decided dish). A guest token of another party → 404; a user who has not joined → 403 (new `ForbiddenException` → 403). Codes are compared case-sensitively after the lookup (the database compares text without case). The code route is `{code:length(22)}`, so other lengths are a 404 with no query.
+**Files changed:** `src/Aklena.Application/Parties/{PartyService,PartyCaller}.cs`, `src/Aklena.Application/Parties/Dtos/PartyDtos.cs`, `src/Aklena.Application/Common/ForbiddenException.cs`, `src/Aklena.Infrastructure/Identity/GuestTokenService.cs`, `src/Aklena.Api/Auth/{AuthSetup,CurrentParticipant}.cs`, `src/Aklena.Api/Controllers/PartiesController.cs`, `src/Aklena.Api/ErrorHandling/ProblemDetailsExceptionHandler.cs`, `src/Aklena.Api/Program.cs`, `tests/Aklena.Api.Tests/{PartyJoinTests,GuestIsolationTests}.cs`, docs.
+**Tests:** 40 new tests red first (stub service), then green (one fix on the way: a validation attribute on a record must sit on the constructor parameter, not on `property:`). All 406 passed (104 domain + 302 API), 0 warnings.
+**New decisions:** none.
+**Issues / Blocked:** known limit: two people joining at the same instant with the same name, or as the 20th and 21st, are stopped by the unique index / not by the count, and the loser gets a 500 instead of a 409. Fine for a household; can be caught later if it shows up.
+**Next:** Task 4.3 — party cart.
+
 ## 2026-12-12 — Task 4.1: party entities and tables
 **Phase / Task:** Phase 4 / Task 4.1 — Completed
 **Done:** `Party` (start with the host as participant, join as user or guest, max 20, guest name 1–30 trimmed and unique ignoring case, inactive after 3 h, close if inactive, decide, end; a closed party refuses changes), `PartyParticipant`, `PartyCartItem`, `PartyCode` (16 random bytes → 22 base64url characters). New `StateConflictException` in the domain for "the state does not allow this" (full party, name taken, closed party) → 409, next to `DomainException` (bad input → 400). Configurations: unique code, unique (party, user) and (party, guest name), check "exactly one of user or guest name". Migration `Parties` (additive: three new tables) applied to the dev DB.

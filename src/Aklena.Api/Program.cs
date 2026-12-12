@@ -4,6 +4,7 @@ using Aklena.Api.ErrorHandling;
 using Aklena.Application.Abstractions;
 using Aklena.Application.Catalog;
 using Aklena.Application.Content;
+using Aklena.Application.Parties;
 using Aklena.Application.Taste;
 using Aklena.Infrastructure.Identity;
 using Aklena.Infrastructure.MealDb;
@@ -47,6 +48,7 @@ builder.Services.AddScoped<CartService>();
 builder.Services.AddScoped<ShoppingListService>();
 builder.Services.AddScoped<MealService>();
 builder.Services.AddScoped<PreparationMethodService>();
+builder.Services.AddScoped<PartyService>();
 builder.Services.AddScoped<IUserDirectory, UserDirectory>();
 
 builder.Services.AddAuth(builder.Configuration);

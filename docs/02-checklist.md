@@ -404,14 +404,14 @@ client/src/               party.ts (guest token per party code); pages/{NewParty
 - [x] DB tests (`PartyTablesTests`): `Party_SavesWithParticipantsAndCart`, `Party_CodeIsUnique`, `DeletingHost_RemovesTheirParties`, `DeletingParty_RemovesParticipantsAndLines`, `Party_SameUserTwice_RejectedByDb`, `Party_UserAndGuestNameTogether_RejectedByDb` (`DeletingParticipantUser_RemovesTheirLines` dropped: see the no-action link above)
 - [x] Commit: `feat(party): entities and tables`
 
-### Task 4.2: Create, join, guest token — Pending
+### Task 4.2: Create, join, guest token — Completed
 **Produces** (D-57, D-58):
 - Second JWT scheme `Party` (audience `aklena-party`, claims `pid` + `party`, no `sub`, 4 h) + `GuestTokenService`; policy `PartyMember` accepts both schemes; every existing endpoint stays on the default scheme
 - `POST /api/parties` [user] → 201 `{code, ...}` (or the host's open party) · `GET /api/parties/{code}/preview` (anonymous) → host display name + status, 404 unknown code
 - `POST /api/parties/{code}/join` → user: no body, joins with their account (joining twice = same participant); visitor: `{guestName}` → `{participantId, guestToken}` · 400 name · 409 full / closed / name taken
 - `GET /api/parties/{code}` [PartyMember] → status, isHost, participants (names), cart lines with counts and who added them, decided dish
-- [ ] Tests (`PartyJoinTests`, `GuestIsolationTests`): `Party_Create_Returns201WithCode`, `Party_CreateTwice_ReturnsTheOpenOne`, `Party_Join_AsUser`, `Party_Join_AsGuest_GetsToken`, `Party_JoinTwice_SameParticipant`, `Party_Join_Full_Returns409`, `Party_ShowsDisplayNamesNotEmails`, `Party_NotMember_Returns403`, `Party_OtherParty_Returns404`, `GuestToken_RejectedByUserEndpoints`, `GuestToken_OnDishList_IsVisitor`, `GuestToken_WrongSignature_Returns401`
-- [ ] Commit: `feat(party): create, join and guest token`
+- [x] Tests (`PartyJoinTests`, `GuestIsolationTests`): `Party_Create_Returns201WithCode`, `Party_CreateTwice_ReturnsTheOpenOne`, `Party_Join_AsUser`, `Party_Join_AsGuest_GetsToken`, `Party_JoinTwice_SameParticipant`, `Party_Join_Full_Returns409`, `Party_ShowsDisplayNamesNotEmails`, `Party_NotMember_Returns403`, `Party_OtherParty_Returns404`, `GuestToken_RejectedByUserEndpoints` (19 routes), `GuestToken_OnDishList_IsVisitor`, `GuestToken_WrongSignature_Returns401` (+ create after closed, preview, name taken, no name, closed, no token, unknown code, host view, guest token works on its own party)
+- [x] Commit: `feat(party): create, join and guest token`
 
 ### Task 4.3: Party cart — Pending
 **Produces** (D-59): `PUT /api/parties/{code}/cart/{dishId}` → 204 (adding twice = no-op; published dishes only; max 30 dishes) · `DELETE` → 204 own line only, 404 otherwise · each change counts as activity; a registered participant's add counts interest (D-43)

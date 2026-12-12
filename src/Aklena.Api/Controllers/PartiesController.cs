@@ -1,0 +1,47 @@
+using Aklena.Api.Auth;
+using Aklena.Application.Parties;
+using Aklena.Application.Parties.Dtos;
+using Aklena.Infrastructure.Identity;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
+
+namespace Aklena.Api.Controllers;
+
+/// <remarks>A party code is always 22 characters, so anything else is a 404 before any query.</remarks>
+[ApiController]
+[Route("api/parties")]
+public class PartiesController(PartyService parties, GuestTokenService guestTokens) : ControllerBase
+{
+    /// <summary>201 with a new party, or 200 with the host's party that is still open.</summary>
+    [HttpPost]
+    [Authorize]
+    public async Task<IActionResult> Start(CancellationToken ct)
+    {
+        var result = await parties.StartAsync(User.Id(), ct);
+        var dto = new PartyStartedDto(result.Code);
+        return result.Created ? CreatedAtAction(nameof(Get), new { code = result.Code }, dto) : Ok(dto);
+    }
+
+    [HttpGet("{code:length(22)}/preview")]
+    public Task<PartyPreviewDto> Preview(string code, CancellationToken ct) => parties.PreviewAsync(code, ct);
+
+    /// <summary>Logged in: joins with the account (no body). Visitor: {guestName} → a guest token.</summary>
+    [HttpPost("{code:length(22)}/join")]
+    public async Task<JoinedPartyDto> Join(
+        string code,
+        [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] JoinPartyRequest? body,
+        CancellationToken ct)
+    {
+        var joined = await parties.JoinAsync(code, User.IdOrNull(), body?.GuestName, ct);
+        if (!joined.IsGuest)
+            return new JoinedPartyDto(joined.ParticipantId, null, null);
+
+        var token = guestTokens.Create(joined.PartyId, joined.ParticipantId);
+        return new JoinedPartyDto(joined.ParticipantId, token.Value, token.ExpiresAtUtc);
+    }
+
+    [HttpGet("{code:length(22)}")]
+    [Authorize(Policy = AuthSetup.PartyMemberPolicy)]
+    public Task<PartyDto> Get(string code, CancellationToken ct) => parties.GetAsync(code, User.PartyCaller(), ct);
+}

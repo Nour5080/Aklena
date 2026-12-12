@@ -12,6 +12,12 @@ public static class AuthSetup
 {
     public const int MinPasswordLength = 8;
 
+    /// <summary>The scheme for party guest tokens (D-58). Only the PartyMember policy uses it.</summary>
+    public const string GuestScheme = "PartyGuest";
+
+    /// <summary>Party endpoints and the hub: a user token or a guest token (D-58).</summary>
+    public const string PartyMemberPolicy = "PartyMember";
+
     public static IServiceCollection AddAuth(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddSingleton(TimeProvider.System);
@@ -21,6 +27,7 @@ public static class AuthSetup
             .Validate(jwt => jwt.HasStrongKey, "Jwt:Key must be at least 32 bytes. Set it with: dotnet user-secrets.")
             .ValidateOnStart();
         services.AddSingleton<JwtTokenService>();
+        services.AddSingleton<GuestTokenService>();
 
         services.Configure<AdminOptions>(configuration.GetSection(AdminOptions.Section));
         services.AddScoped<AdminSeeder>();
@@ -43,7 +50,8 @@ public static class AuthSetup
             .AddEntityFrameworkStores<AppDbContext>()
             .AddSignInManager();
 
-        services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer();
+        // The default scheme is the only one [Authorize] uses, so guest tokens never reach user endpoints.
+        services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer().AddJwtBearer(GuestScheme);
         services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)
             .Configure<IOptions<JwtOptions>>((bearer, jwt) =>
             {
@@ -59,7 +67,25 @@ public static class AuthSetup
                     RoleClaimType = JwtOptions.RoleClaim
                 };
             });
-        services.AddAuthorization();
+        services.AddOptions<JwtBearerOptions>(GuestScheme)
+            .Configure<IOptions<JwtOptions>>((bearer, jwt) =>
+            {
+                bearer.MapInboundClaims = false;
+                bearer.TokenValidationParameters = new TokenValidationParameters
+                {
+                    ValidIssuer = JwtOptions.Issuer,
+                    ValidAudience = GuestTokenService.Audience,
+                    IssuerSigningKey = new SymmetricSecurityKey(jwt.Value.KeyBytes),
+                    ValidAlgorithms = [SecurityAlgorithms.HmacSha256],
+                    // Guests have no "sub": User.Id() fails loudly for them instead of reading another claim.
+                    NameClaimType = JwtRegisteredClaimNames.Sub
+                };
+            });
+
+        services.AddAuthorizationBuilder()
+            .AddPolicy(PartyMemberPolicy, policy => policy
+                .AddAuthenticationSchemes(JwtBearerDefaults.AuthenticationScheme, GuestScheme)
+                .RequireAuthenticatedUser());
 
         return services;
     }
