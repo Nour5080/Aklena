@@ -301,16 +301,16 @@ client/src/pages/         admin/{Ingredients, Methods}.tsx; DishDetails (ingredi
 - `DishIngredient { Guid DishId; int Position; int IngredientId; string? QuantityEn; string? QuantityAr }` — key (DishId, Position), index on IngredientId; dish → cascade, ingredient → restrict
 - Domain helper `FridgeMatch.Percent(IEnumerable<(int MainId, bool IsStaple)> dishIngredients, IReadOnlySet<int> have)` → `int?` (null when the dish has no non-staple ingredient); `MainId` = `MainIngredientId ?? Id`
 - [x] Tests: `Ingredient_NeedsAName`, `Ingredient_SearchText_IsNormalized` (Domain); `FridgeMatch_AllAvailable_Is100`, `FridgeMatch_StaplesIgnored`, `FridgeMatch_DuplicateIngredientCountsOnce`, `FridgeMatch_OnlyStaples_IsNull`, `FridgeMatch_CountsAsMainIngredient`, `Ingredient_MainCannotHaveAMain` (Domain); `Ingredients_CanSaveAndLoad`, `Ingredient_SameEnglishNameTwice_IsRejected` (DB); also `Ingredient_NameTooLong_Throws`, `Ingredient_CannotCountAsItself`, `Ingredient_SameArabicName_IsAllowed`, `Ingredient_UsedByADish_CannotBeDeleted`
-- [x] `dotnet ef migrations add Ingredients` (created, additive only) → **STOP: ask Nour before `database update` on the dev DB.**
-- [ ] Commit: `feat(infra): ingredient tables` (prepared, Nour runs it)
+- [x] `dotnet ef migrations add Ingredients` (created, additive only) → applied to the dev DB by Nour (2026-12-12).
+- [x] Commit: `feat(infra): ingredient tables`
 
-### Task 3.2: Ingredients from TheMealDB — Pending
+### Task 3.2: Ingredients from TheMealDB — Completed
 **Produces:**
-- `MealDto` + `IReadOnlyList<MealIngredientDto(string Name, string? Measure)>`, read from `strIngredient1..20` / `strMeasure1..20` (blank ones skipped)
-- Import saves them: existing ingredient by English name (case-insensitive, trimmed) or a new one with `NameAr = null`; quantity → `QuantityEn`
-- `POST /api/admin/imports/ingredients` [Admin] → `{ filled, skipped, failed }`: for imported dishes with an `ExternalId` and no ingredients only (D-47); 502 if TheMealDB is down
-- [ ] Tests: `Import_SavesIngredientsInOrder`, `Import_SameIngredientTwice_IsOneIngredient`, `Import_ReusesExistingIngredient_IgnoringCase`, `FillIngredients_FillsOnlyDishesWithout`, `FillIngredients_SkipsDishesThatHaveThem`, `FillIngredients_NotAdmin_Returns403`; client parsing test in `TheMealDbClientTests`
-- [ ] Commit: `feat(import): ingredients from TheMealDB`
+- `MealDto` + `IReadOnlyList<MealIngredientDto(string Name, string? Measure)>`, read from `strIngredient1..20` / `strMeasure1..20` (blank ones skipped, trimmed)
+- Import saves them (`IngredientImport`): existing ingredient by English name (case-insensitive, extra spaces ignored) or a new one with `NameAr = null`; quantity → `QuantityEn`; a name or quantity over 100 characters fails that meal only; a race on a new ingredient name → 409
+- `POST /api/admin/imports/ingredients` [Admin] → `{ filled, failed, errors }`: for imported dishes with an `ExternalId` and no ingredients only (D-47); stops with 502 at the first TheMealDB failure (each call would otherwise wait 10 s); a race with another fill → 409
+- [x] Tests: `Import_SavesIngredientsInOrder`, `Import_SameIngredientTwice_IsOneIngredient`, `Import_ReusesExistingIngredient_IgnoringCase`, `Import_IngredientTooLong_FailsThatMealOnly`, `Import_WhenAnotherImportAddsSameIngredientFirst_Returns409`, `FillIngredients_FillsOnlyDishesWithout`, `FillIngredients_SkipsDishesThatHaveThem`, `FillIngredients_MealGone_IsReported`, `FillIngredients_WhenUpstreamFails_Returns502`, `FillIngredients_WhenAnotherFillSavesFirst_Returns409`, `FillIngredients_NotAdmin_IsRefused` (403 / 401); `GetMeal_ReadsIngredientsInOrder_SkipsBlank`, `GetMeal_NoIngredientFields_IsEmpty` in `TheMealDbClientTests`
+- [ ] Commit: `feat(import): ingredients from TheMealDB` (prepared, Nour runs it)
 
 ### Task 3.3: Admin ingredients & dish ingredients — Pending
 **Produces** (all `[Admin]` unless noted):

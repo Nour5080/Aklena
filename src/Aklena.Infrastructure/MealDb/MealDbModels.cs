@@ -1,3 +1,4 @@
+using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace Aklena.Infrastructure.MealDb;
@@ -11,4 +12,9 @@ internal record MealDbMeal(
     [property: JsonPropertyName("strCountry")] string? Country,
     [property: JsonPropertyName("strInstructions")] string? Instructions,
     [property: JsonPropertyName("strMealThumb")] string? ImageUrl,
-    [property: JsonPropertyName("strYoutube")] string? YoutubeUrl);
+    [property: JsonPropertyName("strYoutube")] string? YoutubeUrl)
+{
+    /// <summary>Every other field, including strIngredient1..20 and strMeasure1..20.</summary>
+    [JsonExtensionData]
+    public Dictionary<string, JsonElement>? Extra { get; init; }
+}

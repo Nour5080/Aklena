@@ -14,4 +14,9 @@ public class AdminImportsController(ImportService imports) : ControllerBase
     [HttpPost("themealdb")]
     public Task<ImportResultDto> ImportFromTheMealDb(ImportRequest request, CancellationToken ct) =>
         imports.ImportAsync(request.Area, ct);
+
+    /// <summary>Fills ingredients for imported dishes that have none (D-47). Never touches a dish that has them.</summary>
+    [HttpPost("ingredients")]
+    public Task<FillIngredientsResultDto> FillIngredients(CancellationToken ct) =>
+        imports.FillIngredientsAsync(ct);
 }

@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text;
+using Aklena.Application.Catalog.Dtos;
 using Aklena.Application.Common;
 using Aklena.Infrastructure.MealDb;
 
@@ -59,6 +60,34 @@ public class TheMealDbClientTests
         Assert.Null(meal!.Instructions);
         Assert.Null(meal.ImageUrl);
         Assert.Null(meal.YoutubeUrl);
+    }
+
+    [Fact]
+    public async Task GetMeal_ReadsIngredientsInOrder_SkipsBlank()
+    {
+        // TheMealDB always sends 20 pairs; unused ones are "", " " or null.
+        var handler = new FakeHandler("""
+            {"meals":[{"idMeal":"1","strMeal":"A","strCountry":"Egypt",
+            "strIngredient1":"Beef","strMeasure1":"1lb",
+            "strIngredient2":" Rice ","strMeasure2":"2 cups ",
+            "strIngredient3":"","strMeasure3":"1",
+            "strIngredient4":"Salt","strMeasure4":" ",
+            "strIngredient5":null,"strMeasure5":null,
+            "strIngredient20":"Pepper"}]}
+            """);
+
+        var meal = await Client(handler).GetMealAsync("1", default);
+
+        MealIngredientDto[] expected = [new("Beef", "1lb"), new("Rice", "2 cups"), new("Salt", null), new("Pepper", null)];
+        Assert.Equal(expected, meal!.Ingredients);
+    }
+
+    [Fact]
+    public async Task GetMeal_NoIngredientFields_IsEmpty()
+    {
+        var meal = await Client(new FakeHandler("""{"meals":[{"idMeal":"1","strMeal":"A"}]}""")).GetMealAsync("1", default);
+
+        Assert.Empty(meal!.Ingredients);
     }
 
     [Fact]

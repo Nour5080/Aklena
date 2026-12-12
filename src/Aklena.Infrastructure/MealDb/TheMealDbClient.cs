@@ -27,7 +27,8 @@ public class TheMealDbClient(HttpClient http) : IMealSource
             meal.Country ?? "",
             NullIfBlank(meal.Instructions),
             NullIfBlank(meal.ImageUrl),
-            NullIfBlank(meal.YoutubeUrl));
+            NullIfBlank(meal.YoutubeUrl),
+            ReadIngredients(meal));
     }
 
     private async Task<List<MealDbMeal>> GetMealsAsync(string path, CancellationToken ct)
@@ -53,4 +54,27 @@ public class TheMealDbClient(HttpClient http) : IMealSource
     }
 
     private static string? NullIfBlank(string? value) => string.IsNullOrWhiteSpace(value) ? null : value;
+
+    // TheMealDB sends 20 numbered pairs; unused ones are "", " " or null.
+    private const int IngredientSlots = 20;
+
+    private static List<MealIngredientDto> ReadIngredients(MealDbMeal meal)
+    {
+        var result = new List<MealIngredientDto>();
+        for (var i = 1; i <= IngredientSlots; i++)
+        {
+            var name = Text(meal, $"strIngredient{i}");
+            if (name is not null)
+                result.Add(new MealIngredientDto(name, Text(meal, $"strMeasure{i}")));
+        }
+
+        return result;
+    }
+
+    private static string? Text(MealDbMeal meal, string field) =>
+        meal.Extra is not null
+        && meal.Extra.TryGetValue(field, out var value)
+        && value.ValueKind == JsonValueKind.String
+            ? NullIfBlank(value.GetString()?.Trim())
+            : null;
 }

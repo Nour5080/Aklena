@@ -172,43 +172,4 @@ public class ImportTests : IDisposable
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         return (await db.Cuisines.SingleAsync(c => c.Id == cuisineId)).MealDbArea;
     }
-
-    private class FakeMealSource : IMealSource
-    {
-        private readonly Dictionary<string, MealDto?> _meals = [];
-
-        public Exception? ListError { get; set; }
-        public HashSet<string> BrokenIds { get; } = [];
-
-        /// <summary>Runs before a meal is returned, to simulate something happening at the same time.</summary>
-        public Func<string, Task>? WhileReading { get; set; }
-
-        public string Add(Func<MealDto, MealDto>? change = null)
-        {
-            var meal = new MealDto(Guid.NewGuid().ToString("N"), "Meal", "Egypt", null, null, null);
-            _meals[meal.Id] = change is null ? meal : change(meal);
-            return meal.Id;
-        }
-
-        public string AddIdWithoutMeal()
-        {
-            var id = Guid.NewGuid().ToString("N");
-            _meals[id] = null;
-            return id;
-        }
-
-        public Task<IReadOnlyList<string>> GetMealIdsByAreaAsync(string area, CancellationToken ct) =>
-            ListError is null
-                ? Task.FromResult<IReadOnlyList<string>>(_meals.Keys.ToList())
-                : Task.FromException<IReadOnlyList<string>>(ListError);
-
-        public async Task<MealDto?> GetMealAsync(string id, CancellationToken ct)
-        {
-            if (WhileReading is not null)
-                await WhileReading(id);
-            if (BrokenIds.Contains(id))
-                throw new UpstreamUnavailableException("TheMealDB is down.");
-            return _meals[id];
-        }
-    }
 }

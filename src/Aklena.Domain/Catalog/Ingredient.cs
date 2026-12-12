@@ -30,8 +30,8 @@ public class Ingredient
 
     public void Rename(string? nameAr, string? nameEn)
     {
-        var ar = Clean(nameAr);
-        var en = Clean(nameEn);
+        var ar = CleanName(nameAr);
+        var en = CleanName(nameEn);
         if (ar is null && en is null)
             throw new DomainException("An ingredient needs an Arabic or an English name.");
         if (ar?.Length > MaxNameLength || en?.Length > MaxNameLength)
@@ -62,8 +62,8 @@ public class Ingredient
         MainIngredientId = main.Id == 0 ? null : main.Id;
     }
 
-    // Trims and keeps one space between words; blank becomes null.
-    private static string? Clean(string? name) =>
+    /// <summary>Trims and keeps one space between words; blank becomes null. Used to match names on import.</summary>
+    public static string? CleanName(string? name) =>
         string.IsNullOrWhiteSpace(name)
             ? null
             : string.Join(' ', name.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
