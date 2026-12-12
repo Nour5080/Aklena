@@ -268,7 +268,7 @@ client/src/pages/         {Cart, History, Settings}.tsx; DishDetails (buttons), 
 
 **Objective:** find a dish by what is at home, by time and effort; see ingredients and a shopping list; users add their own preparation methods.
 **Scope:** ingredients (import, translate, staples), fridge / time / effort filters, shopping list, preparation methods with admin review, React for all of it.
-**Dependencies:** Phase 2 (done); D-46..D-54 (Needs Decision); Nour's approval to apply two migrations (`Ingredients`, `PreparationMethods`) to the dev DB.
+**Dependencies:** Phase 2 (done); D-46..D-54 (Approved 2026-12-12); Nour's approval to apply two migrations (`Ingredients`, `PreparationMethods`) to the dev DB.
 **Deliverables:** API with passing tests; dish page with ingredients and preparation methods; fridge and time / effort filters; cart shopping list; admin pages for ingredients and preparation methods.
 **Completion criteria:** all tests pass on Nour's machine; Task 3.9 manual checklist done; demo approved.
 
@@ -295,14 +295,14 @@ tests/Aklena.Api.Tests/   {IngredientTables, IngredientImport, AdminIngredients,
 client/src/pages/         admin/{Ingredients, Methods}.tsx; DishDetails (ingredients, methods), Browse (fridge, time, effort), Cart (shopping list)
 ```
 
-### Task 3.1: Ingredient entities & database — Pending
+### Task 3.1: Ingredient entities & database — Completed
 **Produces:**
 - `Ingredient { int Id; string? NameAr; string? NameEn; bool IsStaple; int? MainIngredientId; string SearchText }` — at least one name; unique `NameEn` when not null (filtered unique index); `NameAr` not unique (D-46); `MainIngredientId` → another ingredient that has none itself (one level, D-54)
 - `DishIngredient { Guid DishId; int Position; int IngredientId; string? QuantityEn; string? QuantityAr }` — key (DishId, Position), index on IngredientId; dish → cascade, ingredient → restrict
-- Domain helper `FridgeMatch.Percent(IReadOnlyCollection<(int MainId, bool IsStaple)> dishIngredients, IReadOnlySet<int> have)` → `int?` (null when the dish has no non-staple ingredient); `MainId` = `MainIngredientId ?? Id`
-- [ ] Tests: `Ingredient_NeedsAName`, `Ingredient_SearchText_IsNormalized` (Domain); `FridgeMatch_AllAvailable_Is100`, `FridgeMatch_StaplesIgnored`, `FridgeMatch_DuplicateIngredientCountsOnce`, `FridgeMatch_OnlyStaples_IsNull`, `FridgeMatch_CountsAsMainIngredient`, `Ingredient_MainCannotHaveAMain` (Domain); `Ingredients_CanSaveAndLoad`, `Ingredient_SameEnglishNameTwice_IsRejected` (DB)
-- [ ] `dotnet ef migrations add Ingredients` (additive) → **STOP: ask Nour before `database update` on the dev DB.**
-- [ ] Commit: `feat(infra): ingredient tables`
+- Domain helper `FridgeMatch.Percent(IEnumerable<(int MainId, bool IsStaple)> dishIngredients, IReadOnlySet<int> have)` → `int?` (null when the dish has no non-staple ingredient); `MainId` = `MainIngredientId ?? Id`
+- [x] Tests: `Ingredient_NeedsAName`, `Ingredient_SearchText_IsNormalized` (Domain); `FridgeMatch_AllAvailable_Is100`, `FridgeMatch_StaplesIgnored`, `FridgeMatch_DuplicateIngredientCountsOnce`, `FridgeMatch_OnlyStaples_IsNull`, `FridgeMatch_CountsAsMainIngredient`, `Ingredient_MainCannotHaveAMain` (Domain); `Ingredients_CanSaveAndLoad`, `Ingredient_SameEnglishNameTwice_IsRejected` (DB); also `Ingredient_NameTooLong_Throws`, `Ingredient_CannotCountAsItself`, `Ingredient_SameArabicName_IsAllowed`, `Ingredient_UsedByADish_CannotBeDeleted`
+- [x] `dotnet ef migrations add Ingredients` (created, additive only) → **STOP: ask Nour before `database update` on the dev DB.**
+- [ ] Commit: `feat(infra): ingredient tables` (prepared, Nour runs it)
 
 ### Task 3.2: Ingredients from TheMealDB — Pending
 **Produces:**
@@ -318,7 +318,7 @@ client/src/pages/         admin/{Ingredients, Methods}.tsx; DishDetails (ingredi
 - `POST /api/admin/ingredients {nameAr, nameEn, isStaple}` → 201 (for Egyptian dishes added by hand)
 - `PUT /api/admin/dishes/{id}/ingredients [{ingredientId, quantityEn, quantityAr}]` → 204, replaces the list (max 40 rows); `AdminDishDto` + `Ingredients`
 - `GET /api/dishes/{id}` + `Ingredients: [{id, name, nameIsArabic, quantity, isStaple}]` (Arabic name and quantity when present, else English) — public
-- [ ] Tests: `AdminIngredients_UntranslatedFirst`, `AdminIngredients_Update_IsSaved`, `AdminIngredients_DuplicateEnglishName_Returns409`, `AdminIngredients_SameArabicName_IsAllowed`, `AdminIngredients_MainOfMain_Returns400`, `AdminIngredients_NotAdmin_Returns403`, `DishIngredients_Replace_KeepsOrder`, `DishIngredients_UnknownIngredient_Returns400`, `Details_ShowsIngredients_ArabicWhenTranslated`
+- [ ] Tests: `AdminIngredients_UntranslatedFirst`, `AdminIngredients_Update_IsSaved`, `AdminIngredients_DuplicateEnglishName_Returns409`, `AdminIngredients_SameArabicName_IsAllowed`, `AdminIngredients_MainOfMain_Returns400`, `AdminIngredients_IngredientWithDependents_CannotCountAsAnother_Returns400`, `AdminIngredients_NotAdmin_Returns403`, `DishIngredients_Replace_KeepsOrder`, `DishIngredients_UnknownIngredient_Returns400`, `Details_ShowsIngredients_ArabicWhenTranslated`
 - [ ] Commit: `feat(admin): ingredients`
 
 ### Task 3.4: Fridge, time & effort filters — Pending

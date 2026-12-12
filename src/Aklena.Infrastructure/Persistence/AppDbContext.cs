@@ -13,6 +13,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
 {
     public DbSet<Dish> Dishes => Set<Dish>();
     public DbSet<Cuisine> Cuisines => Set<Cuisine>();
+    public DbSet<Ingredient> Ingredients => Set<Ingredient>();
+    public DbSet<DishIngredient> DishIngredients => Set<DishIngredient>();
     public DbSet<DishReaction> DishReactions => Set<DishReaction>();
     public DbSet<CartItem> CartItems => Set<CartItem>();
     public DbSet<MealLog> MealLogs => Set<MealLog>();

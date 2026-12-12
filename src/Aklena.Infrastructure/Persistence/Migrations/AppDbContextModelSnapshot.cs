@@ -1703,6 +1703,75 @@ namespace Aklena.Infrastructure.Persistence.Migrations
                     b.ToTable("Dishes");
                 });
 
+            modelBuilder.Entity("Aklena.Domain.Catalog.DishIngredient", b =>
+                {
+                    b.Property<Guid>("DishId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("int");
+
+                    b.Property<int>("IngredientId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("QuantityAr")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("QuantityEn")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("DishId", "Position");
+
+                    b.HasIndex("IngredientId");
+
+                    b.ToTable("DishIngredients");
+                });
+
+            modelBuilder.Entity("Aklena.Domain.Catalog.Ingredient", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("IsStaple")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("MainIngredientId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("NameAr")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("NameEn")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("SearchText")
+                        .IsRequired()
+                        .HasMaxLength(201)
+                        .HasColumnType("nvarchar(201)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MainIngredientId");
+
+                    b.HasIndex("NameEn")
+                        .IsUnique()
+                        .HasFilter("[NameEn] IS NOT NULL");
+
+                    b.HasIndex("SearchText");
+
+                    b.ToTable("Ingredients", t =>
+                        {
+                            t.HasCheckConstraint("CK_Ingredients_HasName", "[NameAr] IS NOT NULL OR [NameEn] IS NOT NULL");
+                        });
+                });
+
             modelBuilder.Entity("Aklena.Domain.Taste.CartItem", b =>
                 {
                     b.Property<Guid>("UserId")
@@ -2039,6 +2108,33 @@ namespace Aklena.Infrastructure.Persistence.Migrations
                     b.Navigation("Cuisine");
                 });
 
+            modelBuilder.Entity("Aklena.Domain.Catalog.DishIngredient", b =>
+                {
+                    b.HasOne("Aklena.Domain.Catalog.Dish", null)
+                        .WithMany("Ingredients")
+                        .HasForeignKey("DishId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Aklena.Domain.Catalog.Ingredient", "Ingredient")
+                        .WithMany()
+                        .HasForeignKey("IngredientId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Ingredient");
+                });
+
+            modelBuilder.Entity("Aklena.Domain.Catalog.Ingredient", b =>
+                {
+                    b.HasOne("Aklena.Domain.Catalog.Ingredient", "MainIngredient")
+                        .WithMany()
+                        .HasForeignKey("MainIngredientId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("MainIngredient");
+                });
+
             modelBuilder.Entity("Aklena.Domain.Taste.CartItem", b =>
                 {
                     b.HasOne("Aklena.Domain.Catalog.Dish", "Dish")
@@ -2161,6 +2257,11 @@ namespace Aklena.Infrastructure.Persistence.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Aklena.Domain.Catalog.Dish", b =>
+                {
+                    b.Navigation("Ingredients");
                 });
 #pragma warning restore 612, 618
         }

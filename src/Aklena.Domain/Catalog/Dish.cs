@@ -29,6 +29,9 @@ public class Dish
     public DateTime CreatedAtUtc { get; set; }
     public DateTime? PublishedAtUtc { get; private set; }
 
+    /// <summary>Ordered by Position.</summary>
+    public List<DishIngredient> Ingredients { get; } = [];
+
     public void Publish(DateTime nowUtc)
     {
         if (Status != DishStatus.PendingReview)

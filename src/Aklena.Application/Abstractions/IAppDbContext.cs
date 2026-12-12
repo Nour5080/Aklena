@@ -8,6 +8,8 @@ public interface IAppDbContext
 {
     DbSet<Dish> Dishes { get; }
     DbSet<Cuisine> Cuisines { get; }
+    DbSet<Ingredient> Ingredients { get; }
+    DbSet<DishIngredient> DishIngredients { get; }
     DbSet<DishReaction> DishReactions { get; }
     DbSet<CartItem> CartItems { get; }
     DbSet<MealLog> MealLogs { get; }

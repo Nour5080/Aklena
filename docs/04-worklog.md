@@ -19,6 +19,15 @@
 
 ---
 
+## 2026-12-12 — Task 3.1 ingredient entities & database
+**Phase / Task:** Phase 3 / Task 3.1 — Completed
+**Done:** Nour approved D-46..D-54. Added `Ingredient` (names trimmed, at least one name, max 100, normalized `SearchText`, `IsStaple`, `CountAs` one level deep with `MainId = MainIngredientId ?? Id`), `DishIngredient` (key DishId + Position, free-text quantities) and `Dish.Ingredients`. `FridgeMatch.Percent` counts distinct non-staple main ids, rounds down, null when only staples. EF: filtered unique index on `NameEn` (case-insensitive by the DB collation), `NameAr` not unique, check constraint "has a name", dish → cascade, ingredient → restrict (also for "counts as"). Migration `Ingredients` created (two new tables, nothing changed in existing ones).
+**Files changed:** `src/Aklena.Domain/Catalog/{Ingredient,DishIngredient,FridgeMatch,Dish}.cs`, `src/Aklena.Application/Abstractions/IAppDbContext.cs`, `src/Aklena.Infrastructure/Persistence/AppDbContext.cs`, `src/Aklena.Infrastructure/Persistence/Configurations/{Ingredient,DishIngredient}Configuration.cs`, `src/Aklena.Infrastructure/Persistence/Migrations/20261212092203_Ingredients{,.Designer}.cs`, `AppDbContextModelSnapshot.cs`, tests `Domain.Tests/Catalog/{IngredientTests,FridgeMatchTests}.cs`, `Api.Tests/Persistence/IngredientTablesTests.cs`, docs.
+**Tests:** domain tests ran red first against stubs (15 failed), then green. The DB tests were written first but could not compile until the DbSets existed, so they were never seen failing. All: 247 passed (77 domain + 170 API), 0 warnings.
+**New decisions:** none (D-46..D-54 approved).
+**Issues / Blocked:** migration `Ingredients` waits for Nour to apply it to the dev DB. "An ingredient that others count as cannot itself count as another" needs a database query, so it is checked in Task 3.3's service, not in the entity (test `AdminIngredients_IngredientWithDependents_CannotCountAsAnother_Returns400` added to 3.3).
+**Next:** Task 3.2 — ingredients from TheMealDB.
+
 ## 2026-12-12 — Phase 3 planned
 **Phase / Task:** Phase 3 / planning
 **Done:** Nour approved Phase 3 after the Phase 2 demo. Read FR-14..FR-17, design 4.2 / 4.4 / 4.5 and D-16 / D-17, and checked live TheMealDB data: each meal has up to 20 `strIngredient` / `strMeasure` pairs (Egyptian Fatteh: 15, quantities like "1/4 cup", "To taste"); `list.php?i=list` has 992 ingredient names, English only, no case duplicates, but many near-duplicates (6 singular / plural pairs such as Onion / Onions, Egg / Eggs, Tomato / Tomatoes, plus variants like Red Onions, Chopped Onion, Yellow Onion). Wrote the Phase 3 plan (Tasks 3.1–3.9 with endpoints, test names, review focus, file structure) and proposed D-46..D-54. D-54 ("counts as" a main ingredient) answers the near-duplicates, so `NameAr` is not unique. D-51 keeps D-17 (missing only by default when the user entered what they have). D-53 is the "pick skips dishes eaten today" question left open in Phase 2. The old Phase 3 line named the entity `DishVariant`; the plan uses `PreparationMethod`, the name in FR-14 and the UI (part of D-52).
