@@ -1,5 +1,6 @@
 using Aklena.Application.Abstractions;
 using Aklena.Domain.Catalog;
+using Aklena.Domain.Taste;
 using Aklena.Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
@@ -12,6 +13,11 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
 {
     public DbSet<Dish> Dishes => Set<Dish>();
     public DbSet<Cuisine> Cuisines => Set<Cuisine>();
+    public DbSet<DishReaction> DishReactions => Set<DishReaction>();
+    public DbSet<CartItem> CartItems => Set<CartItem>();
+    public DbSet<MealLog> MealLogs => Set<MealLog>();
+    public DbSet<DishInterest> DishInterests => Set<DishInterest>();
+    public DbSet<UserSettings> UserSettings => Set<UserSettings>();
 
     public override int SaveChanges(bool acceptAllChangesOnSuccess)
     {

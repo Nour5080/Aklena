@@ -209,7 +209,7 @@ client/src/pages/         {Cart, History, Settings}.tsx; DishDetails (buttons), 
 - [x] Failing tests: `Score_UnknownDish_IsNeutral`, `Score_EatenJustNow_IsZero`, `RecencyFactor_AfterCooldown_IsOne`, `RecencyFactor_HalfwayThroughCooldown_IsHalf`, `Score_Liked_RanksAboveUnknown`, `Score_LikedDishEatenYesterday_RanksBelowUnknown`, `Score_Disliked_BelowLikedEatenJustNow`, `Preference_TimesEatenAndInterest_AreCapped`, `RecencyFactor_FutureEatenAt_TreatedAsJustNow`, `RecencyFactor_CooldownBelowOne_Throws`
 - [x] Implement → pass → Commit (prepared): `feat(domain): ranking calculator`
 
-### Task 2.2: Taste entities & database — Pending
+### Task 2.2: Taste entities & database — Needs Decision (apply `TasteAndCart` to the dev DB)
 **Produces:**
 - `DishReaction { Guid UserId; Guid DishId; bool Liked; DateTime UpdatedAtUtc }` — key (UserId, DishId)
 - `CartItem { Guid UserId; Guid DishId; DateTime AddedAtUtc }` — key (UserId, DishId)
@@ -217,9 +217,9 @@ client/src/pages/         {Cart, History, Settings}.tsx; DishDetails (buttons), 
 - `DishInterest { Guid UserId; Guid DishId; int Count; DateTime LastCountedAtUtc }` — key (UserId, DishId) (D-43)
 - `UserSettings { Guid UserId; int CooldownDays = 7 }` — key UserId; a missing row means the defaults
 - All `UserId` → `AspNetUsers` with cascade delete; all `DishId` → `Dishes` with restrict (dishes are never deleted).
-- [ ] Test `TasteEntities_CanSaveAndLoad` (on `Aklena_Tests`), `DeletingUser_RemovesTheirTasteData`
-- [ ] `dotnet ef migrations add TasteAndCart` → **STOP: ask Nour before `database update` on the dev DB.**
-- [ ] Commit: `feat(infra): taste and cart tables`
+- [x] Tests `TasteEntities_CanSaveAndLoad`, `CartItem_SameDishTwice_IsRejected`, `DeletingUser_RemovesTheirTasteData` (on `Aklena_Tests`); `DefaultCooldown_Is7` (Domain)
+- [x] `dotnet ef migrations add TasteAndCart` (created, additive only) → **STOP: ask Nour before `database update` on the dev DB.**
+- [x] Commit (prepared): `feat(infra): taste and cart tables`
 
 ### Task 2.3: Reactions & settings — Pending
 **Produces** (all `[Authorize]`, any role):

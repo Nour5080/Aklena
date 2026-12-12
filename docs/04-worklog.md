@@ -19,6 +19,15 @@
 
 ---
 
+## 2026-12-12 — Taste tables
+**Phase / Task:** Phase 2 / Task 2.2
+**Done:** `DishReaction`, `CartItem`, `MealLog` (+ `MealLogSource`), `DishInterest`, `UserSettings` in `Domain/Taste`; one EF configuration each; 5 new `DbSet`s on `IAppDbContext`. Composite keys (UserId, DishId) on reactions, cart and interest; `MealLog.ClearedCart` is a JSON column; indexes on MealLogs (UserId, EatenAtUtc) and (UserId, DishId). Deleting a user deletes their rows; dishes are protected (Restrict). Migration `TasteAndCart` **created, not applied to the dev database**; it only adds tables and indexes. Done inline, not with Haiku: five small files cost less than briefing a subagent.
+**Files changed:** `src/Aklena.Domain/Taste/*`, `src/Aklena.Application/Abstractions/IAppDbContext.cs`, `src/Aklena.Infrastructure/Persistence/{AppDbContext.cs,Configurations/*,Migrations/*TasteAndCart*,Migrations/AppDbContextModelSnapshot.cs}`, `tests/Aklena.Api.Tests/Persistence/TasteTablesTests.cs`, `tests/Aklena.Domain.Tests/Taste/UserSettingsTests.cs`, `docs/*`
+**Tests:** 3 database tests failed first (pending model changes, no tables), then passed after the migration. `dotnet test`: 179 passed (61 domain, 118 API), 0 failed. `dotnet build`: 0 warnings.
+**New decisions:** none. `CooldownDays` gets its default (7) from C#, not from the database, to avoid an EF warning about default values.
+**Issues / Blocked:** Nour must apply `TasteAndCart` to the dev DB before the app is run against it. Nour's first try failed with LocalDB error 50 ("SQL Server process failed to start"): the instance had been started from the coding tool's own process, which this machine keeps separate from Nour's terminal, so his side saw it as stopped and could not start a second copy. Fixed by `sqllocaldb stop MSSQLLocalDB` on the tool's side; from now on the tool stops LocalDB after running tests. No database or file was changed.
+**Next:** Task 2.3 — reactions and settings.
+
 ## 2026-12-12 — Ranking calculator
 **Phase / Task:** Phase 2 / Task 2.1
 **Done:** Nour approved D-41..D-45. `DishSignals` and `RankingCalculator` in `Domain/Taste`: preference (1.0 unknown … 2.75), recency (straight line 0 → 1 over the cooldown, 1 if never eaten, a future date counts as just eaten), score = preference × recency, disliked = -1. Pure code, no database.

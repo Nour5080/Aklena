@@ -1703,6 +1703,113 @@ namespace Aklena.Infrastructure.Persistence.Migrations
                     b.ToTable("Dishes");
                 });
 
+            modelBuilder.Entity("Aklena.Domain.Taste.CartItem", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("DishId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("AddedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("UserId", "DishId");
+
+                    b.HasIndex("DishId");
+
+                    b.ToTable("CartItems");
+                });
+
+            modelBuilder.Entity("Aklena.Domain.Taste.DishInterest", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("DishId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Count")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("LastCountedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("UserId", "DishId");
+
+                    b.HasIndex("DishId");
+
+                    b.ToTable("DishInterests");
+                });
+
+            modelBuilder.Entity("Aklena.Domain.Taste.DishReaction", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("DishId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("Liked")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("UserId", "DishId");
+
+                    b.HasIndex("DishId");
+
+                    b.ToTable("DishReactions");
+                });
+
+            modelBuilder.Entity("Aklena.Domain.Taste.MealLog", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.PrimitiveCollection<string>("ClearedCart")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("DishId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("EatenAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DishId");
+
+                    b.HasIndex("UserId", "DishId");
+
+                    b.HasIndex("UserId", "EatenAtUtc");
+
+                    b.ToTable("MealLogs");
+                });
+
+            modelBuilder.Entity("Aklena.Domain.Taste.UserSettings", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("CooldownDays")
+                        .HasColumnType("int");
+
+                    b.HasKey("UserId");
+
+                    b.ToTable("UserSettings");
+                });
+
             modelBuilder.Entity("Aklena.Infrastructure.Identity.AppUser", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1923,10 +2030,85 @@ namespace Aklena.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("Aklena.Domain.Catalog.Dish", b =>
                 {
-                    b.HasOne("Aklena.Domain.Catalog.Cuisine", null)
+                    b.HasOne("Aklena.Domain.Catalog.Cuisine", "Cuisine")
                         .WithMany()
                         .HasForeignKey("CuisineId")
                         .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Cuisine");
+                });
+
+            modelBuilder.Entity("Aklena.Domain.Taste.CartItem", b =>
+                {
+                    b.HasOne("Aklena.Domain.Catalog.Dish", "Dish")
+                        .WithMany()
+                        .HasForeignKey("DishId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Aklena.Infrastructure.Identity.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Dish");
+                });
+
+            modelBuilder.Entity("Aklena.Domain.Taste.DishInterest", b =>
+                {
+                    b.HasOne("Aklena.Domain.Catalog.Dish", null)
+                        .WithMany()
+                        .HasForeignKey("DishId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Aklena.Infrastructure.Identity.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Aklena.Domain.Taste.DishReaction", b =>
+                {
+                    b.HasOne("Aklena.Domain.Catalog.Dish", null)
+                        .WithMany()
+                        .HasForeignKey("DishId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Aklena.Infrastructure.Identity.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Aklena.Domain.Taste.MealLog", b =>
+                {
+                    b.HasOne("Aklena.Domain.Catalog.Dish", "Dish")
+                        .WithMany()
+                        .HasForeignKey("DishId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Aklena.Infrastructure.Identity.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Dish");
+                });
+
+            modelBuilder.Entity("Aklena.Domain.Taste.UserSettings", b =>
+                {
+                    b.HasOne("Aklena.Infrastructure.Identity.AppUser", null)
+                        .WithOne()
+                        .HasForeignKey("Aklena.Domain.Taste.UserSettings", "UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 
