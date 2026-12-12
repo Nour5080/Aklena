@@ -1,3 +1,4 @@
+using Aklena.Api.Hubs;
 using Aklena.Infrastructure.Identity;
 using Aklena.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -66,6 +67,7 @@ public static class AuthSetup
                     NameClaimType = JwtRegisteredClaimNames.Sub,
                     RoleClaimType = JwtOptions.RoleClaim
                 };
+                bearer.Events = new JwtBearerEvents { OnMessageReceived = ReadHubTokenFromQuery };
             });
         services.AddOptions<JwtBearerOptions>(GuestScheme)
             .Configure<IOptions<JwtOptions>>((bearer, jwt) =>
@@ -80,6 +82,7 @@ public static class AuthSetup
                     // Guests have no "sub": User.Id() fails loudly for them instead of reading another claim.
                     NameClaimType = JwtRegisteredClaimNames.Sub
                 };
+                bearer.Events = new JwtBearerEvents { OnMessageReceived = ReadHubTokenFromQuery };
             });
 
         services.AddAuthorizationBuilder()
@@ -88,5 +91,18 @@ public static class AuthSetup
                 .RequireAuthenticatedUser());
 
         return services;
+    }
+
+    /// <summary>
+    /// Browsers cannot send headers on a WebSocket, so the party hub, and only the hub, reads the token from
+    /// the query string (D-62). Every other path ignores access_token: query strings end up in logs.
+    /// </summary>
+    private static Task ReadHubTokenFromQuery(MessageReceivedContext context)
+    {
+        if (context.Request.Path.StartsWithSegments(PartyHub.Path) &&
+            context.Request.Query.TryGetValue("access_token", out var token))
+            context.Token = token;
+
+        return Task.CompletedTask;
     }
 }

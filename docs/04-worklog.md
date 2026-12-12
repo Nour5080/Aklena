@@ -19,6 +19,15 @@
 
 ---
 
+## 2026-12-12 — Task 4.5: live updates (SignalR)
+**Phase / Task:** Phase 4 / Task 4.5 — Completed
+**Done:** Hub `/hubs/party` (`PartyHub`, policy `PartyMember`, so users and guests connect). `Watch(code)` checks membership with the same rules as the GET and adds the connection to the party's group; a non-member gets a `HubException` with our message (other errors stay hidden from the client). `IPartyNotifier` (Application) → `SignalRPartyNotifier` (Api) sends `PartyChanged` with no data after join, add, remove, decide, end, and when a party is closed for inactivity on use; adding a dish twice sends nothing. Both JWT schemes read `access_token` from the query string only on `/hubs/party` (browsers cannot send headers on WebSockets); on every other path it is ignored. Test package `Microsoft.AspNetCore.SignalR.Client` 10.0.16 added (approved in D-62).
+**Files changed:** `src/Aklena.Api/Hubs/{PartyHub,SignalRPartyNotifier}.cs`, `src/Aklena.Application/Parties/{IPartyNotifier,PartyService}.cs`, `src/Aklena.Api/Auth/AuthSetup.cs`, `src/Aklena.Api/Program.cs`, `tests/Aklena.Api.Tests/{PartyHubTests.cs,Aklena.Api.Tests.csproj}`, docs.
+**Tests:** 13 hub tests: 8 red first, then green. The "Watch fails" tests passed against the stub too (any error reaches the client as a generic HubException), so they now also check our message ("Party not found" / "Join the party first"). Tests use long polling, since the test server has no real sockets; the browser will use WebSockets with the token in the query string. All 451 passed (105 domain + 346 API), 0 warnings.
+**New decisions:** none.
+**Issues / Blocked:** none.
+**Next:** Task 4.6 — React party pages.
+
 ## 2026-12-12 — Task 4.4: decide, end, inactivity
 **Phase / Task:** Phase 4 / Task 4.4 — Completed
 **Done:** `POST /api/parties/{code}/decide {dishId}` (host only, else 403; the dish must be a published dish in the party cart, else 400; any dish, not only the top one) → party `Decided` and closed, one `MealLog` (`Source = Party`, empty `ClearedCart`) per registered participant, guests nothing, personal carts untouched, all in one save. `POST /api/parties/{code}/end` (host only) → `Ended`, nothing logged. `MealService.UndoAsync` refuses a party meal (400), so nobody undoes the host's decision for everyone (D-60). The 3 h close on use (D-61) was already in place since Task 4.2; its tests are here: inactive for 3 h → `Ended` on the next request, writes 409, activity resets the 3 h, viewing does not, starting again gives a new party. Closed parties stay readable by members.

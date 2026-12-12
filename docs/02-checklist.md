@@ -423,10 +423,10 @@ client/src/               party.ts (guest token per party code); pages/{NewParty
 - [x] Tests (`PartyDecideTests`): `Decide_NotHost_Returns403`, `Decide_DishNotInPartyCart_Returns400`, `Decide_AnyDishNotOnlyTop`, `Decide_LogsEveryRegisteredParticipant`, `Decide_GuestsGetNothing`, `Decide_PersonalCartsUntouched`, `Decide_ClosesParty`, `ClosedParty_Write_Returns409`, `ClosedParty_MembersCanStillRead`, `Party_InactiveThreeHours_Closes`, `Party_ActivityKeepsItOpen`, `End_ByHost_ClosesWithoutMeal` (+ missing dish 400, shows in history as Party, a party meal cannot be undone, end not host 403, viewing is not activity, start after inactive creates a new party)
 - [x] Commit: `feat(party): decide and close`
 
-### Task 4.5: Live updates (SignalR) — Pending
+### Task 4.5: Live updates (SignalR) — Completed
 **Produces** (D-62): hub `/hubs/party` with `Watch(code)` (members only, both schemes, token from the query string on this path only); `IPartyNotifier` (Application) → `SignalRPartyNotifier` (Api) sends `PartyChanged` to the party's group after join, add, remove, decide, end
-- [ ] Tests (`PartyHubTests`, SignalR client over the test server): `Hub_Member_GetsPartyChangedOnAdd`, `Hub_GetsPartyChangedOnDecide`, `Hub_WatchOtherParty_Fails`, `Hub_NoToken_Fails`, `Hub_GuestToken_Works`
-- [ ] Commit: `feat(party): live updates`
+- [x] Tests (`PartyHubTests`, SignalR client over the test server): `Hub_Member_GetsPartyChangedOnAdd`, `Hub_GetsPartyChangedOnDecide`, `Hub_WatchOtherParty_Fails`, `Hub_NoToken_Fails`, `Hub_GuestToken_Works` (+ on join, remove, end; other party's change not received; user not joined and unknown code fail with our message; token in the query string works on the hub; `QueryStringToken_OnApi_Returns401`)
+- [x] Commit: `feat(party): live updates`
 
 ### Task 4.6: React — party — Pending
 **Files:** `party.ts` (guest token per party code in localStorage, removed when the party is closed), `pages/{NewParty, JoinParty, PartyRoom}.tsx`, `api/client.ts` (party token for party calls), `Layout.tsx`, `App.tsx`, `api/types.ts`; package `@microsoft/signalr`

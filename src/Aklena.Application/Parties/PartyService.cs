@@ -11,7 +11,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Aklena.Application.Parties;
 
 /// <summary>Starting, joining and reading a party (D-56..D-61).</summary>
-public class PartyService(IAppDbContext db, IUserDirectory users, TimeProvider time)
+public class PartyService(IAppDbContext db, IUserDirectory users, TimeProvider time, IPartyNotifier notifier)
 {
     private DateTime Now => time.GetUtcNow().UtcDateTime;
 
@@ -60,6 +60,7 @@ public class PartyService(IAppDbContext db, IUserDirectory users, TimeProvider t
             : party.JoinGuest(guestName ?? "", Now);
 
         await db.SaveChangesAsync(ct);
+        await notifier.PartyChangedAsync(party.Id, ct);
         return new PartyJoinResult(party.Id, participant.Id, participant.IsGuest);
     }
 
@@ -145,6 +146,7 @@ public class PartyService(IAppDbContext db, IUserDirectory users, TimeProvider t
         if (me.UserId is { } userId)
             await InterestCounter.CountAsync(db, userId, dishId, now, ct);
         await db.SaveChangesAsync(ct); // the line, the interest and the activity together
+        await notifier.PartyChangedAsync(party.Id, ct);
     }
 
     /// <summary>Removes the caller's own line only; 404 when they have none for this dish.</summary>
@@ -160,6 +162,7 @@ public class PartyService(IAppDbContext db, IUserDirectory users, TimeProvider t
 
         db.PartyCartItems.Remove(line);
         await db.SaveChangesAsync(ct);
+        await notifier.PartyChangedAsync(party.Id, ct);
     }
 
     /// <summary>
@@ -196,6 +199,7 @@ public class PartyService(IAppDbContext db, IUserDirectory users, TimeProvider t
         }
 
         await db.SaveChangesAsync(ct); // the decision and every meal together
+        await notifier.PartyChangedAsync(party.Id, ct);
     }
 
     /// <summary>The host closes the party without a decision (D-57); nothing is logged.</summary>
@@ -204,6 +208,15 @@ public class PartyService(IAppDbContext db, IUserDirectory users, TimeProvider t
         var party = await FindHostAsync(code, caller, ct);
         party.End(Now);
         await db.SaveChangesAsync(ct);
+        await notifier.PartyChangedAsync(party.Id, ct);
+    }
+
+    /// <summary>For the hub (D-62): the party id when the caller is a member; same errors as GetAsync.</summary>
+    public async Task<Guid> WatchAsync(string code, PartyCaller caller, CancellationToken ct)
+    {
+        var party = await FindAsync(code, ct);
+        FindMember(party, caller);
+        return party.Id;
     }
 
     /// <summary>The party with its participants; a party left for 3 h is closed here (D-61).</summary>
@@ -216,7 +229,10 @@ public class PartyService(IAppDbContext db, IUserDirectory users, TimeProvider t
             throw new NotFoundException("Party not found.");
 
         if (party.CloseIfInactive(Now))
+        {
             await db.SaveChangesAsync(ct);
+            await notifier.PartyChangedAsync(party.Id, ct); // open screens learn that it closed
+        }
         return party;
     }
 

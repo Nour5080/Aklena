@@ -1,6 +1,7 @@
 using System.Text.Json.Serialization;
 using Aklena.Api.Auth;
 using Aklena.Api.ErrorHandling;
+using Aklena.Api.Hubs;
 using Aklena.Application.Abstractions;
 using Aklena.Application.Catalog;
 using Aklena.Application.Content;
@@ -49,6 +50,8 @@ builder.Services.AddScoped<ShoppingListService>();
 builder.Services.AddScoped<MealService>();
 builder.Services.AddScoped<PreparationMethodService>();
 builder.Services.AddScoped<PartyService>();
+builder.Services.AddScoped<IPartyNotifier, SignalRPartyNotifier>();
+builder.Services.AddSignalR();
 builder.Services.AddScoped<IUserDirectory, UserDirectory>();
 
 builder.Services.AddAuth(builder.Configuration);
@@ -69,6 +72,7 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+app.MapHub<PartyHub>(PartyHub.Path);
 app.MapHealthChecks("/health");
 
 using (var scope = app.Services.CreateScope())
