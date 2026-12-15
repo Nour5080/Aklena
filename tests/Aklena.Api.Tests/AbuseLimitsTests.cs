@@ -3,13 +3,13 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text;
 using Aklena.Api.Tests.Infrastructure;
-using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using static Aklena.Api.Tests.Infrastructure.TestAddress;
 
 namespace Aklena.Api.Tests;
 
@@ -17,7 +17,6 @@ namespace Aklena.Api.Tests;
 [Collection(ApiCollection.Name)]
 public class AbuseLimitsTests(ApiFactory factory)
 {
-    private const string AddressHeader = "X-Test-Address";
     private const string Password = "a-good-password";
 
     private record StartedParty(string Code);
@@ -216,28 +215,6 @@ public class AbuseLimitsTests(ApiFactory factory)
         builder.UseSetting($"RateLimits:{name}", perMinute.ToString());
         builder.ConfigureTestServices(services => services.AddSingleton<IStartupFilter, AddressFromHeader>());
     });
-
-    private static HttpClient From(WebApplicationFactory<Program> api, string address)
-    {
-        var client = api.CreateClient();
-        client.DefaultRequestHeaders.Add(AddressHeader, address);
-        return client;
-    }
-
-    /// <summary>The test server has no network, so requests have no address: the tests say which one.</summary>
-    private class AddressFromHeader : IStartupFilter
-    {
-        public Action<IApplicationBuilder> Configure(Action<IApplicationBuilder> next) => app =>
-        {
-            app.Use((context, nextStep) =>
-            {
-                if (context.Request.Headers.TryGetValue(AddressHeader, out var address))
-                    context.Connection.RemoteIpAddress = IPAddress.Parse(address.ToString());
-                return nextStep(context);
-            });
-            next(app);
-        };
-    }
 
     private static string NewEmail() => $"{Guid.NewGuid():N}@test.local";
 

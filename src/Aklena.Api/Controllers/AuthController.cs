@@ -19,7 +19,8 @@ public class AuthController(
     SignInManager<AppUser> signIn,
     JwtTokenService tokens,
     LoginGate gate,
-    AppDbContext db) : ControllerBase
+    AppDbContext db,
+    ILogger<AuthController> logger) : ControllerBase
 {
     [HttpPost("register")]
     public async Task<ActionResult<RegisterResponse>> Register(RegisterRequest request)
@@ -48,11 +49,14 @@ public class AuthController(
     [HttpPost("login")]
     public async Task<ActionResult<LoginResponse>> Login(LoginRequest request, CancellationToken ct)
     {
-        var user = await users.FindByEmailAsync(request.Email);
-        var passwordOk = user is not null && await CheckPasswordAsync(user, request.Password, ct);
+        var email = users.NormalizeEmail(request.Email.Trim());
+        var user = await users.FindByEmailAsync(email);
+        if (user?.NormalizedEmail != email)
+            user = null; // SQL Server takes some other characters as equal, and the gate would count each spelling alone
 
         // One answer for unknown email, wrong password, blocked address and locked account, so it gives no hints.
-        if (!passwordOk)
+        // It also takes about the same time with and without an account (D-79).
+        if (!await CheckPasswordAsync(email, user, request.Password, ct))
             return Problem(statusCode: StatusCodes.Status401Unauthorized, detail: "Wrong email or password.");
 
         return await StartSessionAsync(user!);
@@ -71,7 +75,7 @@ public class AuthController(
             return Unauthorized(); // deleted after the token was checked
 
         // Counted like a wrong login (D-73), or a stolen token could guess here. A 400, because the token is fine.
-        if (!await CheckPasswordAsync(user, request.CurrentPassword, ct))
+        if (!await CheckPasswordAsync(user.NormalizedEmail!, user, request.CurrentPassword, ct))
             return Problem(statusCode: StatusCodes.Status400BadRequest, detail: "The current password is wrong.");
 
         var changed = await users.ChangePasswordAsync(user, request.CurrentPassword, request.NewPassword); // and the stamp
@@ -104,21 +108,51 @@ public class AuthController(
         return new LoginResponse(token.Value, token.ExpiresAtUtc);
     }
 
-    private async Task<bool> CheckPasswordAsync(AppUser user, string password, CancellationToken ct)
+    /// <param name="user">Null when no account has exactly this email.</param>
+    private async Task<bool> CheckPasswordAsync(string email, AppUser? user, string password, CancellationToken ct)
     {
-        using var turn = await gate.EnterAsync(user.Id, ct);
         var address = ClientAddress.Of(HttpContext);
-        if (!turn.IsAcquired || gate.IsBlocked(user.Id, address))
-            return false;
+        var refusal = await WhyRefusedAsync(email, user, password, address, ct);
+        if (refusal is null)
+            return true;
+
+        // Not the typed email: people sometimes type their password there.
+        logger.LogWarning("Password refused: {Reason}. Address {Address}, account {UserId}.",
+            refusal, address, user?.Id.ToString() ?? "none");
+        return false;
+    }
+
+    /// <summary>Null when the password is right. The reason is for the log: the caller must not see it.</summary>
+    private async Task<string?> WhyRefusedAsync(
+        string email, AppUser? user, string password, string address, CancellationToken ct)
+    {
+        using var turn = await gate.EnterAsync(email, ct);
+        if (!turn.IsAcquired)
+            return "too many tries at once";
+        if (gate.IsBlocked(email, address))
+            return "the address is blocked";
 
         // Read again: the check before this one may have counted a wrong password or locked the account.
-        await db.Entry(user).ReloadAsync(ct);
+        if (user is not null)
+            await db.Entry(user).ReloadAsync(ct);
+
+        if (user is null || await users.IsLockedOutAsync(user))
+        {
+            // Nothing to compare with, but hashing is what takes the time, so a fast answer would tell (D-79).
+            users.PasswordHasher.HashPassword(user ?? new AppUser { DisplayName = "" }, password);
+            gate.CountWrong(email, address);
+            return user is null ? "no account has this email" : "the account is locked";
+        }
+
         var result = await signIn.CheckPasswordSignInAsync(user, password, lockoutOnFailure: true);
         if (result.Succeeded)
-            gate.Forget(user.Id, address);
-        else
-            gate.CountWrong(user.Id, address);
-        return result.Succeeded;
+        {
+            gate.Forget(email, address);
+            return null;
+        }
+
+        gate.CountWrong(email, address);
+        return result.IsLockedOut ? "wrong password, the account is locked now" : "wrong password";
     }
 
     private ActionResult RegisterFailed(IdentityResult result)

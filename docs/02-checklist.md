@@ -564,6 +564,15 @@ No new decision, migration or package: the answer is the same.
 
 ---
 
+## Improvements: refused passwords — Completed (D-79)
+**Decision:** D-79. No migration, no packages.
+- [x] A refused login takes about the same time with and without an account
+- [x] One warning in the log for every refused password: the reason, the address, the account's id
+- [x] Tests first; measured before and after; `dotnet test`; worklog
+
+---
+
 # Phase 5: Deployment — Pending (D-63: its own phase; the host is chosen when it starts)
 - [ ] Choose a free host (D-63, D-64: no cost at all; check free tiers live first), then plan.
 - [ ] Turn on forwarded headers for the host's proxy only, and check that two visitors get separate counts: the limits of D-72 use the visitor's address. If the host runs on IIS, set the body limit there too.
+- [ ] Check where the host keeps the log and for how long: refused passwords are written there, with the address they came from (D-79).

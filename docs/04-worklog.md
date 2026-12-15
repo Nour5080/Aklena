@@ -19,6 +19,16 @@
 
 ---
 
+## 2026-12-16 — Refused passwords
+**Phase / Task:** Improvements: refused passwords — Completed.
+**Done:** A refused login now takes about the same time with and without an account: `LoginGate` counts by email, with or without an account, and a password is hashed also when there is no account or it is locked. Every refused password, at login or when changing it, writes one warning in the log with the reason, the address and the account's id, never the password or the typed email.
+**Measured:** on the test database, one refused login without an account went from 1 ms to 45 ms, next to 47 ms with one.
+**Files changed:** `src/Aklena.Api/Controllers/AuthController.cs`, `src/Aklena.Api/Limits/LoginGate.cs`, `tests/Aklena.Api.Tests/RefusedPasswordTests.cs`, `tests/Aklena.Api.Tests/AbuseLimitsTests.cs`, `tests/Aklena.Api.Tests/Infrastructure/TestAddress.cs` and `TestLog.cs`, docs.
+**Tests:** 11 new cases: 6 failed before the change, 5 keep what already worked. `dotnet test`: 630 passed (141 Domain, 489 Api).
+**New decisions:** D-79 (Nour asked for both parts).
+**Issues / Blocked:** none.
+**Next:** Nour's demos: the party (Task 4.7), the fridge (Task I.4) and the look of the client (Task U.4).
+
 ## 2026-12-16 — The limits against abuse are approved
 **Phase / Task:** Improvements: limits against abuse — Completed.
 **Done:** Nour approved the numbers of D-72 as they are: in a minute, 10 for register and login and 30 for joining a party, per address, and 300 for everything, per person. D-72 and the comment in the code now also say that changing the password and logging out everywhere share the 10: both came later, in the same controller.
