@@ -23,7 +23,7 @@ public class Dish
     public DishStatus Status { get; private set; } = DishStatus.PendingReview;
     public DishSource Source { get; set; }
 
-    /// <summary>The dish id in the external source; null for dishes added by the admin.</summary>
+    /// <summary>The dish id in the external source, or the key of a built-in home dish (D-70); null for dishes the admin typed.</summary>
     public string? ExternalId { get; set; }
     public string SearchText { get; private set; } = "";
     public DateTime CreatedAtUtc { get; set; }

@@ -1,6 +1,6 @@
 namespace Aklena.Application.Catalog;
 
-/// <summary>An ingredient name from TheMealDB with the Arabic name and settings it gets (D-66).</summary>
+/// <summary>An ingredient name from TheMealDB, or from our own recipes (D-70), with the Arabic name and settings it gets (D-66).</summary>
 /// <param name="IsStaple">Counted as "at home" (D-48). Set on main ingredients only: the ones counting as them follow (D-67).</param>
 /// <param name="MainEn">English name of the ingredient it counts as (D-54); null for a main ingredient.</param>
 public record KnownIngredient(string NameEn, string NameAr, bool IsStaple = false, string? MainEn = null);
@@ -94,6 +94,14 @@ public static class KnownIngredients
         Main("Pineapple Chunks", "أناناس قطع"),
         Main("Pineapple Juice", "عصير أناناس"),
         Main("Raisins", "زبيب"),
+        Main("Potatoes", "بطاطس"),
+        Main("Courgettes", "كوسة"),
+        Main("Okra", "بامية"),
+        Main("Taro", "قلقاس"),
+        Main("Swiss Chard", "سلق"),
+        Main("Grape Leaves", "ورق عنب"),
+        Main("Dill", "شبت"),
+        Main("Dried Mint", "نعناع ناشف"),
 
         // ---- meat, chicken, fish, eggs, tofu ----
         Main("Chicken", "فراخ"),
@@ -104,6 +112,14 @@ public static class KnownIngredients
         CountsAs("Beef", "Sirloin steak", "ستيك"),
         Main("Minced Beef", "لحمة مفرومة"),
         CountsAs("Minced Beef", "Mincemeat", "لحمة مفرومة"),
+        Main("Beef Liver", "كبدة"),
+        Main("Oxtail", "عكاوي"),
+        Main("Beef Casings", "ممبار"),
+        Main("Basterma", "بسطرمة"),
+        Main("Pigeon", "حمام"),
+        Main("White Fish", "سمك أبيض"),
+        CountsAs("White Fish", "White Fish Fillets", "سمك فيليه"),
+        Main("Sea Bass", "سمك قاروص"),
         Main("Pork", "لحم خنزير"),
         CountsAs("Pork", "Ground Pork", "لحم خنزير مفروم"),
         Main("Ham", "هام"),
@@ -147,6 +163,12 @@ public static class KnownIngredients
         CountsAs("Cornstarch", "Corn Flour", "نشا درة"),
         Main("Baking Powder", "بيكنج بودر"),
         Main("Pita Bread", "عيش شامي"),
+        Main("Baladi Bread", "عيش بلدي"),
+        Main("Roqaq Bread", "رقاق"),
+        Main("Breadcrumbs", "بقسماط"),
+        Main("Freekeh", "فريك"),
+        Main("Orzo", "لسان عصفور"),
+        Main("Rice Flour", "دقيق رز"),
         Main("Toast", "توست"),
         Main("Filo Pastry", "جلاش"),
         Main("Knafeh", "كنافة"),
@@ -155,6 +177,10 @@ public static class KnownIngredients
         Main("Broad Beans", "فول"),
         Main("Brown Lentils", "عدس بجبة"),
         Main("Chickpeas", "حمص"),
+        Main("Red Lentils", "عدس أصفر"),
+        Main("Split Broad Beans", "فول مدشوش"),
+        Main("Haricot Beans", "فاصوليا بيضا"),
+        Main("Black-Eyed Peas", "لوبيا"),
 
         // ---- nuts and seeds ----
         Main("Peanuts", "فول سوداني"),
@@ -172,6 +198,9 @@ public static class KnownIngredients
         CountsAs("Garlic Powder", "Garlic Granules", "ثوم محبب"),
         Main("Onion Salt", "ملح بصل"),
         Main("Allspice", "بهار حلو"),
+        Main("Baharat", "بهارات مشكلة"),
+        Main("Bay Leaves", "ورق لورا"),
+        CountsAs("Bay Leaves", "Bay Leaf", "ورقة لورا"),
         Main("Curry Powder", "كاري"),
         Main("Kabse Spice", "بهارات كبسة"),
         Main("Chinese five spice powder", "خمس بهارات صيني"),

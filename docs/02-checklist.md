@@ -493,6 +493,19 @@ client/src/               party.ts (guest token per party code); pages/{NewParty
 - [x] From the try: the fridge always suggests 8 ingredients (test first: `IngredientSearch_FullFridgeStillLeaves20`)
 - [ ] Nour tries it
 
+## Improvements: Egyptian home dishes — In Progress
+**Decision:** D-70. No migration, no new packages.
+**Review focus:** the recipes themselves (quantities, steps, times); pressing twice; nothing edited or rejected is touched.
+
+### Task E.1: 30 dishes and the button — Completed
+- [x] `HomeDishes` (30 recipes), their ingredients in `KnownIngredients`
+- [x] `POST /api/admin/imports/home-dishes` (tests first: `HomeDishesTests`), button on the admin import page
+- [x] `dotnet test`, build, lint; browser check on the test DB; worklog
+
+### Task E.2: Content — Pending (Nour)
+- [ ] Press the button on the dev DB, read each recipe, publish
+- [ ] Photo links
+
 ---
 
 # Phase 5: Deployment — Pending (D-63: its own phase; the host is chosen when it starts)

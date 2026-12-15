@@ -9,7 +9,7 @@ namespace Aklena.Api.Controllers;
 [ApiController]
 [Route("api/admin/imports")]
 [Authorize(Roles = Roles.Admin)]
-public class AdminImportsController(ImportService imports) : ControllerBase
+public class AdminImportsController(ImportService imports, HomeDishService homeDishes) : ControllerBase
 {
     [HttpPost("themealdb")]
     public Task<ImportResultDto> ImportFromTheMealDb(ImportRequest request, CancellationToken ct) =>
@@ -19,4 +19,8 @@ public class AdminImportsController(ImportService imports) : ControllerBase
     [HttpPost("ingredients")]
     public Task<FillIngredientsResultDto> FillIngredients(CancellationToken ct) =>
         imports.FillIngredientsAsync(ct);
+
+    /// <summary>Adds our own Egyptian recipes, waiting for review (D-70). Safe to repeat.</summary>
+    [HttpPost("home-dishes")]
+    public Task<AddHomeDishesResultDto> AddHomeDishes(CancellationToken ct) => homeDishes.AddAsync(ct);
 }

@@ -86,6 +86,8 @@ export type ImportResult = { imported: number; skipped: number; failed: number; 
 
 export type FillKnownResult = { filled: number; untranslated: number }
 
+export type AddHomeDishesResult = { added: number; alreadyThere: number }
+
 export type FillIngredientsResult = { filled: number; failed: number; errors: string[] }
 
 export type AdminIngredient = {

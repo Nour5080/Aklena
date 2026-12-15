@@ -1,0 +1,161 @@
+using System.Net;
+using System.Net.Http.Json;
+using Aklena.Api.Tests.Infrastructure;
+using Aklena.Application.Catalog;
+using Aklena.Application.Catalog.Dtos;
+using Aklena.Domain.Catalog;
+using Aklena.Infrastructure.Identity;
+using Microsoft.EntityFrameworkCore;
+
+namespace Aklena.Api.Tests;
+
+/// <summary>
+/// Our own Egyptian recipes and the button that adds them (D-70). They have fixed keys and real ingredient names,
+/// so each test starts and ends by removing them.
+/// </summary>
+[Collection(ApiCollection.Name)]
+public class HomeDishesTests(ApiFactory factory) : IAsyncLifetime
+{
+    private const string Url = "/api/admin/imports/home-dishes";
+    private const string Koronb = "home-mahshi-cabbage";
+
+    private static readonly List<string> Keys = HomeDishes.All.Select(d => d.Key).ToList();
+
+    private readonly HttpClient _admin = factory.CreateClientAs(Roles.Admin);
+
+    public Task InitializeAsync() => factory.QueryAsync(async db =>
+    {
+        await db.Dishes.Where(d => Keys.Contains(d.ExternalId!)).ExecuteDeleteAsync();
+        var names = KnownIngredients.All.Select(k => k.NameEn).ToList();
+        var mine = db.Ingredients.Where(i => names.Contains(i.NameEn!));
+        await db.Ingredients
+            .Where(i => mine.Any(m => m.Id == i.MainIngredientId || m.Id == i.Id))
+            .ExecuteUpdateAsync(set => set.SetProperty(i => i.MainIngredientId, (int?)null));
+        return await mine.ExecuteDeleteAsync();
+    });
+
+    public Task DisposeAsync() => InitializeAsync();
+
+    // ---- the list ----
+
+    [Fact]
+    public void List_FitsTheDatabase()
+    {
+        Assert.Equal(Keys.Count, Keys.Distinct().Count());
+        Assert.All(HomeDishes.All, d =>
+        {
+            Assert.StartsWith("home-", d.Key);
+            Assert.InRange(d.Key.Length, 6, 50);
+            Assert.InRange(d.NameAr.Length, 2, Dish.MaxNameLength);
+            Assert.InRange(d.NameEn.Length, 2, Dish.MaxNameLength);
+            Assert.InRange(d.PrepMinutes, 5, 300);
+            Assert.NotEmpty(d.Steps);
+            Assert.All(d.Steps, s => Assert.DoesNotContain('\n', s));
+        });
+    }
+
+    [Fact]
+    public void List_IngredientsAreKnownAndNotRepeated()
+    {
+        var known = KnownIngredients.All.Select(k => k.NameEn).ToHashSet();
+
+        Assert.All(HomeDishes.All, d =>
+        {
+            Assert.All(d.Ingredients, i =>
+            {
+                Assert.Contains(i.NameEn, known);
+                Assert.InRange(i.QuantityAr.Length, 1, DishIngredient.MaxQuantityLength);
+            });
+            Assert.Equal(d.Ingredients.Length, d.Ingredients.Select(i => i.NameEn).Distinct().Count());
+        });
+    }
+
+    // ---- the button ----
+
+    [Fact]
+    public async Task Add_CreatesPendingDishesWithArabicIngredients()
+    {
+        var result = await AddOkAsync();
+
+        Assert.Equal((HomeDishes.All.Count, 0), (result.Added, result.AlreadyThere));
+        var expected = HomeDishes.All.Single(d => d.Key == Koronb);
+        var dish = await GetAsync(Koronb);
+        Assert.Equal((DishStatus.PendingReview, DishSource.Admin), (dish.Status, dish.Source));
+        Assert.Equal((expected.NameAr, expected.NameEn, expected.DescriptionAr), (dish.NameAr, dish.NameEn, dish.DescriptionAr));
+        Assert.Equal((expected.PrepMinutes, expected.Effort), (dish.PrepMinutes, dish.Effort));
+        Assert.Equal("Egypt", dish.Cuisine!.NameEn);
+        Assert.Equal(expected.Steps, dish.InstructionsAr!.Split('\n'));
+        Assert.Contains("محشي", dish.SearchText);
+        var rows = dish.Ingredients.OrderBy(i => i.Position).ToList();
+        Assert.Equal(expected.Ingredients, rows.Select(r => (r.Ingredient!.NameEn!, r.QuantityAr!)));
+        Assert.All(rows, r => Assert.NotNull(r.Ingredient!.NameAr));
+        Assert.True(rows.Single(r => r.Ingredient!.NameEn == "Salt").Ingredient!.IsStaple);
+    }
+
+    [Fact]
+    public async Task Add_UsesStoredIngredients()
+    {
+        var id = await factory.QueryAsync(async db =>
+        {
+            var cabbage = new Ingredient("كرنب بتاعي", "cabbage"); // the admin's own name, and another case
+            db.Ingredients.Add(cabbage);
+            await db.SaveChangesAsync();
+            return cabbage.Id;
+        });
+
+        await AddOkAsync();
+
+        var row = (await GetAsync(Koronb)).Ingredients.Single(i => i.Position == 1);
+        Assert.Equal((id, "كرنب بتاعي"), (row.IngredientId, row.Ingredient!.NameAr));
+    }
+
+    [Fact]
+    public async Task Add_Twice_KeepsEditedAndRejectedDishes()
+    {
+        await AddOkAsync();
+        await factory.QueryAsync(async db =>
+        {
+            var dish = await db.Dishes.SingleAsync(d => d.ExternalId == Koronb);
+            dish.NameAr = "كرنب أمي";
+            dish.Reject();
+            return await db.SaveChangesAsync();
+        });
+
+        var second = await AddOkAsync();
+
+        Assert.Equal((0, HomeDishes.All.Count), (second.Added, second.AlreadyThere));
+        var after = await GetAsync(Koronb);
+        Assert.Equal(("كرنب أمي", DishStatus.Rejected), (after.NameAr, after.Status));
+    }
+
+    [Fact]
+    public async Task Add_TwiceAtOnce_AddsEachDishOnce()
+    {
+        HttpResponseMessage? first = null;
+        using var api = factory.WithBeforeSave(async _ => first ??= await _admin.PostAsync(Url, null));
+
+        var second = await api.SameCaller(_admin).PostAsync(Url, null);
+
+        Assert.Equal(HttpStatusCode.OK, first!.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, second.StatusCode);
+        Assert.Equal(Keys.Count, await factory.QueryAsync(db => db.Dishes.CountAsync(d => Keys.Contains(d.ExternalId!))));
+    }
+
+    [Theory]
+    [InlineData(Roles.User, HttpStatusCode.Forbidden)]
+    [InlineData(null, HttpStatusCode.Unauthorized)]
+    public async Task Add_NotAdmin_IsRefused(string? role, HttpStatusCode expected) =>
+        Assert.Equal(expected, (await factory.CreateClientAs(role).PostAsync(Url, null)).StatusCode);
+
+    private async Task<AddHomeDishesResultDto> AddOkAsync()
+    {
+        var response = await _admin.PostAsync(Url, null);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        return (await response.Content.ReadFromJsonAsync<AddHomeDishesResultDto>())!;
+    }
+
+    private Task<Dish> GetAsync(string key) => factory.QueryAsync(db => db.Dishes
+        .Include(d => d.Cuisine)
+        .Include(d => d.Ingredients).ThenInclude(i => i.Ingredient)
+        .SingleAsync(d => d.ExternalId == key));
+}

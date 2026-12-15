@@ -19,6 +19,17 @@
 
 ---
 
+## 2026-12-15 — 30 Egyptian home dishes
+**Phase / Task:** Improvements: Egyptian home dishes, E.1 — Completed; E.2 (Nour's review) — Pending. U.4 still open.
+**Done:** TheMealDB has only 8 Egyptian meals and all were imported, so 30 recipes are now in the code (`HomeDishes`): stuffed dishes, stews, oven, meat and chicken, fish, light. Each has Arabic name, description with servings, ingredients with quantities, steps, time and effort. "ضيف الأكل المصري" on the admin import page adds them as `PendingReview`, reuses the stored ingredients (by English name, any case), and applies the known ingredient list, which got 29 more names. A dish that was added before is never touched. Also fixed: on wide screens the search box on `/dishes` drifted away from the title when there were few results.
+**Files changed:** new `src/Aklena.Application/Catalog/{HomeDishes,HomeDishService}.cs`, `tests/Aklena.Api.Tests/HomeDishesTests.cs`; `Catalog/{KnownIngredients,Dtos/ImportDtos}.cs`, `src/Aklena.Domain/Catalog/Dish.cs` (comment), `src/Aklena.Api/{Program,Controllers/AdminImportsController}.cs`, `client/src/pages/admin/Import.tsx`, `client/src/api/types.ts`, `client/src/styles/food.css`, docs.
+**Tests:** `HomeDishesTests`: the 6 endpoint tests red first (404), then green. `dotnet test`: 506 passed. `npm run build` + `npm run lint` clean. Browser, test DB, as admin: 30 added, one published from its page and the rest through the API, search, fridge % and time filter find them, dish page on laptop and phone size.
+**New decisions:** D-70 (approved by Nour).
+**Issues / Blocked:** the recipes come from general knowledge and nobody cooked from them yet: check quantities and times before publishing. No photos: the plate shows the first letter. One full test run took 174 s instead of 22 because the PC was low on memory (LocalDB waited for it); the next run took 22 s.
+**Next:** Nour presses the button on the dev DB, reviews and publishes → photos → Phase 4 demo.
+
+---
+
 ## 2026-12-15 — Fridge suggestions refill
 **Phase / Task:** Improvements: look of the client, U.4 — In Progress (first note from Nour's try)
 **Done:** "ممكن يكون عندك" always shows 8 ingredients that are not in the fridge yet; adding one brings the next most used one. Before, the server sent only the 20 most used, so a fridge with those 20 left nothing to suggest. Now it sends up to 70 (50 the fridge can hold + 20), and the page shows 8 suggestions, or 20 results of a search. Clearing the search text brings the suggestions back, and a search whose results are all in the fridge says so.

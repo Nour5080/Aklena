@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { api, errorMessage } from '../../api/client'
-import type { Cuisine, FillIngredientsResult, ImportResult } from '../../api/types'
+import type { AddHomeDishesResult, Cuisine, FillIngredientsResult, ImportResult } from '../../api/types'
 import { useApi } from '../../api/useApi'
 import { ErrorMessage, Loading } from '../../components/Message'
 
@@ -49,8 +49,47 @@ export function Import() {
       {error && <ErrorMessage>{error}</ErrorMessage>}
       {result && <ResultSummary result={result} />}
     </form>
+    <AddHomeDishes />
     <FillIngredients />
     </div>
+  )
+}
+
+/** Adds the Egyptian recipes written in the server code. Pressing again adds only the new ones. */
+function AddHomeDishes() {
+  const [result, setResult] = useState<AddHomeDishesResult>()
+  const [error, setError] = useState<string>()
+  const [busy, setBusy] = useState(false)
+
+  async function run() {
+    setBusy(true)
+    setError(undefined)
+    setResult(undefined)
+    try {
+      setResult(await api<AddHomeDishesResult>('/api/admin/imports/home-dishes', { method: 'POST' }))
+    } catch (e) {
+      setError(errorMessage(e))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <section className="panel">
+      <h2>أكل البيت المصري</h2>
+      <p>محشي وبامية ومسقعة وحواوشي وغيرهم، بالمكونات والخطوات. بيستنوا مراجعتك، واللي عدّلته قبل كده مش بيتغير.</p>
+      <button type="button" className="primary" disabled={busy} onClick={() => void run()}>
+        {busy ? 'بنضيف…' : 'ضيف الأكل المصري'}
+      </button>
+
+      {error && <ErrorMessage>{error}</ErrorMessage>}
+      {result && (
+        <div className="message message-ok" role="status">
+          <p>جديد: {result.added}، موجود قبل كده: {result.alreadyThere}</p>
+          {result.added > 0 && <Link to="/admin/dishes">راجع الأطباق الجديدة</Link>}
+        </div>
+      )}
+    </section>
   )
 }
 
