@@ -14,7 +14,9 @@ namespace Aklena.Application.Catalog;
 public class CatalogQueries(IAppDbContext db, TasteSignals taste, TimeProvider time)
 {
     private const int PickFromTop = 5;
-    private const int MaxIngredientOptions = 20;
+    /// <summary>The browser hides what is already in the fridge, so a full fridge must still leave 20 to offer.</summary>
+    private const int MaxIngredientOptions = DishFilter.MaxHave + 20;
+
     private const int MaxMissingNames = 3;
 
     /// <summary>D-53: "pick for me" avoids a dish eaten this recently, when any other dish matches.</summary>

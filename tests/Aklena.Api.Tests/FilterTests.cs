@@ -454,17 +454,22 @@ public class FilterTests(ApiFactory factory)
         Assert.Equal(new[] { a, b }.Order(), result.Select(i => i.Id).Order());
     }
 
+    /// <summary>The browser hides what is already in the fridge (up to 50), so 20 more must still arrive.</summary>
     [Fact]
-    public async Task IngredientSearch_AtMost20()
+    public async Task IngredientSearch_FullFridgeStillLeaves20()
     {
         var tag = NewTag();
         var dish = await factory.AddDishAsync(nameEn: tag);
-        var ids = new List<int>();
-        for (var i = 1; i <= 21; i++)
-            ids.Add(await AddIngredientAsync(null, $"Item {i} {tag}"));
-        await UseAsync(dish, ids.ToArray());
+        var ids = await factory.QueryAsync(async db =>
+        {
+            var many = Enumerable.Range(1, 71).Select(i => new Ingredient(null, $"Item {i} {tag}")).ToList();
+            db.Ingredients.AddRange(many);
+            await db.SaveChangesAsync();
+            return many.Select(i => i.Id).ToArray();
+        });
+        await UseAsync(dish, ids);
 
-        Assert.Equal(20, (await IngredientsAsync($"search={tag}")).Count);
+        Assert.Equal(70, (await IngredientsAsync($"search={tag}")).Count);
     }
 
     private static string NewTag() => $"tag{Guid.NewGuid():N}";

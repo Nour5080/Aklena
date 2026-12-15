@@ -19,6 +19,17 @@
 
 ---
 
+## 2026-12-15 — Fridge suggestions refill
+**Phase / Task:** Improvements: look of the client, U.4 — In Progress (first note from Nour's try)
+**Done:** "ممكن يكون عندك" always shows 8 ingredients that are not in the fridge yet; adding one brings the next most used one. Before, the server sent only the 20 most used, so a fridge with those 20 left nothing to suggest. Now it sends up to 70 (50 the fridge can hold + 20), and the page shows 8 suggestions, or 20 results of a search. Clearing the search text brings the suggestions back, and a search whose results are all in the fridge says so.
+**Files changed:** `src/Aklena.Application/Catalog/CatalogQueries.cs`, `client/src/components/FridgePicker.tsx`, `tests/Aklena.Api.Tests/FilterTests.cs`, docs.
+**Tests:** `IngredientSearch_FullFridgeStillLeaves20` red first (20 instead of 70), then green; it replaces `IngredientSearch_AtMost20`. `dotnet test`: 498 passed. `npm run build` + `npm run lint` clean. Browser, dev DB: 8 suggestions at every step from an empty fridge to a full one (50).
+**New decisions:** none.
+**Issues / Blocked:** suggestions come only from ingredients used by published dishes (71 main ones now), as before.
+**Next:** Nour keeps trying the new look → Phase 4 demo.
+
+---
+
 ## 2026-12-15 — New look of the client
 **Phase / Task:** Improvements: look of the client, U.1 to U.4 — In Progress (code done; waiting for Nour to try it). Phase 4 still waits for its demo.
 **Done:** the approved prototype is now the real client. Home `/` is a tray that turns through the top 5 dishes, "اختارلي" spins it to the server's pick; the list moved to `/dishes` (old links with filters on `/` are redirected); the fridge has its own page; dish page with the photo on a plate, numbered steps (one per line of the text), ingredients around the plate, and YouTube's player loading only after a click; cart and party on a checked cloth; the party tray sizes plates by votes; party confirmations are in-page dialogs that focus the safe button; cart count in the header; admin tabs. Requests, undo timer and live party logic were kept as they were. One API addition: `imageUrl` on history rows.

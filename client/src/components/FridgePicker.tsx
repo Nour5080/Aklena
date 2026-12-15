@@ -6,6 +6,9 @@ import { maxFridgeItems } from '../fridge'
 import { Icon } from './Icon'
 import { IngredientLabel } from './IngredientLabel'
 
+const maxSuggestions = 8
+const maxResults = 20
+
 type Props = {
   ids: number[]
   onChange: (ids: number[]) => void
@@ -59,9 +62,13 @@ export function FridgePicker({ ids, onChange, children }: Props) {
     onChange([...ids, ingredient.id])
   }
 
-  // Before any search, offer the ingredients that the most dishes use (an empty search returns them).
+  // Without a search, suggest the ingredients that the most dishes use (an empty search returns them).
+  // The server sends more than we show, so adding one to the fridge brings the next one in its place.
   const common = useApi<IngredientOption[]>('/api/ingredients')
-  const offered = (results ?? common.data)?.filter((i) => !ids.includes(i.id))
+  const searched = text.trim() !== '' && results !== undefined
+  const offered = (searched ? results : common.data)
+    ?.filter((i) => !ids.includes(i.id))
+    .slice(0, searched ? maxResults : maxSuggestions)
 
   return (
     <div className="fridge">
@@ -80,10 +87,12 @@ export function FridgePicker({ ids, onChange, children }: Props) {
         </div>
         {error && <p className="taste-error" role="alert">{error}</p>}
         {full && <p className="hint">وصلت للحد الأقصى ({maxFridgeItems} مكوّن). شيل حاجة عشان تزوّد.</p>}
-        {results && offered?.length === 0 && <p className="hint">مفيش نتايج.</p>}
+        {searched && offered?.length === 0 && (
+          <p className="hint">{results.length === 0 ? 'مفيش نتايج.' : 'كل النتايج عندك في التلاجة.'}</p>
+        )}
         {offered && offered.length > 0 && (
           <>
-            <p className="label">{results ? 'النتايج' : 'ممكن يكون عندك'}</p>
+            <p className="label">{searched ? 'النتايج' : 'ممكن يكون عندك'}</p>
             <ul className="chips">
               {offered.map((i) => (
                 <li key={i.id}>

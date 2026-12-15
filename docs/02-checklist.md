@@ -490,6 +490,7 @@ client/src/               party.ts (guest token per party code); pages/{NewParty
 
 ### Task U.4: Close — In Progress
 - [x] `dotnet test`, `npm run build`, `npm run lint`; browser check on the test DB at phone and laptop size; worklog
+- [x] From the try: the fridge always suggests 8 ingredients (test first: `IngredientSearch_FullFridgeStillLeaves20`)
 - [ ] Nour tries it
 
 ---
