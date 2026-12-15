@@ -432,6 +432,28 @@ public class FilterTests(ApiFactory factory)
     }
 
     [Fact]
+    public async Task IngredientSearch_MostUsedFirst_ThenByName()
+    {
+        var tag = NewTag();
+        var tomato = await AddIngredientAsync(null, $"Tomato {tag}");
+        var rice = await AddIngredientAsync(null, $"Rice {tag}");
+        var garlic = await AddIngredientAsync(null, $"Garlic {tag}");
+        var onion = await AddIngredientAsync(null, $"Onion {tag}");
+        var redOnions = await AddIngredientAsync(null, $"Red Onions {tag}");
+        await CountAsAsync(redOnions, onion);
+        await UseAsync(await factory.AddDishAsync(nameEn: tag), onion, tomato, rice);
+        await UseAsync(await factory.AddDishAsync(nameEn: tag), redOnions, tomato, rice);
+        await UseAsync(await factory.AddDishAsync(nameEn: tag), redOnions, garlic);
+        for (var i = 0; i < 4; i++) // dishes nobody can see do not count
+            await UseAsync(await factory.AddDishAsync(status: DishStatus.PendingReview, nameEn: tag), garlic);
+
+        var result = await IngredientsAsync($"search={tag}");
+
+        // Onion: once itself and twice as red onions. Rice and tomato: twice each.
+        Assert.Equal(new[] { onion, rice, tomato, garlic }, result.Select(i => i.Id));
+    }
+
+    [Fact]
     public async Task IngredientSearch_HidesStaples()
     {
         var tag = NewTag();

@@ -109,7 +109,11 @@ public class CatalogQueries(IAppDbContext db, TasteSignals taste, TimeProvider t
         }
 
         // A main ingredient counts as used when a published dish uses it or one that counts as it (D-54).
-        var publishedRows = db.DishIngredients.Where(di => PublishedDishes.Any(d => d.Id == di.DishId));
+        // Counted once for all of them: counting inside the Select below runs again for every ingredient.
+        var uses = db.DishIngredients
+            .Where(di => PublishedDishes.Any(d => d.Id == di.DishId))
+            .GroupBy(di => di.Ingredient!.MainIngredientId ?? di.IngredientId)
+            .Select(g => new { MainId = g.Key, Count = g.Count() });
         var mains = db.Ingredients.Where(i => i.MainIngredientId == null && !i.IsStaple);
 
         var text = ArabicNormalizer.Normalize(search);
@@ -118,14 +122,13 @@ public class CatalogQueries(IAppDbContext db, TasteSignals taste, TimeProvider t
                 || db.Ingredients.Any(x => x.MainIngredientId == i.Id && x.SearchText.Contains(text)));
 
         return mains
-            .Select(i => new
+            .Join(uses, i => i.Id, u => u.MainId, (i, u) => new
             {
                 i.Id,
                 Name = i.NameAr ?? i.NameEn!,
                 IsArabic = i.NameAr != null,
-                Uses = publishedRows.Count(di => di.IngredientId == i.Id || di.Ingredient!.MainIngredientId == i.Id)
+                Uses = u.Count
             })
-            .Where(x => x.Uses > 0)
             .OrderByDescending(x => x.Uses).ThenBy(x => x.Name).ThenBy(x => x.Id)
             .Take(MaxIngredientOptions)
             .Select(x => new IngredientOptionDto(x.Id, x.Name, x.IsArabic))

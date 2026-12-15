@@ -19,6 +19,16 @@
 
 ---
 
+## 2026-12-16 — Faster ingredient list
+**Phase / Task:** Improvements: faster ingredient list — Completed.
+**Done:** `GET /api/ingredients` (the fridge picker) counted the published dishes again for every ingredient, twice. It now counts once for all of them with a `GROUP BY` and joins the result. The answer is the same.
+**Measured:** on the dev data the list without a search went from 110 ms to 2 ms of SQL; with 3,000 made-up dishes the request went from 3.4 seconds to 14 ms. A search that finds only two or three ingredients is slightly slower (6 to 9 ms), because the count is now always for all of them.
+**Files changed:** `src/Aklena.Application/Catalog/CatalogQueries.cs`, `tests/Aklena.Api.Tests/FilterTests.cs`, docs.
+**Tests:** 1 new case, passing before and after the change (the behavior stays the same); it fails when the count ignores what counts as a main ingredient. The old and the new API gave the same answers to 33 requests, and the old and new SQL the same rows for 6 searches on the dev data. `dotnet test`: 619 passed (141 Domain, 478 Api).
+**New decisions:** none.
+**Issues / Blocked:** none.
+**Next:** Nour reviews the numbers in D-72.
+
 ## 2026-12-16 — Change password
 **Phase / Task:** Improvements: change password — Completed.
 **Done:** the settings have a form for a new password. The API asks for the current one, changes the account's stamp with the password, so every other device is logged out at once (D-75), and answers with a new token, so this device stays in. A wrong current password counts as a wrong login (D-73). The web client no longer logs out when a request sent with the replaced token is refused a moment later.

@@ -557,6 +557,13 @@ client/src/               party.ts (guest token per party code); pages/{NewParty
 
 ---
 
+## Improvements: faster ingredient list — Completed
+No new decision, migration or package: the answer is the same.
+- [x] The uses of every ingredient are counted once with a `GROUP BY`, not again for each ingredient
+- [x] A test for the order (most used first, counting what counts as it); old and new answers compared; `dotnet test`; worklog
+
+---
+
 # Phase 5: Deployment — Pending (D-63: its own phase; the host is chosen when it starts)
 - [ ] Choose a free host (D-63, D-64: no cost at all; check free tiers live first), then plan.
 - [ ] Turn on forwarded headers for the host's proxy only, and check that two visitors get separate counts: the limits of D-72 use the visitor's address. If the host runs on IIS, set the body limit there too.
