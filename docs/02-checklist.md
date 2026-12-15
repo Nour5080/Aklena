@@ -493,7 +493,7 @@ client/src/               party.ts (guest token per party code); pages/{NewParty
 - [x] From the try: the fridge always suggests 8 ingredients (test first: `IngredientSearch_FullFridgeStillLeaves20`)
 - [ ] Nour tries it
 
-## Improvements: Egyptian home dishes — In Progress
+## Improvements: Egyptian home dishes — Completed
 **Decision:** D-70. No migration, no new packages.
 **Review focus:** the recipes themselves (quantities, steps, times); pressing twice; nothing edited or rejected is touched.
 
@@ -507,12 +507,12 @@ client/src/               party.ts (guest token per party code); pages/{NewParty
 - [x] The button fills a missing photo, never replaces one (tests first); photographer and license on the dish page
 - [x] `dotnet test`, build, lint; browser check on the test DB; worklog
 
-### Task E.3: Content — In Progress (Nour)
+### Task E.3: Content — Completed
 - [x] Press the button on the dev DB (30 added)
 - [x] Press it again for the 23 photos
 - [x] Publish the 23 with a photo (3 by Nour, 20 on Nour's request)
-- [x] Photos for the last 7 (D-76, needs Nour's review)
-- [ ] Look at the 7 photos on the dev DB, then publish them
+- [x] Photos for the last 7 (D-76)
+- [x] Publish the 7 (on Nour's request)
 
 ## Improvements: limits against abuse — Completed (D-72 needs Nour's review)
 **Decision:** D-72. No migration, no packages.
