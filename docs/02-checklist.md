@@ -502,9 +502,15 @@ client/src/               party.ts (guest token per party code); pages/{NewParty
 - [x] `POST /api/admin/imports/home-dishes` (tests first: `HomeDishesTests`), button on the admin import page
 - [x] `dotnet test`, build, lint; browser check on the test DB; worklog
 
-### Task E.2: Content — Pending (Nour)
-- [ ] Press the button on the dev DB, read each recipe, publish
-- [ ] Photo links
+### Task E.2: Photos — Completed (D-71 needs Nour's review)
+- [x] 23 open-license photos (`HomeDishPhotos`), each looked at, license checked at its source
+- [x] The button fills a missing photo, never replaces one (tests first); photographer and license on the dish page
+- [x] `dotnet test`, build, lint; browser check on the test DB; worklog
+
+### Task E.3: Content — In Progress (Nour)
+- [x] Press the button on the dev DB (30 added)
+- [ ] Press it again for the photos, read each recipe, publish
+- [ ] Photos for the 7 without one: حمام محشي، قلقاس، رقاق، رز معمر، لحمة بالبصل، سمك سنجاري، بصارة
 
 ---
 

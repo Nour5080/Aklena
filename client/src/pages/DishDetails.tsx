@@ -65,6 +65,12 @@ function DishPage({ dish }: { dish: Dish }) {
             {dish.effort && <div><dt>المجهود</dt><dd>{effortLabels[dish.effort]}</dd></div>}
           </dl>
           <TasteButtons dishId={dish.id} myLiked={dish.myLiked} inCart={dish.inCart} />
+          {dish.photoCredit && (
+            <p className="photo-credit">
+              الصورة: <a href={dish.photoCredit.sourceUrl} target="_blank" rel="noreferrer"><bdi>{dish.photoCredit.creator}</bdi></a>،{' '}
+              <a href={dish.photoCredit.licenseUrl} target="_blank" rel="noreferrer"><bdi>{dish.photoCredit.license}</bdi></a> (مقصوصة)
+            </p>
+          )}
         </div>
       </section>
 

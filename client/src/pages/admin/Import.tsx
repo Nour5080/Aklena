@@ -77,7 +77,7 @@ function AddHomeDishes() {
   return (
     <section className="panel">
       <h2>أكل البيت المصري</h2>
-      <p>محشي وبامية ومسقعة وحواوشي وغيرهم، بالمكونات والخطوات. بيستنوا مراجعتك، واللي عدّلته قبل كده مش بيتغير.</p>
+      <p>محشي وبامية ومسقعة وحواوشي وغيرهم، بالمكونات والخطوات. بيستنوا مراجعتك، واللي عدّلته قبل كده مش بيتغير، بس لو من غير صورة بياخد صورة.</p>
       <button type="button" className="primary" disabled={busy} onClick={() => void run()}>
         {busy ? 'بنضيف…' : 'ضيف الأكل المصري'}
       </button>
@@ -85,7 +85,7 @@ function AddHomeDishes() {
       {error && <ErrorMessage>{error}</ErrorMessage>}
       {result && (
         <div className="message message-ok" role="status">
-          <p>جديد: {result.added}، موجود قبل كده: {result.alreadyThere}</p>
+          <p>جديد: {result.added}، موجود قبل كده: {result.alreadyThere}، صور اتضافت: {result.photosFilled}</p>
           {result.added > 0 && <Link to="/admin/dishes">راجع الأطباق الجديدة</Link>}
         </div>
       )}

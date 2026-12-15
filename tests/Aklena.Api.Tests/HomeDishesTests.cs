@@ -70,6 +70,21 @@ public class HomeDishesTests(ApiFactory factory) : IAsyncLifetime
         });
     }
 
+    [Fact]
+    public void Photos_AreOpenLicensedAndCredited()
+    {
+        Assert.NotEmpty(HomeDishPhotos.ByDish);
+        Assert.All(HomeDishPhotos.ByDish, p =>
+        {
+            Assert.Contains(p.Key, Keys);
+            Assert.InRange(p.Value.Url.Length, 1, Dish.MaxUrlLength);
+            Assert.All([p.Value.Url, p.Value.SourceUrl, p.Value.LicenseUrl], url => Assert.StartsWith("https://", url));
+            Assert.NotEmpty(p.Value.Creator);
+            Assert.Matches(@"^(CC BY(-SA)? \d\.\d|CC0 1\.0|Public domain)$", p.Value.License); // never NC or ND
+        });
+        Assert.Equal(HomeDishPhotos.ByDish.Count, HomeDishPhotos.ByDish.Values.Select(p => p.Url).Distinct().Count());
+    }
+
     // ---- the button ----
 
     [Fact]
@@ -86,6 +101,7 @@ public class HomeDishesTests(ApiFactory factory) : IAsyncLifetime
         Assert.Equal("Egypt", dish.Cuisine!.NameEn);
         Assert.Equal(expected.Steps, dish.InstructionsAr!.Split('\n'));
         Assert.Contains("محشي", dish.SearchText);
+        Assert.Equal(HomeDishPhotos.ByDish[Koronb].Url, dish.ImageUrl);
         var rows = dish.Ingredients.OrderBy(i => i.Position).ToList();
         Assert.Equal(expected.Ingredients, rows.Select(r => (r.Ingredient!.NameEn!, r.QuantityAr!)));
         Assert.All(rows, r => Assert.NotNull(r.Ingredient!.NameAr));
@@ -129,6 +145,38 @@ public class HomeDishesTests(ApiFactory factory) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Add_FillsMissingPhotosOnly()
+    {
+        await AddOkAsync();
+        var other = HomeDishPhotos.ByDish.Keys.First(k => k != Koronb);
+        await SetPhotoAsync(Koronb, null);
+        await SetPhotoAsync(other, "https://img.test/mine.jpg");
+
+        var second = await AddOkAsync();
+
+        Assert.Equal((0, 1), (second.Added, second.PhotosFilled));
+        Assert.Equal(HomeDishPhotos.ByDish[Koronb].Url, (await GetAsync(Koronb)).ImageUrl);
+        Assert.Equal("https://img.test/mine.jpg", (await GetAsync(other)).ImageUrl);
+    }
+
+    [Fact]
+    public async Task DishPage_CreditsOurPhotoOnly()
+    {
+        await AddOkAsync();
+        var id = (await GetAsync(Koronb)).Id;
+        Assert.Equal(HttpStatusCode.NoContent, (await _admin.PostAsync($"/api/admin/dishes/{id}/publish", null)).StatusCode);
+        var visitor = factory.CreateClient();
+
+        var withOurs = await visitor.GetFromJsonAsync<DishDetailsDto>($"/api/dishes/{id}");
+        await SetPhotoAsync(Koronb, "https://img.test/mine.jpg");
+        var withMine = await visitor.GetFromJsonAsync<DishDetailsDto>($"/api/dishes/{id}");
+
+        var photo = HomeDishPhotos.ByDish[Koronb];
+        Assert.Equal(new PhotoCreditDto(photo.Creator, photo.SourceUrl, photo.License, photo.LicenseUrl), withOurs!.PhotoCredit);
+        Assert.Null(withMine!.PhotoCredit);
+    }
+
+    [Fact]
     public async Task Add_TwiceAtOnce_AddsEachDishOnce()
     {
         HttpResponseMessage? first = null;
@@ -153,6 +201,12 @@ public class HomeDishesTests(ApiFactory factory) : IAsyncLifetime
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         return (await response.Content.ReadFromJsonAsync<AddHomeDishesResultDto>())!;
     }
+
+    private Task SetPhotoAsync(string key, string? url) => factory.QueryAsync(async db =>
+    {
+        (await db.Dishes.SingleAsync(d => d.ExternalId == key)).ImageUrl = url;
+        return await db.SaveChangesAsync();
+    });
 
     private Task<Dish> GetAsync(string key) => factory.QueryAsync(db => db.Dishes
         .Include(d => d.Cuisine)

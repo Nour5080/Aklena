@@ -10,5 +10,6 @@ public record ImportResultDto(int Imported, int Skipped, int Failed, IReadOnlyLi
 /// <summary>Result of filling ingredients for dishes imported before ingredients existed (D-47).</summary>
 public record FillIngredientsResultDto(int Filled, int Failed, IReadOnlyList<string> Errors);
 
-/// <summary>Result of adding our own Egyptian dishes (D-70). A dish added before is left as it is.</summary>
-public record AddHomeDishesResultDto(int Added, int AlreadyThere);
+/// <summary>Result of adding our own Egyptian dishes (D-70).</summary>
+/// <param name="PhotosFilled">Dishes added before, without a photo, that got one now (D-71). Nothing else in them changes.</param>
+public record AddHomeDishesResultDto(int Added, int AlreadyThere, int PhotosFilled);

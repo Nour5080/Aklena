@@ -10,31 +10,43 @@ namespace Aklena.Application.Catalog;
 public class HomeDishService(IAppDbContext db, IngredientAdminService ingredients, TimeProvider time)
 {
     /// <summary>
-    /// Adds the dishes that were never added, waiting for review. One that exists is never touched, even if edited
-    /// or rejected, so pressing again after the list grows is safe.
+    /// Adds the dishes that were never added, waiting for review. One that exists, even if edited or rejected, only
+    /// gets our photo when it has none (D-71), so pressing again after the list grows is safe.
     /// </summary>
     public async Task<AddHomeDishesResultDto> AddAsync(CancellationToken ct)
     {
         // Two at once: the unique ExternalId stops the second, which reads again and finds the dishes there.
-        var added = await db.RepeatOnConflictAsync(() => AddMissingAsync(ct));
+        var (added, photosFilled) = await db.RepeatOnConflictAsync(() => AddMissingAsync(ct));
 
         // New ingredients are stored with the English name only; the known list gives the rest (D-66).
         // Runs even when nothing was added, in case it failed the last time.
         await ingredients.FillKnownAsync(ct);
-        return new AddHomeDishesResultDto(added, HomeDishes.All.Count - added);
+        return new AddHomeDishesResultDto(added, HomeDishes.All.Count - added, photosFilled);
     }
 
-    private async Task<int> AddMissingAsync(CancellationToken ct)
+    private async Task<(int Added, int PhotosFilled)> AddMissingAsync(CancellationToken ct)
     {
         var keys = HomeDishes.All.Select(d => d.Key).ToList();
         var stored = await db.Dishes
             .Where(d => d.ExternalId != null && keys.Contains(d.ExternalId))
-            .Select(d => d.ExternalId)
-            .ToListAsync(ct);
-        var missing = HomeDishes.All.Where(d => !stored.Contains(d.Key)).ToList();
-        if (missing.Count == 0)
-            return 0;
+            .ToDictionaryAsync(d => d.ExternalId!, ct);
 
+        var withoutPhoto = stored.Values
+            .Where(d => d.ImageUrl is null && HomeDishPhotos.ByDish.ContainsKey(d.ExternalId!))
+            .ToList();
+        foreach (var dish in withoutPhoto)
+            dish.ImageUrl = HomeDishPhotos.ByDish[dish.ExternalId!].Url;
+
+        var missing = HomeDishes.All.Where(d => !stored.ContainsKey(d.Key)).ToList();
+        if (missing.Count > 0)
+            await AddDishesAsync(missing, ct);
+
+        await db.SaveChangesAsync(ct);
+        return (missing.Count, withoutPhoto.Count);
+    }
+
+    private async Task AddDishesAsync(List<HomeDish> missing, CancellationToken ct)
+    {
         var cuisineId = await db.Cuisines
             .Where(c => c.MealDbArea == HomeDishes.CuisineArea)
             .Select(c => c.Id)
@@ -48,8 +60,6 @@ public class HomeDishService(IAppDbContext db, IngredientAdminService ingredient
             byName[name] = new Ingredient(null, name);
 
         db.Dishes.AddRange(missing.Select(d => ToDish(d, cuisineId, byName)));
-        await db.SaveChangesAsync(ct);
-        return missing.Count;
     }
 
     private Dish ToDish(HomeDish home, int cuisineId, Dictionary<string, Ingredient> byName)
@@ -61,6 +71,7 @@ public class HomeDishService(IAppDbContext db, IngredientAdminService ingredient
             DescriptionAr = home.DescriptionAr,
             InstructionsAr = string.Join('\n', home.Steps),
             CuisineId = cuisineId,
+            ImageUrl = HomeDishPhotos.ByDish.GetValueOrDefault(home.Key)?.Url,
             PrepMinutes = home.PrepMinutes,
             Effort = home.Effort,
             Source = DishSource.Admin,

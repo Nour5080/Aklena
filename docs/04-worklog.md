@@ -19,6 +19,17 @@
 
 ---
 
+## 2026-12-15 — Photos of the home dishes
+**Phase / Task:** Improvements: Egyptian home dishes, E.2 — Completed; E.3 (Nour's content) — In Progress.
+**Done:** 23 of the 30 home dishes have a photo: links to open-license photos on Flickr and Wikimedia Commons, kept in `HomeDishPhotos` with photographer, license and source page. Each was looked at, and its license read from the source, not only from the search engine. "ضيف الأكل المصري" also fills the photo of a dish added before when it has none; it never replaces one. The dish page shows "الصورة: photographer، license (مقصوصة)" with both links, only while the dish has that photo.
+**Files changed:** new `src/Aklena.Application/Catalog/HomeDishPhotos.cs`; `Catalog/{HomeDishService,CatalogQueries,Dtos/ImportDtos,Dtos/CatalogDtos}.cs`, `tests/Aklena.Api.Tests/HomeDishesTests.cs`, `client/src/pages/{DishDetails,admin/Import}.tsx`, `client/src/api/types.ts`, `client/src/styles/food.css`, docs.
+**Tests:** 3 tests red first (photo on a new dish, filling a missing one, the credit), then green. `dotnet test`: 509 passed, twice in a row. `npm run build` + `npm run lint` clean. Browser, test DB with the 30 dishes already there: the button filled 23; list, dish page on laptop and phone size.
+**New decisions:** D-71 (needs Nour's review).
+**Issues / Blocked:** no honest photo for 7 dishes (حمام محشي، قلقاس، رقاق، رز معمر، لحمة بالبصل، سمك سنجاري، بصارة): the plate shows the first letter. Several photos are the Turkish, Greek or Indian version that looks the same (listed by their source pages). The links depend on Flickr and Wikimedia; a broken one falls back to the letter. The first full test run had 199 failures with status 500; its log was not kept, so the cause is unknown (free memory was 1.8 GB), and it did not happen again in two runs.
+**Next:** Nour presses the button again on the dev DB, reviews and publishes → Phase 4 demo.
+
+---
+
 ## 2026-12-15 — 30 Egyptian home dishes
 **Phase / Task:** Improvements: Egyptian home dishes, E.1 — Completed; E.2 (Nour's review) — Pending. U.4 still open.
 **Done:** TheMealDB has only 8 Egyptian meals and all were imported, so 30 recipes are now in the code (`HomeDishes`): stuffed dishes, stews, oven, meat and chicken, fish, light. Each has Arabic name, description with servings, ingredients with quantities, steps, time and effort. "ضيف الأكل المصري" on the admin import page adds them as `PendingReview`, reuses the stored ingredients (by English name, any case), and applies the known ingredient list, which got 29 more names. A dish that was added before is never touched. Also fixed: on wide screens the search box on `/dishes` drifted away from the title when there were few results.

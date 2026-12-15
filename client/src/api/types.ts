@@ -36,7 +36,11 @@ export type DishDetails = DishSummary & {
   inCart: boolean
   /** In the dish's order; empty when the admin has not added any yet. */
   ingredients: DishIngredient[]
+  /** Who took the photo, when its license asks for the name. */
+  photoCredit: PhotoCredit | null
 }
+
+export type PhotoCredit = { creator: string; sourceUrl: string; license: string; licenseUrl: string }
 
 /** An ingredient line on the dish page: Arabic name and quantity when translated, else English. */
 export type DishIngredient = {
@@ -86,7 +90,7 @@ export type ImportResult = { imported: number; skipped: number; failed: number; 
 
 export type FillKnownResult = { filled: number; untranslated: number }
 
-export type AddHomeDishesResult = { added: number; alreadyThere: number }
+export type AddHomeDishesResult = { added: number; alreadyThere: number; photosFilled: number }
 
 export type FillIngredientsResult = { filled: number; failed: number; errors: string[] }
 

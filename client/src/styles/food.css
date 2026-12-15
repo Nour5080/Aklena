@@ -158,6 +158,8 @@ button.wheel-arrow:hover:not(:disabled) { background: rgb(255 255 255 / .16); }
 .facts dt { font-size: .9rem; color: var(--ink-soft); }
 .facts dd { margin: 0; font-size: 1.15rem; font-weight: 600; }
 .facts a { color: inherit; text-underline-offset: .3em; }
+.photo-credit { margin-block-end: 1rem; font-size: .85rem; color: var(--ink-soft); }
+.photo-credit a { color: inherit; text-underline-offset: .3em; }
 .taste { display: grid; gap: .5rem; }
 .taste-actions { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
 .taste-actions .cart-button { grid-column: 1 / -1; min-height: 3.25rem; }
@@ -221,7 +223,7 @@ button.video.video-cover, button.video.video-cover:hover { position: relative; b
   .dish-plate { grid-area: 1 / 2 / span 2; width: min(100%, 34rem, 66dvh); align-self: center; margin: 0 auto; padding: 0; }
   .dish-plate .garnish { inset: 0; }
   .dish-about { margin: 0; padding: 0; background: none; color: #fff; align-content: start; }
-  .dish-name-en, .dish-about .facts dt { color: #dfe8f4; }
+  .dish-name-en, .photo-credit, .dish-about .facts dt { color: #dfe8f4; }
   .taste-actions { display: flex; flex-wrap: wrap; }
   .taste-actions button:not(.cart-button, [aria-pressed='true']) { background: transparent; border-color: #fff; color: #fff; }
   .taste-actions button:not(.cart-button, [aria-pressed='true']):hover { background: rgb(255 255 255 / .16); }

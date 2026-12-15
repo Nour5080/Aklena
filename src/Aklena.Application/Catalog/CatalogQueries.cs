@@ -169,7 +169,7 @@ public class CatalogQueries(IAppDbContext db, TasteSignals taste, TimeProvider t
                 i.Ingredient.IsStaple
                     || (i.Ingredient.MainIngredient != null && i.Ingredient.MainIngredient.IsStaple)))
             .ToListAsync(ct);
-        dish = dish with { Ingredients = ingredients };
+        dish = dish with { Ingredients = ingredients, PhotoCredit = HomeDishPhotos.CreditFor(dish.ImageUrl) };
 
         if (userId is null)
             return dish;
