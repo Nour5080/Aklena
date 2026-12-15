@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { api, errorMessage } from '../api/client'
+import { ApiError, api, errorMessage } from '../api/client'
 import type { Settings as SettingsData } from '../api/types'
 import { useApi } from '../api/useApi'
 import { useAuth } from '../auth/AuthContext'
@@ -18,8 +18,75 @@ export function Settings() {
   return (
     <>
       <SettingsForm initial={settings.data.cooldownDays} />
+      <PasswordForm />
       <Devices />
     </>
+  )
+}
+
+/** The server's English detail says which 400 it is. */
+function passwordError(error: unknown): string {
+  if (error instanceof ApiError && error.status === 400) {
+    if (error.message.includes('current password')) {
+      return 'الباسورد الحالي غلط. بعد 5 محاولات غلط لازم تستنى 5 دقايق.'
+    }
+    if (error.message.includes('different')) return 'الباسورد الجديد لازم يكون غير الحالي.'
+  }
+  return errorMessage(error, { 409: 'حصل تغيير تاني في حسابك في نفس اللحظة. جرّب تاني.' })
+}
+
+function PasswordForm() {
+  const { changePassword } = useAuth()
+  const [current, setCurrent] = useState('')
+  const [next, setNext] = useState('')
+  const [again, setAgain] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string>()
+  const [saved, setSaved] = useState(false)
+
+  async function submit(event: FormEvent) {
+    event.preventDefault()
+    setSaved(false)
+    // A typing mistake would lock the owner out: there is no "forgot password" to fix it.
+    if (next !== again) return setError('الباسورد الجديد مش زي بعضه في الخانتين.')
+    setBusy(true)
+    setError(undefined)
+    try {
+      await changePassword(current, next)
+      setCurrent('')
+      setNext('')
+      setAgain('')
+      setSaved(true)
+    } catch (e) {
+      setError(passwordError(e))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <form className="panel" onSubmit={submit}>
+      <h2>الباسورد</h2>
+      {saved && <p className="message message-ok" role="status">اتغيّر. أي جهاز تاني كان مفتوح خرج.</p>}
+      {error && <ErrorMessage>{error}</ErrorMessage>}
+      <label>
+        الباسورد الحالي
+        <input type="password" dir="ltr" required autoComplete="current-password" maxLength={128}
+          value={current} onChange={(e) => setCurrent(e.target.value)} />
+      </label>
+      <label>
+        الباسورد الجديد (8 حروف على الأقل)
+        <input type="password" dir="ltr" required autoComplete="new-password" minLength={8} maxLength={128}
+          value={next} onChange={(e) => setNext(e.target.value)} />
+      </label>
+      <label>
+        اكتب الجديد تاني
+        <input type="password" dir="ltr" required autoComplete="new-password" maxLength={128}
+          value={again} onChange={(e) => setAgain(e.target.value)} />
+      </label>
+      <p className="hint">لما تغيّره، أي جهاز تاني مفتوح بحسابك هيخرج. الجهاز ده هيفضل مفتوح.</p>
+      <button type="submit" className="primary" disabled={busy}>{busy ? 'بنغيّره…' : 'غيّر الباسورد'}</button>
+    </form>
   )
 }
 

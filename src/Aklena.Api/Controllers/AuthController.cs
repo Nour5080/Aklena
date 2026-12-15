@@ -55,8 +55,32 @@ public class AuthController(
         if (!passwordOk)
             return Problem(statusCode: StatusCodes.Status401Unauthorized, detail: "Wrong email or password.");
 
-        var token = tokens.Create(user!, await users.GetRolesAsync(user!));
-        return new LoginResponse(token.Value, token.ExpiresAtUtc);
+        return await StartSessionAsync(user!);
+    }
+
+    /// <summary>Also cancels every older token, so whoever knew the old password is out (D-78).</summary>
+    [HttpPost("change-password")]
+    [Authorize]
+    public async Task<ActionResult<LoginResponse>> ChangePassword(ChangePasswordRequest request, CancellationToken ct)
+    {
+        if (request.NewPassword == request.CurrentPassword)
+            return Problem(statusCode: StatusCodes.Status400BadRequest, detail: "The new password must be different.");
+
+        var user = await users.FindByIdAsync(User.Id().ToString());
+        if (user is null)
+            return Unauthorized(); // deleted after the token was checked
+
+        // Counted like a wrong login (D-73), or a stolen token could guess here. A 400, because the token is fine.
+        if (!await CheckPasswordAsync(user, request.CurrentPassword, ct))
+            return Problem(statusCode: StatusCodes.Status400BadRequest, detail: "The current password is wrong.");
+
+        var changed = await users.ChangePasswordAsync(user, request.CurrentPassword, request.NewPassword); // and the stamp
+        if (changed.Succeeded)
+            return await StartSessionAsync(user);
+
+        if (changed.Errors.Any(e => e.Code == nameof(IdentityErrorDescriber.ConcurrencyFailure)))
+            return Problem(statusCode: StatusCodes.Status409Conflict, detail: "The account changed at the same time. Try again.");
+        return Invalid(changed);
     }
 
     /// <summary>Cancels every token of the caller, this one too (D-75).</summary>
@@ -72,6 +96,12 @@ public class AuthController(
             .SetProperty(u => u.SecurityStamp, security)
             .SetProperty(u => u.ConcurrencyStamp, concurrency), ct);
         return NoContent();
+    }
+
+    private async Task<LoginResponse> StartSessionAsync(AppUser user)
+    {
+        var token = tokens.Create(user, await users.GetRolesAsync(user));
+        return new LoginResponse(token.Value, token.ExpiresAtUtc);
     }
 
     private async Task<bool> CheckPasswordAsync(AppUser user, string password, CancellationToken ct)
@@ -96,7 +126,11 @@ public class AuthController(
         if (result.Errors.Any(e => e.Code is nameof(IdentityErrorDescriber.DuplicateEmail)
                 or nameof(IdentityErrorDescriber.DuplicateUserName)))
             return Problem(statusCode: StatusCodes.Status409Conflict, detail: "This email is already registered.");
+        return Invalid(result);
+    }
 
+    private ActionResult Invalid(IdentityResult result)
+    {
         foreach (var error in result.Errors)
             ModelState.AddModelError(error.Code, error.Description);
         return ValidationProblem();

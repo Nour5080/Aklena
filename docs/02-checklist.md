@@ -548,6 +548,15 @@ client/src/               party.ts (guest token per party code); pages/{NewParty
 
 ---
 
+## Improvements: change password — Completed (D-78)
+**Decision:** D-78. No migration, no packages.
+- [x] `POST /api/auth/change-password`: the current password, then the new one; every other device is logged out, this one stays in
+- [x] Wrong current passwords count together with wrong logins (D-73)
+- [x] The form in the settings asks for the new password twice
+- [x] Tests first; `dotnet test`, build, lint; checked in the browser on phone and laptop sizes; worklog
+
+---
+
 # Phase 5: Deployment — Pending (D-63: its own phase; the host is chosen when it starts)
 - [ ] Choose a free host (D-63, D-64: no cost at all; check free tiers live first), then plan.
 - [ ] Turn on forwarded headers for the host's proxy only, and check that two visitors get separate counts: the limits of D-72 use the visitor's address. If the host runs on IIS, set the body limit there too.

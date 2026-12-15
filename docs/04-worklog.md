@@ -19,6 +19,16 @@
 
 ---
 
+## 2026-12-16 — Change password
+**Phase / Task:** Improvements: change password — Completed.
+**Done:** the settings have a form for a new password. The API asks for the current one, changes the account's stamp with the password, so every other device is logged out at once (D-75), and answers with a new token, so this device stays in. A wrong current password counts as a wrong login (D-73). The web client no longer logs out when a request sent with the replaced token is refused a moment later.
+**Files changed:** new `tests/Aklena.Api.Tests/ChangePasswordTests.cs`; `src/Aklena.Api/{Controllers/AuthController,Auth/AuthDtos}.cs`, `client/src/{api/client.ts,auth/AuthContext.ts,auth/AuthProvider.tsx,pages/Settings.tsx}`, docs.
+**Tests:** 10 new cases, written first. `dotnet test`: 618 passed (141 Domain, 477 Api). `npm run build` + `npm run lint` clean. Browser, test DB, phone and laptop sizes: two different new passwords, a wrong current one, the same one again, then a real change: the page stayed open, a second token was refused, only the new password logged in. Also a request refused after the token was replaced (stays in) and a token that is really cancelled (logs out).
+**New decisions:** D-78 (Approved).
+**The test that hung (see the entry below) is explained:** the computer had no free memory. SQL Server gave memory back to Windows, then every sorted query waited 25 seconds for its share (`RESOURCE_SEMAPHORE`; its own memory history shows the same minutes), and four of them in `FilterTests.Pick_KeepsNewFilters` passed the 90 seconds. The query is fine: it asks for about 11 MB. When tests suddenly take minutes, close big programs first.
+**Issues / Blocked:** a forgotten password cannot be reset: that needs an email service.
+**Next:** Nour reviews the numbers in D-72.
+
 ## 2026-12-16 — The host keeps the party in order
 **Phase / Task:** Improvements: the host keeps the party in order — Completed.
 **Done:** the party page lists who is in, and the host can remove anyone (with their picks) and lock or unlock joining. Guests are marked "ضيف" on the tray, in the list and in sentences. A guest cannot use the name of the host or of anyone else inside, compared by the database like guest names. Invisible and control characters are refused in guest names and in new account names; normal emojis work. On a phone, a long name on the tray no longer leaves the screen.

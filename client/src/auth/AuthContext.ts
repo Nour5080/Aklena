@@ -3,6 +3,8 @@ import { createContext, useContext } from 'react'
 export type Auth = {
   role: string | null
   login: (email: string, password: string) => Promise<void>
+  /** Logs out every other device. This one goes on with the new token from the answer. */
+  changePassword: (currentPassword: string, newPassword: string) => Promise<void>
   logout: () => void
 }
 

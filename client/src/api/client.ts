@@ -46,8 +46,9 @@ export async function api<T>(
   }
 
   if (!response.ok) {
-    // A token passed in by the caller (a guest's) never logs the user out.
-    if (response.status === 401 && token && given === undefined) onUnauthorized()
+    // A token passed in by the caller (a guest's) never logs the user out. Neither does an old one: changing the
+    // password replaced it while this request was on its way.
+    if (response.status === 401 && token && given === undefined && token === getToken()) onUnauthorized()
     const problem = await response.json().catch(() => null)
     throw new ApiError(response.status, problem?.detail ?? response.statusText)
   }
