@@ -121,7 +121,7 @@ public static class KnownIngredients
         Main("Condensed Milk", "لبن مكثف محلى"),
         Main("Malai", "قشطة"),
         Main("Butter", "زبدة"),
-        CountsAs("Butter", "Unsalted Butter", "زبدة من غير ملح"),
+        CountsAs("Butter", "Unsalted Butter", "زبدة"),
         CountsAs("Butter", "Melted Butter", "زبدة سايحة"),
         Main("Ghee", "سمنة"),
         Main("Greek Yogurt", "زبادي يوناني"),
@@ -158,7 +158,7 @@ public static class KnownIngredients
 
         // ---- nuts and seeds ----
         Main("Peanuts", "فول سوداني"),
-        Main("Unsalted Pistachio", "فستق من غير ملح"),
+        Main("Unsalted Pistachio", "فستق"),
         Main("Sesame Seed", "سمسم"),
 
         // ---- spices ----
@@ -197,7 +197,7 @@ public static class KnownIngredients
         CountsAs("Chicken Stock", "Chicken Stock Cube", "مكعب مرقة فراخ"),
         CountsAs("Chicken Stock", "Chicken Bouillon Powder", "مرقة فراخ بودرة"),
         Main("Beef Stock", "مرقة لحمة"),
-        CountsAs("Beef Stock", "Unsalted Beef Stock", "مرقة لحمة من غير ملح"),
+        CountsAs("Beef Stock", "Unsalted Beef Stock", "مرقة لحمة"),
         Main("Rice Vinegar", "خل رز"),
         CountsAs("Rice Vinegar", "Seasoned Rice Vinegar", "خل رز متبل"),
         Main("Apple Cider Vinegar", "خل تفاح"),

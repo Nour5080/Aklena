@@ -468,7 +468,8 @@ client/src/               party.ts (guest token per party code); pages/{NewParty
 - [x] Commit: `feat(catalog): show what is missing for a dish`
 
 ### Task I.4: Close — In Progress
-- [ ] `dotnet test` all green; `npm run build` + `npm run lint` clean; worklog
+- [x] `dotnet test` all green (497: 105 domain + 392 API, 0 warnings); `npm run build` + `npm run lint` clean; worklog
+- [x] Checked in the browser on the test DB with a copy of the dev DB's dishes and ingredients (button, Arabic search, %, "ناقصك", layout)
 - [ ] Nour presses the button on the dev DB, then tries: "بصل" is found, believable %, "ناقصك" on the cards
 
 ---

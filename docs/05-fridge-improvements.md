@@ -26,7 +26,7 @@ The fridge filter (FR-15) works, but its answers look wrong. Checked on the dev 
 ## 3. What changes
 ### 3.1 Known ingredients (D-66)
 - A C# list `KnownIngredients`: English name, Arabic name, staple or not, and the main ingredient it counts as. It covers the 187 names in the DB today.
-- Admin ingredients page: button "املّي المكونات المعروفة" → `POST /api/admin/ingredients/known` → "اتملّى: N · لسه من غير عربي: M".
+- Admin ingredients page: section "املّي المكونات المعروفة" with the button "املّي المعروف" → `POST /api/admin/ingredients/known` → "اتملّى: N · لسه من غير عربي: M".
 - Only **untouched** ingredients are filled: no Arabic name, not a staple, no "counts as". Anything the admin edited is skipped.
 - If the main ingredient is not in the DB (only "Garlic Clove" was imported, not "Garlic"), it is created. If the admin made that main count as something else, the link is skipped and the rest is filled.
 - Pressing it twice changes nothing the second time. After a new import, press it again.
