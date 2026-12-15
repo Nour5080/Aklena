@@ -33,6 +33,8 @@ public class PreparationMethodService(IAppDbContext db, IUserDirectory users, Ti
     {
         await EnsurePublishedDishAsync(dishId, ct);
 
+        await using var transaction = await db.BeginForUserAsync(userId, ct);
+
         // Limit across all dishes, so one user cannot flood the review queue.
         var pending = await db.PreparationMethods
             .CountAsync(m => m.UserId == userId && m.Status == MethodStatus.PendingReview, ct);
@@ -43,6 +45,7 @@ public class PreparationMethodService(IAppDbContext db, IUserDirectory users, Ti
             dishId, userId, request.Title, request.Instructions, time.GetUtcNow().UtcDateTime);
         db.PreparationMethods.Add(method);
         await db.SaveChangesAsync(ct);
+        await transaction.CommitAsync(ct);
 
         var names = await users.DisplayNamesAsync([userId], ct);
         return ToDto(method, names.GetValueOrDefault(userId, "?"), userId);

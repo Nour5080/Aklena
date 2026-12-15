@@ -1840,9 +1840,11 @@ namespace Aklena.Infrastructure.Persistence.Migrations
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("LastActivityUtc")
+                        .IsConcurrencyToken()
                         .HasColumnType("datetime2");
 
                     b.Property<string>("Status")
+                        .IsConcurrencyToken()
                         .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
@@ -1855,6 +1857,10 @@ namespace Aklena.Infrastructure.Persistence.Migrations
                     b.HasIndex("DecidedDishId");
 
                     b.HasIndex("HostUserId", "Status");
+
+                    b.HasIndex(new[] { "HostUserId" }, "IX_Parties_OneOpenPerHost")
+                        .IsUnique()
+                        .HasFilter("[Status] = N'Open'");
 
                     b.ToTable("Parties");
                 });

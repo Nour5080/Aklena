@@ -112,6 +112,20 @@ public class PreparationMethodsTests(ApiFactory factory)
         Assert.Equal(HttpStatusCode.Created, (await SubmitAsync(client, dishC, "Fourth way", ValidSteps)).StatusCode);
     }
 
+    [Fact]
+    public async Task Methods_ManyAtOnce_StopAtTheLimit()
+    {
+        var (_, client) = await factory.CreateUserClientAsync();
+        var dishId = await factory.AddDishAsync();
+
+        var responses = await Task.WhenAll(Enumerable.Range(1, 30)
+            .Select(i => Task.Run(() => SubmitAsync(client, dishId, $"Way {i}", ValidSteps))));
+
+        Assert.Equal(3, responses.Count(r => r.StatusCode == HttpStatusCode.Created));
+        Assert.Equal(27, responses.Count(r => r.StatusCode == HttpStatusCode.BadRequest));
+        Assert.Equal(3, (await ListAsync(client, dishId)).Count);
+    }
+
     [Theory]
     [InlineData("ab", ValidSteps)]
     [InlineData("Good title", "too short")]

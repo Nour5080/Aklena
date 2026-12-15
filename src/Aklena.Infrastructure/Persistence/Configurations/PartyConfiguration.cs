@@ -28,7 +28,10 @@ public class PartyConfiguration : IEntityTypeConfiguration<Party>
             .HasForeignKey(pp => pp.PartyId).OnDelete(DeleteBehavior.Cascade);
         builder.Navigation(p => p.Participants).UsePropertyAccessMode(PropertyAccessMode.Field);
 
-        builder.HasIndex(p => new { p.HostUserId, p.Status }); // "one open party per host"
+        builder.HasIndex(p => new { p.HostUserId, p.Status }); // the host's parties; also the link to the host
+
+        // One open party per host, also when two requests start one at once (D-57, D-74).
+        builder.HasIndex(p => p.HostUserId, "IX_Parties_OneOpenPerHost").IsUnique().HasFilter("[Status] = N'Open'");
     }
 }
 

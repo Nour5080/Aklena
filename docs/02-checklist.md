@@ -520,6 +520,13 @@ client/src/               party.ts (guest token per party code); pages/{NewParty
 - [x] Tests first: `AbuseLimitsTests` (10); `dotnet test`, build, lint; worklog
 - [x] 5 wrong passwords stop that address, not the account's owner; the account locks after 50 (D-73, tests first)
 
+## Improvements: limits that hold when requests come at once — Completed (D-74)
+**Decision:** D-74. Migration `OneOpenPartyPerHost` (one index), applied to dev. No packages.
+- [x] A failed save is repeated only when someone else changed the data; any other error fails at once
+- [x] One open party per host: unique filtered index
+- [x] Cart (30) and methods waiting for review (3): counted and added while holding the user's row
+- [x] Tests first; `dotnet test`; worklog
+
 ---
 
 # Phase 5: Deployment — Pending (D-63: its own phase; the host is chosen when it starts)

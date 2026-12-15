@@ -213,6 +213,32 @@ public class PartyRaceTests(ApiFactory factory)
         Assert.Equal(20, await ParticipantCountAsync(code));
     }
 
+    [Fact] // D-57: one open party per host
+    public async Task Start_TwiceAtOnce_BothGetTheSameParty()
+    {
+        var (userId, host) = await factory.CreateUserClientAsync();
+        string? first = null;
+        using var api = factory.WithBeforeSave(async _ => first = await StartPartyAsync(host));
+
+        var second = await api.SameCaller(host).PostAsync(PartiesUrl, null);
+
+        Assert.Equal(HttpStatusCode.OK, second.StatusCode); // given back, not created
+        Assert.Equal(first, (await second.Content.ReadFromJsonAsync<StartedParty>())!.Code);
+        Assert.Equal(1, await factory.QueryAsync(db => db.Parties.CountAsync(p => p.HostUserId == userId)));
+    }
+
+    /// <summary>Closing the old one and opening the new one must not look like two open parties to the database.</summary>
+    [Fact]
+    public async Task Start_AfterAnInactiveParty_CreatesANewOne()
+    {
+        var (_, host) = await factory.CreateUserClientAsync();
+        var code = await StartPartyAsync(host);
+        await LeaveForThreeHoursAsync(code);
+
+        Assert.NotEqual(code, await StartPartyAsync(host));
+        Assert.Equal("Ended", await StatusAsync(host, code));
+    }
+
     [Fact]
     public async Task View_InactivePartyAtOnce_BothSeeItEnded()
     {

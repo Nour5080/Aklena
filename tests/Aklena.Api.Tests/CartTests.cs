@@ -138,21 +138,38 @@ public class CartTests(ApiFactory factory)
         Assert.Equal(2, await InterestAsync(userId, dishId));
     }
 
-    /// <summary>A double click: both requests read the cart before either saves.</summary>
+    /// <summary>
+    /// Many clicks at once. Really in parallel, not with WithBeforeSave: one user's adds wait for each other (D-74),
+    /// so a second add inside the first one's save would wait forever.
+    /// </summary>
     [Fact]
     public async Task Cart_AddSameDishAtOnce_KeepsOneItem()
     {
         var (userId, client) = await factory.CreateUserClientAsync();
         var dishId = await factory.AddDishAsync();
-        HttpResponseMessage? first = null;
-        using var api = factory.WithBeforeSave(async _ => first = await client.PutAsync($"{Url}/{dishId}", null));
 
-        var second = await api.SameCaller(client).PutAsync($"{Url}/{dishId}", null);
+        var responses = await Task.WhenAll(Enumerable.Range(0, 10)
+            .Select(_ => Task.Run(() => client.PutAsync($"{Url}/{dishId}", null))));
 
-        Assert.Equal(HttpStatusCode.NoContent, first!.StatusCode);
-        Assert.Equal(HttpStatusCode.NoContent, second.StatusCode);
+        Assert.All(responses, r => Assert.Equal(HttpStatusCode.NoContent, r.StatusCode));
         Assert.Single(await GetCartAsync(client));
         Assert.Equal(1, await InterestAsync(userId, dishId));
+    }
+
+    [Fact]
+    public async Task Cart_AddManyDishesAtOnce_StopsAtTheLimit()
+    {
+        var (_, client) = await factory.CreateUserClientAsync();
+        var dishes = new List<Guid>();
+        for (var i = 0; i < 40; i++)
+            dishes.Add(await factory.AddDishAsync());
+
+        var responses = await Task.WhenAll(dishes
+            .Select(dishId => Task.Run(() => client.PutAsync($"{Url}/{dishId}", null))));
+
+        Assert.Equal(30, responses.Count(r => r.StatusCode == HttpStatusCode.NoContent));
+        Assert.Equal(10, responses.Count(r => r.StatusCode == HttpStatusCode.BadRequest));
+        Assert.Equal(30, (await GetCartAsync(client)).Count);
     }
 
     /// <summary>Another request stores the interest row first (the same dish added to a party): the item is still saved.</summary>

@@ -64,6 +64,24 @@ public class PartyTablesTests(ApiFactory factory)
     }
 
     [Fact]
+    public async Task Party_SecondOpenForTheHost_RejectedByDb()
+    {
+        var (hostId, _) = await factory.CreateUserClientAsync();
+        var closed = Party.Start(hostId, Now);
+        closed.End(Now);
+        await AddAsync(closed);
+        await AddAsync(Party.Start(hostId, Now)); // closed ones do not count
+
+        await Assert.ThrowsAsync<DbUpdateException>(() => AddAsync(Party.Start(hostId, Now)));
+
+        Task<int> AddAsync(Party party) => factory.QueryAsync(db =>
+        {
+            db.Parties.Add(party);
+            return db.SaveChangesAsync();
+        });
+    }
+
+    [Fact]
     public async Task Party_SameUserTwice_RejectedByDb()
     {
         var (hostId, _) = await factory.CreateUserClientAsync();

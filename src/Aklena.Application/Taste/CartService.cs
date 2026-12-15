@@ -24,6 +24,8 @@ public class CartService(IAppDbContext db, TimeProvider time)
         if (!await db.Dishes.AnyAsync(d => d.Id == dishId && d.Status == DishStatus.Published, ct))
             throw new NotFoundException("Dish not found.");
 
+        await using var transaction = await db.BeginForUserAsync(userId, ct);
+
         // Already there: nothing to do, even when the cart is full.
         if (await db.CartItems.AnyAsync(c => c.UserId == userId && c.DishId == dishId, ct))
             return;
@@ -37,6 +39,7 @@ public class CartService(IAppDbContext db, TimeProvider time)
         db.CartItems.Add(new CartItem { UserId = userId, DishId = dishId, AddedAtUtc = now });
         await InterestCounter.CountAsync(db, userId, dishId, now, ct);
         await db.SaveChangesAsync(ct); // the item and the interest are saved together
+        await transaction.CommitAsync(ct);
     });
 
     /// <summary>Not being in the cart is not an error.</summary>

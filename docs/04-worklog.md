@@ -19,6 +19,16 @@
 
 ---
 
+## 2026-12-15 — Limits that hold when requests come at once
+**Phase / Task:** Improvements: limits that hold when requests come at once — Completed.
+**Done:** the repeat after a failed save (D-65) runs only for a real conflict: EF's concurrency error or a duplicate in a unique index. One open party per host is now a rule of the database, so a second start at the same instant gets the first one's party. Adding to the cart and sending a method lock the user's row first, so one user's requests are counted one after another; other users do not wait.
+**Files changed:** `src/Aklena.Application/{Abstractions/IAppDbContext,Common/ConflictRetry,Taste/CartService,Content/PreparationMethodService}.cs`, `src/Aklena.Infrastructure/Persistence/{AppDbContext,Configurations/PartyConfiguration}.cs`, new migration `OneOpenPartyPerHost`, new `tests/Aklena.Api.Tests/ConflictRetryTests.cs`, `tests/Aklena.Api.Tests/{CartTests,PartyRaceTests,PreparationMethodsTests,Persistence/PartyTablesTests}.cs`, docs.
+**Tests:** 6 new; 5 failed first (the sixth, a new party after an inactive one, guards the new index). `Cart_AddSameDishAtOnce` now sends real parallel requests: a second add inside the first one's save would wait for it forever. `dotnet test`: 529 passed; the race tests four more times, all green. Measured again: 20 starts → 1 party, 60 adds → 30 dishes, 30 methods → 3; 2000 mixed requests from 5 users with no 500.
+**Migration:** applied to dev after checking that no host had two open parties.
+**New decisions:** D-74 (Approved).
+**Issues / Blocked:** none.
+**Next:** Nour reviews the numbers in D-72.
+
 ## 2026-12-15 — Wrong passwords stop the address, not the owner
 **Phase / Task:** Improvements: limits against abuse — Completed.
 **Done:** after 5 wrong passwords for an account, only the address that sent them waits 5 minutes; the owner logs in from their own. A right password forgets that address's wrong ones. The account itself locks for 5 minutes after 50 wrong ones from all addresses. The answer is the same 401 in every case; the login page now says "لازم تستنى 5 دقايق" instead of "the account stops".

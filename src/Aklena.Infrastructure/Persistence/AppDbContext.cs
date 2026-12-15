@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 
 namespace Aklena.Infrastructure.Persistence;
 
@@ -31,6 +32,22 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     // 2601 and 2627: a duplicate in a unique index or key.
     public bool IsConflict(DbUpdateException exception) =>
         exception is DbUpdateConcurrencyException || exception.InnerException is SqlException { Number: 2601 or 2627 };
+
+    public async Task<IDbContextTransaction> BeginForUserAsync(Guid userId, CancellationToken ct)
+    {
+        var transaction = await Database.BeginTransactionAsync(ct);
+        try
+        {
+            // UPDLOCK: one holder at a time, kept until the transaction ends. Others can still read the row.
+            await Database.ExecuteSqlAsync($"SELECT Id FROM AspNetUsers WITH (UPDLOCK) WHERE Id = {userId}", ct);
+            return transaction;
+        }
+        catch
+        {
+            await transaction.DisposeAsync();
+            throw;
+        }
+    }
 
     public override int SaveChanges(bool acceptAllChangesOnSuccess)
     {
