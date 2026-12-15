@@ -39,9 +39,10 @@ export function PartyTray({ dishes, selected, participants, myId, onSelect }: Pr
   const seats = seated.map((p) => ({
     key: p.id,
     text: p.id === myId ? 'إنت' : p.name,
+    isGuest: p.isGuest && p.id !== myId,
     wants: selected?.addedBy.includes(p.id) ?? false,
   }))
-  if (crowded) seats.push({ key: 'more', text: `و${people.length - seated.length} كمان`, wants: false })
+  if (crowded) seats.push({ key: 'more', text: `و${people.length - seated.length} كمان`, isGuest: false, wants: false })
 
   return (
     <div className="party-tray">
@@ -68,7 +69,8 @@ export function PartyTray({ dishes, selected, participants, myId, onSelect }: Pr
             key={seat.key} className={seat.wants ? 'wants' : undefined}
             style={{ '--seat': `${(index * 360) / seats.length}deg` } as CSSProperties}
           >
-            {seat.text}
+            <span>{seat.text}</span>
+            {seat.isGuest && <small>ضيف</small>}
           </li>
         ))}
       </ul>

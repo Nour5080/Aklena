@@ -1,5 +1,6 @@
 using Aklena.Api.Auth;
 using Aklena.Api.Limits;
+using Aklena.Domain.Common;
 using Aklena.Infrastructure.Identity;
 using Aklena.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authorization;
@@ -23,12 +24,11 @@ public class AuthController(
     [HttpPost("register")]
     public async Task<ActionResult<RegisterResponse>> Register(RegisterRequest request)
     {
-        var user = new AppUser
-        {
-            UserName = request.Email,
-            Email = request.Email,
-            DisplayName = request.DisplayName.Trim()
-        };
+        var displayName = request.DisplayName.Trim();
+        if (!PersonName.IsReadable(displayName))
+            return Problem(statusCode: StatusCodes.Status400BadRequest, detail: PersonName.NotReadable);
+
+        var user = new AppUser { UserName = request.Email, Email = request.Email, DisplayName = displayName };
 
         // Two saves in one transaction: no user is left without a role if the second one fails.
         await using var transaction = await db.Database.BeginTransactionAsync();

@@ -17,4 +17,7 @@ public class UserDirectory(AppDbContext db) : IUserDirectory
             .Where(u => ids.Contains(u.Id))
             .ToDictionaryAsync(u => u.Id, u => u.DisplayName, ct);
     }
+
+    public Task<bool> AnyHasNameAsync(IReadOnlyCollection<Guid> userIds, string displayName, CancellationToken ct) =>
+        db.Users.AnyAsync(u => userIds.Contains(u.Id) && u.DisplayName == displayName, ct);
 }

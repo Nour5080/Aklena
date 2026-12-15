@@ -18,13 +18,18 @@
 .party-tray :focus-visible { outline-color: #fff; }
 
 .party-seats li {
-  position: absolute; z-index: 2; left: 50%; top: 50%; max-width: 9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  position: absolute; z-index: 2; left: 50%; top: 50%; max-width: 9rem; display: flex; align-items: baseline; gap: .4rem; white-space: nowrap;
   padding: .4rem 1rem; border-radius: 99px; background: var(--enamel); font-weight: 600; line-height: 1.4; box-shadow: 0 4px 10px rgb(20 35 61 / .22);
-  /* Around the edge: cos and sin turn an angle into a place on the circle. 100cqi is the tray's width. */
-  translate: calc(-50% + sin(var(--seat)) * 49cqi) calc(-50% - cos(var(--seat)) * 51cqi);
+  /* Around the edge: cos and sin turn an angle into a place on the circle. 100cqi is the tray's width.
+     On a phone a wide one would leave the screen, so --room is how far from the middle it may go. */
+  --room: calc(50vw - 50% - .35rem);
+  translate: calc(-50% + clamp(-1 * var(--room), sin(var(--seat)) * 49cqi, var(--room))) calc(-50% - cos(var(--seat)) * 51cqi);
   transition: background-color .2s;
 }
 .party-seats .wants { background: var(--tomato); color: #fff; }
+/* A long name is cut; "guest" beside it never is. */
+.party-seats span { overflow: hidden; text-overflow: ellipsis; }
+.party-seats small { flex: none; font-size: .8em; font-weight: 400; }
 
 .party-panel { width: 100%; box-shadow: 0 10px 24px rgb(20 35 61 / .2); }
 .party-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
@@ -35,6 +40,11 @@
 .party-dishes .item-name { flex: 1; font-size: 1.5rem; }
 .party-count { font-size: 1.1rem; color: var(--rim); }
 .party-selected { border-top: 2px solid #dbe3ee; padding-top: 1rem; }
+.party-people { display: grid; gap: .75rem; border-top: 2px solid #dbe3ee; padding-top: 1rem; }
+.party-people ul { display: grid; gap: .35rem; max-height: 16rem; overflow: auto; scrollbar-width: thin; }
+.party-people li { display: flex; align-items: center; gap: .6rem; min-height: 2.75rem; }
+.party-people li > span:first-child { min-width: 0; overflow-wrap: anywhere; font-weight: 600; }
+.party-people li > button { flex: none; margin-inline-start: auto; }
 .party-actions { display: flex; flex-wrap: wrap; gap: .6rem; }
 .party-actions > button { flex: 1 1 9rem; min-height: 3.1rem; }
 .add-results { display: grid; gap: .75rem; }

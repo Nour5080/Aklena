@@ -33,6 +33,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public bool IsConflict(DbUpdateException exception) =>
         exception is DbUpdateConcurrencyException || exception.InnerException is SqlException { Number: 2601 or 2627 };
 
+    public Task<IDbContextTransaction> BeginTransactionAsync(CancellationToken ct) => Database.BeginTransactionAsync(ct);
+
     public async Task<IDbContextTransaction> BeginForUserAsync(Guid userId, CancellationToken ct)
     {
         var transaction = await Database.BeginTransactionAsync(ct);

@@ -212,6 +212,108 @@ public class PartyTests
         Assert.Throws<StateConflictException>(() => party.End(Now));
     }
 
+    // ---- the host keeps the party in order (D-77) ----
+
+    [Fact]
+    public void Party_Locked_LetsNobodyNewIn()
+    {
+        var party = Party.Start(Guid.NewGuid(), Now);
+
+        party.SetJoinLocked(true, Now);
+
+        Assert.True(party.JoinLocked);
+        Assert.Throws<StateConflictException>(() => party.JoinUser(Guid.NewGuid(), Now));
+        Assert.Throws<StateConflictException>(() => party.JoinGuest("Mona", Now));
+        Assert.Single(party.Participants);
+    }
+
+    [Fact]
+    public void Party_Locked_SomeoneInsideCanComeBack()
+    {
+        var user = Guid.NewGuid();
+        var party = Party.Start(Guid.NewGuid(), Now);
+        var joined = party.JoinUser(user, Now);
+        party.SetJoinLocked(true, Now);
+
+        Assert.Equal(joined.Id, party.JoinUser(user, Now).Id);
+    }
+
+    [Fact]
+    public void Party_Unlocked_LetsPeopleInAgain()
+    {
+        var party = Party.Start(Guid.NewGuid(), Now);
+        party.SetJoinLocked(true, Now);
+
+        party.SetJoinLocked(false, Now);
+        party.JoinGuest("Mona", Now);
+
+        Assert.False(party.JoinLocked);
+        Assert.Equal(2, party.Participants.Count);
+    }
+
+    [Fact]
+    public void Party_Remove_TakesThemOutAndFreesTheirName()
+    {
+        var party = Party.Start(Guid.NewGuid(), Now);
+        var mona = party.JoinGuest("Mona", Now);
+
+        Assert.True(party.Remove(mona.Id, Now));
+
+        Assert.Single(party.Participants);
+        Assert.NotEqual(mona.Id, party.JoinGuest("Mona", Now).Id);
+    }
+
+    [Fact]
+    public void Party_Remove_TheHost_Throws()
+    {
+        var party = Party.Start(Guid.NewGuid(), Now);
+
+        Assert.Throws<DomainException>(() => party.Remove(party.Participants[0].Id, Now));
+        Assert.Single(party.Participants);
+    }
+
+    [Fact]
+    public void Party_Remove_SomeoneNotThere_ReturnsFalse()
+    {
+        var party = Party.Start(Guid.NewGuid(), Now);
+
+        Assert.False(party.Remove(Guid.NewGuid(), Now));
+    }
+
+    /// <summary>LastActivityUtc is what makes a request that read the party before the change fail (D-65).</summary>
+    [Fact]
+    public void Party_RemoveAndLock_AreActivity()
+    {
+        var party = Party.Start(Guid.NewGuid(), Now);
+        var mona = party.JoinGuest("Mona", Now);
+
+        party.Remove(mona.Id, Now.AddMinutes(1));
+        Assert.Equal(Now.AddMinutes(1), party.LastActivityUtc);
+
+        party.SetJoinLocked(true, Now.AddMinutes(2));
+        Assert.Equal(Now.AddMinutes(2), party.LastActivityUtc);
+    }
+
+    [Fact]
+    public void Party_Closed_RefusesRemoveAndLock()
+    {
+        var party = Party.Start(Guid.NewGuid(), Now);
+        var mona = party.JoinGuest("Mona", Now);
+        party.End(Now);
+
+        Assert.Throws<StateConflictException>(() => party.Remove(mona.Id, Now));
+        Assert.Throws<StateConflictException>(() => party.SetJoinLocked(true, Now));
+    }
+
+    [Fact]
+    public void Party_GuestName_WithHiddenCharacters_Throws()
+    {
+        var party = Party.Start(Guid.NewGuid(), Now);
+
+        Assert.Throws<DomainException>(() => party.JoinGuest("Mo\u200Bna", Now));
+        Assert.Single(party.Participants);
+    }
+
     [Fact]
     public void Party_Touch_OpenMovesLastActivity_ClosedThrows()
     {

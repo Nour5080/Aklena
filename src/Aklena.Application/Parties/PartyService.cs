@@ -7,10 +7,11 @@ using Aklena.Domain.Common;
 using Aklena.Domain.Parties;
 using Aklena.Domain.Taste;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 
 namespace Aklena.Application.Parties;
 
-/// <summary>Starting, joining and reading a party (D-56..D-61).</summary>
+/// <summary>Everything a party does (D-56..D-61, D-77).</summary>
 public class PartyService(IAppDbContext db, IUserDirectory users, TimeProvider time, IPartyNotifier notifier)
 {
     private DateTime Now => time.GetUtcNow().UtcDateTime;
@@ -48,7 +49,7 @@ public class PartyService(IAppDbContext db, IUserDirectory users, TimeProvider t
     {
         var party = await FindAsync(code, ct);
         var names = await users.DisplayNamesAsync([party.HostUserId], ct);
-        return new PartyPreviewDto(names.GetValueOrDefault(party.HostUserId, ""), party.Status, party.Participants.Count);
+        return new PartyPreviewDto(names.GetValueOrDefault(party.HostUserId, ""), party.Status, party.Participants.Count, party.JoinLocked);
     }
 
     /// <summary>A user joins with their account (again = same participant); a visitor needs a guest name.</summary>
@@ -60,9 +61,14 @@ public class PartyService(IAppDbContext db, IUserDirectory users, TimeProvider t
             : party.JoinGuest(guestName ?? "", Now);
 
         // The database sees some names as equal that C# does not ("منى" and "منـى"), and its unique index decides.
-        if (participant.IsGuest && await db.PartyParticipants.AnyAsync(
-                p => p.PartyId == party.Id && p.GuestName == participant.GuestName, ct))
-            throw new ConflictException("Someone in the party already uses this name.");
+        // Account names are compared the same way: a guest cannot call themselves like the host (D-77).
+        if (participant.GuestName is { } name)
+        {
+            var userIds = party.Participants.Where(p => p.UserId is not null).Select(p => p.UserId!.Value).ToList();
+            if (await db.PartyParticipants.AnyAsync(p => p.PartyId == party.Id && p.GuestName == name, ct)
+                || await users.AnyHasNameAsync(userIds, name, ct))
+                throw new ConflictException("Someone in the party already uses this name.");
+        }
 
         await db.SaveChangesAsync(ct);
         await notifier.PartyChangedAsync(party.Id, ct);
@@ -112,7 +118,7 @@ public class PartyService(IAppDbContext db, IUserDirectory users, TimeProvider t
                 .SingleOrDefaultAsync(ct)
             : null;
 
-        return new PartyDto(party.Code, party.Status, me.UserId == party.HostUserId, me.Id, participants, cart, decided);
+        return new PartyDto(party.Code, party.Status, party.JoinLocked, me.UserId == party.HostUserId, me.Id, participants, cart, decided);
     }
 
     /// <summary>
@@ -147,10 +153,12 @@ public class PartyService(IAppDbContext db, IUserDirectory users, TimeProvider t
                 throw new DomainException($"The party cart can hold at most {PartyCartItem.MaxDishes} dishes.");
         }
 
+        await using var transaction = await SaveActivityFirstAsync(ct);
         db.PartyCartItems.Add(new PartyCartItem { PartyId = party.Id, DishId = dishId, ParticipantId = me.Id, AddedAtUtc = now });
         if (me.UserId is { } userId)
             await InterestCounter.CountAsync(db, userId, dishId, now, ct);
-        await db.SaveChangesAsync(ct); // the line, the interest and the activity together
+        await db.SaveChangesAsync(ct);
+        await transaction.CommitAsync(ct); // the line, the interest and the activity together
         await notifier.PartyChangedAsync(party.Id, ct);
     });
 
@@ -165,8 +173,10 @@ public class PartyService(IAppDbContext db, IUserDirectory users, TimeProvider t
                 c => c.PartyId == party.Id && c.ParticipantId == me.Id && c.DishId == dishId, ct)
             ?? throw new NotFoundException("You have not picked this dish.");
 
+        await using var transaction = await SaveActivityFirstAsync(ct);
         db.PartyCartItems.Remove(line);
         await db.SaveChangesAsync(ct);
+        await transaction.CommitAsync(ct);
         await notifier.PartyChangedAsync(party.Id, ct);
     });
 
@@ -216,12 +226,56 @@ public class PartyService(IAppDbContext db, IUserDirectory users, TimeProvider t
         await notifier.PartyChangedAsync(party.Id, ct);
     });
 
+    /// <summary>The host takes someone out (D-77); the database deletes their picks with them.</summary>
+    public Task RemoveAsync(string code, PartyCaller caller, Guid participantId, CancellationToken ct) => db.RepeatOnConflictAsync(async () =>
+    {
+        var party = await FindHostAsync(code, caller, ct);
+        var now = Now;
+        party.Touch(now); // a closed party refuses changes (409)
+
+        await using var transaction = await SaveActivityFirstAsync(ct);
+        if (!party.Remove(participantId, now))
+            throw new NotFoundException("This person is not in the party.");
+        await db.SaveChangesAsync(ct);
+        await transaction.CommitAsync(ct);
+        await notifier.PartyChangedAsync(party.Id, ct); // also tells the removed person's open page
+    });
+
+    /// <summary>The host stops new people from joining, or lets them in again (D-77).</summary>
+    public Task SetJoinLockedAsync(string code, PartyCaller caller, bool locked, CancellationToken ct) => db.RepeatOnConflictAsync(async () =>
+    {
+        var party = await FindHostAsync(code, caller, ct);
+        party.SetJoinLocked(locked, Now);
+        await db.SaveChangesAsync(ct);
+        await notifier.PartyChangedAsync(party.Id, ct);
+    });
+
     /// <summary>For the hub (D-62): the party id when the caller is a member; same errors as GetAsync.</summary>
     public async Task<Guid> WatchAsync(string code, PartyCaller caller, CancellationToken ct)
     {
         var party = await FindAsync(code, ct);
         FindMember(party, caller);
         return party.Id;
+    }
+
+    /// <summary>
+    /// After Touch and before changing people or picks: saves only the party's activity, in a transaction the caller
+    /// commits. Either the party's row is now ours until then, or someone else changed it and we stop here. In one
+    /// save, EF sends everything together, so a request that lost would still lock picks the winner needs (a deadlock).
+    /// </summary>
+    private async Task<IDbContextTransaction> SaveActivityFirstAsync(CancellationToken ct)
+    {
+        var transaction = await db.BeginTransactionAsync(ct);
+        try
+        {
+            await db.SaveChangesAsync(ct);
+            return transaction;
+        }
+        catch
+        {
+            await transaction.DisposeAsync();
+            throw;
+        }
     }
 
     /// <summary>The party with its participants; a party left for 3 h is closed here (D-61).</summary>

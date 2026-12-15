@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ApiError, api, errorMessage } from '../api/client'
-import type { DishSummary, PagedResult, Party, PartyCartItem } from '../api/types'
+import type { DishSummary, PagedResult, Party, PartyCartItem, PartyParticipant } from '../api/types'
 import { useAuth } from '../auth/AuthContext'
 import { getToken } from '../auth/session'
 import { Dialog } from '../components/Dialog'
@@ -14,7 +14,7 @@ import { nameFit } from '../fit'
 import { forgetGuestToken, partyToken, usePartyHub } from '../party'
 import { JoinParty } from './JoinParty'
 
-type State = { key: string; party?: Party; error?: unknown }
+type State = { key: string; party?: Party; error?: unknown; removedFrom?: string }
 
 export function PartyRoom() {
   const { code = '' } = useParams()
@@ -42,7 +42,12 @@ export function PartyRoom() {
         if (!loggedIn && (status === 401 || status === 404)) forgetGuestToken(code)
         // A failed reload keeps the room on screen, unless we were thrown out.
         const lost = status === 401 || status === 403 || status === 404
-        setState((old) => (old.key === key && old.party && !lost ? old : { key, error }))
+        setState((old) => {
+          const inside = old.key === key && old.party !== undefined
+          if (inside && !lost) return old
+          // We were inside and now we are not a member: the host took us out.
+          return { key, error, removedFrom: inside && status !== 401 ? code : old.removedFrom }
+        })
       })
     return () => controller.abort()
   }, [code, token, key, loggedIn, version])
@@ -52,7 +57,9 @@ export function PartyRoom() {
 
   const status = current.error instanceof ApiError ? current.error.status : -1
   const needsJoin = !token || (loggedIn && status === 403)
-  if (needsJoin) return <JoinParty code={code} onJoined={() => setAttempt((a) => a + 1)} />
+  if (needsJoin) {
+    return <JoinParty code={code} removed={state.removedFrom === code} onJoined={() => setAttempt((a) => a + 1)} />
+  }
   if (current.party) return <Room party={current.party} token={token} reload={reload} />
   if (current.error === undefined) return <Loading />
   if (loggedIn && status === 404) {
@@ -60,6 +67,9 @@ export function PartyRoom() {
   }
   return <ErrorMessage onRetry={reload}>{errorMessage(current.error, { 401: 'مش قادرين نتأكد إنك في اللمّة. سجّل دخولك تاني.' })}</ErrorMessage>
 }
+
+/** A name in a sentence. A guest can write any name, so it always says that they are a guest. */
+const nameOf = (p: PartyParticipant) => (p.isGuest ? `${p.name} (ضيف)` : p.name)
 
 type RoomProps = { party: Party; token: string; reload: () => void }
 type Ask = 'decide' | 'end' | 'add'
@@ -70,8 +80,9 @@ function Room({ party, token, reload }: RoomProps) {
   const [copied, setCopied] = useState(false)
   const [selectedId, setSelectedId] = useState<string>()
   const [ask, setAsk] = useState<Ask>() // which dialog is open
+  const [leaving, setLeaving] = useState<PartyParticipant>() // who the host is about to take out
   const link = `${window.location.origin}/party/${party.code}`
-  const names = new Map(party.participants.map((p) => [p.id, p.name]))
+  const names = new Map(party.participants.map((p) => [p.id, nameOf(p)]))
   const hostName = party.participants.find((p) => p.isHost)?.name
 
   // Most wanted first. The chosen plate may be gone after a live update, so fall back to the first.
@@ -114,6 +125,18 @@ function Room({ party, token, reload }: RoomProps) {
     run(async () => {
       await api(`/api/parties/${party.code}/end`, { method: 'POST', token })
     }, { 403: 'ده لصاحب اللمّة بس.', 409: 'اللمّة خلصت.' })
+
+  const hostOnly = { 403: 'ده لصاحب اللمّة بس.', 409: 'اللمّة خلصت.' }
+
+  const remove = (person: PartyParticipant) =>
+    run(async () => {
+      await api(`/api/parties/${party.code}/participants/${person.id}`, { method: 'DELETE', token })
+    }, { ...hostOnly, 404: 'الشخص ده مش في اللمّة خلاص.' })
+
+  const setLocked = (locked: boolean) =>
+    run(async () => {
+      await api(`/api/parties/${party.code}/lock`, { method: locked ? 'PUT' : 'DELETE', token })
+    }, hostOnly)
 
   async function copy() {
     try {
@@ -189,6 +212,29 @@ function Room({ party, token, reload }: RoomProps) {
           </>
         )}
 
+        <section className="party-people">
+          <h2>مين في اللمّة</h2>
+          {party.joinLocked && <p className="hint">الباب مقفول: محدش جديد يقدر يدخل.</p>}
+          <ul>
+            {party.participants.map((p) => (
+              <li key={p.id}>
+                <span>{p.name}</span>
+                <span className="hint">
+                  {[p.id === party.myParticipantId && 'إنت', p.isHost && 'صاحب اللمّة', p.isGuest && 'ضيف'].filter(Boolean).join('، ')}
+                </span>
+                {party.isHost && !p.isHost && (
+                  <button type="button" className="quiet" disabled={busy} aria-label={`شيل ${p.name}`} onClick={() => setLeaving(p)}>شيل</button>
+                )}
+              </li>
+            ))}
+          </ul>
+          {party.isHost && (
+            <button type="button" disabled={busy} onClick={() => void setLocked(!party.joinLocked)}>
+              {party.joinLocked ? 'افتح الباب' : 'اقفل الباب'}
+            </button>
+          )}
+        </section>
+
         <div className="party-actions">
           <button type="button" className={selected ? 'quiet' : 'primary'} onClick={() => setAsk('add')}><Icon name="plus" /> ضيف طبق</button>
           {party.isHost && <button type="button" className="danger" disabled={busy} onClick={() => setAsk('end')}>خلّص اللمّة</button>}
@@ -215,6 +261,15 @@ function Room({ party, token, reload }: RoomProps) {
           <button type="button" className="hot" onClick={() => { closeDialog(); void decide(selected) }}>أيوه، هناكل {selected.nameAr}</button>
         </Dialog>
       )}
+      {leaving && (
+        <Dialog label={`تشيل ${leaving.name}؟`} onClose={() => setLeaving(undefined)}>
+          <h2>تشيل {leaving.name}؟</h2>
+          <p>الاسم ده هيخرج من اللمّة، واختياراته هتتشال.</p>
+          {!party.joinLocked && <p className="hint">اللينك لسه شغال. عشان تمنع الرجوع، اقفل الباب كمان.</p>}
+          <button type="button" className="primary" onClick={() => setLeaving(undefined)}>لأ، ارجع</button>
+          <button type="button" className="danger" onClick={() => { setLeaving(undefined); void remove(leaving) }}>شيل من اللمّة</button>
+        </Dialog>
+      )}
       {ask === 'end' && (
         <Dialog label="تخلّص اللمّة؟" onClose={closeDialog}>
           <h2>تخلّص اللمّة؟</h2>
@@ -231,7 +286,7 @@ function Room({ party, token, reload }: RoomProps) {
 function Decided({ party }: { party: Party }) {
   const dish = party.decidedDish
   const isGuest = party.participants.find((p) => p.id === party.myParticipantId)?.isGuest
-  const people = party.participants.map((p) => (p.id === party.myParticipantId ? 'إنت' : p.name)).join('، ')
+  const people = party.participants.map((p) => (p.id === party.myParticipantId ? 'إنت' : nameOf(p))).join('، ')
 
   return (
     <section className="decided" role="status">

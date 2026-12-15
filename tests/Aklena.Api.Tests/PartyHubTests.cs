@@ -7,6 +7,7 @@ using Aklena.Infrastructure.Identity;
 using Microsoft.AspNetCore.Http.Connections;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.AspNetCore.SignalR.Client;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 
@@ -105,6 +106,27 @@ public class PartyHubTests(ApiFactory factory)
 
         Assert.Equal(HttpStatusCode.NoContent, (await host.PostAsync(EndUrl(code), null)).StatusCode);
         await changed.Task.WaitAsync(TimeSpan.FromSeconds(10));
+    }
+
+    /// <summary>The message makes their page reload the party, and the 404 takes them back to the join page (D-77).</summary>
+    [Fact]
+    public async Task Hub_RemovedGuest_IsToldAndCannotWatchAgain()
+    {
+        var (_, host) = await factory.CreateUserClientAsync();
+        var code = await StartPartyAsync(host);
+        var guestToken = await JoinGuestAsync(code);
+        var guestId = await factory.QueryAsync(db => db.Parties.Where(p => p.Code == code)
+            .SelectMany(p => p.Participants).Where(p => p.GuestName != null).Select(p => p.Id).SingleAsync());
+
+        await using var connection = ConnectAsMember(guestToken);
+        var changed = ListenForChange(connection);
+        await connection.StartAsync();
+        await connection.InvokeAsync("Watch", code);
+
+        Assert.Equal(HttpStatusCode.NoContent,
+            (await host.DeleteAsync($"{PartiesUrl}/{code}/participants/{guestId}")).StatusCode);
+        await changed.Task.WaitAsync(TimeSpan.FromSeconds(10));
+        await Assert.ThrowsAsync<HubException>(() => connection.InvokeAsync("Watch", code));
     }
 
     [Fact]

@@ -66,6 +66,12 @@ const defaultMessages: Record<number, string> = {
   502: 'موقع TheMealDB مش بيرد دلوقتي. جرّب كمان شوية.',
 }
 
+/** A name with characters nobody can see: it usually comes from pasting. */
+export const isHiddenNameError = (error: unknown) =>
+  error instanceof ApiError && error.status === 400 && error.message.includes('visible characters')
+
+export const hiddenNameMessage = 'الاسم فيه حروف مخفية. امسحه واكتبه بإيدك.'
+
 /** Arabic text for an error. A page can replace the text for a status that means something special there. */
 export function errorMessage(error: unknown, special: Record<number, string> = {}): string {
   const status = error instanceof ApiError ? error.status : -1

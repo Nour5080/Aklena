@@ -11,7 +11,7 @@ public record PartyStartedDto(string Code);
 public record HubTokenDto(string Token);
 
 /// <summary>What anyone with the link sees before joining: no names except the host's display name.</summary>
-public record PartyPreviewDto(string HostName, PartyStatus Status, int ParticipantCount);
+public record PartyPreviewDto(string HostName, PartyStatus Status, int ParticipantCount, bool JoinLocked);
 
 /// <param name="GuestName">Only for visitors; a logged-in user joins with their account and this is ignored.</param>
 public record JoinPartyRequest([StringLength(100)] string? GuestName);
@@ -28,6 +28,7 @@ public record JoinedPartyDto(Guid ParticipantId, string? GuestToken, DateTime? G
 public record PartyDto(
     string Code,
     PartyStatus Status,
+    bool JoinLocked,
     bool IsHost,
     Guid MyParticipantId,
     IReadOnlyList<PartyParticipantDto> Participants,

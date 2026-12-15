@@ -19,6 +19,17 @@
 
 ---
 
+## 2026-12-16 — The host keeps the party in order
+**Phase / Task:** Improvements: the host keeps the party in order — Completed.
+**Done:** the party page lists who is in, and the host can remove anyone (with their picks) and lock or unlock joining. Guests are marked "ضيف" on the tray, in the list and in sentences. A guest cannot use the name of the host or of anyone else inside, compared by the database like guest names. Invisible and control characters are refused in guest names and in new account names; normal emojis work. On a phone, a long name on the tray no longer leaves the screen.
+**Deadlock found and fixed:** with people adding while the host removes them, about 1 request in 100 was a 500. EF sends one save as one batch, so a request that had already lost the race still locked cart rows while the winner needed them. Adding, removing a pick and removing a person now save the party's row first, alone, in a transaction, and stop there when they lost. Measured after: 0 errors in about 3,800 requests.
+**Also:** the token check (D-75) is no longer cancelled when the browser leaves the page; each time it was logged as an error.
+**Files changed:** new `src/Aklena.Domain/Common/PersonName.cs`, migration `PartyJoinLock`, `tests/Aklena.Api.Tests/PartyOrderTests.cs`, `tests/Aklena.Domain.Tests/Common/PersonNameTests.cs`; `src/Aklena.Domain/Parties/Party.cs`, `src/Aklena.Application/{Parties/PartyService,Parties/Dtos/PartyDtos,Abstractions/IAppDbContext,Abstractions/IUserDirectory}.cs`, `src/Aklena.Infrastructure/{Persistence/AppDbContext,Identity/UserDirectory}.cs`, `src/Aklena.Api/{Controllers/PartiesController,Controllers/AuthController,Auth/AuthSetup}.cs`, `tests/Aklena.Api.Tests/{PartyRaceTests,PartyHubTests,PartyJoinTests}.cs`, `tests/Aklena.Domain.Tests/Parties/PartyTests.cs`, `client/src/{pages/PartyRoom,pages/JoinParty,pages/Register,components/PartyTray}.tsx`, `client/src/api/{client,types}.ts`, `client/src/styles/party-admin.css`, docs.
+**Tests:** 66 new cases, written first; the three about a lost race failed before the deadlock fix. `dotnet test`: 608 passed (141 Domain, 467 Api). `npm run build` + `npm run lint` clean. One old case changed: a guest name with an invisible right-to-left mark was a 409 (name taken) and is now a 400. Browser, test DB: remove, lock, unlock, the removed person's open page (guest and user), the messages for a taken name, a hidden character and a locked party.
+**New decisions:** D-77 (Approved).
+**Issues / Blocked:** one full run stopped because `FilterTests.Pick_KeepsNewFilters` hung for 90 seconds; nothing in the database log, and it did not come back in the next 10 full runs of the Api tests. Cause unknown; if it happens again, run with `--blame-hang-timeout 90s` to get a dump.
+**Next:** Nour reviews the numbers in D-72.
+
 ## 2026-12-15 — Tokens that can be cancelled
 **Phase / Task:** Improvements: tokens that can be cancelled — Completed.
 **Done:** a user's token carries a hash of the account's security stamp, and every request compares it with the database. "اخرج من كل الأجهزة" in the settings changes the stamp, so every older token stops at once; a deleted account's token stops too. Admin tokens last 2 hours. The party hub no longer accepts user or guest tokens: the page asks for a hub token (1 minute, opens nothing else) for every connection, because this token is written in the URL.

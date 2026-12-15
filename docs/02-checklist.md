@@ -537,6 +537,15 @@ client/src/               party.ts (guest token per party code); pages/{NewParty
 - [x] The party hub accepts only its own one-minute token
 - [x] Tests first; `dotnet test`, build, lint; checked in the browser; worklog
 
+## Improvements: the host keeps the party in order — Completed (D-77)
+**Decision:** D-77. Migration `PartyJoinLock` (one column), applied to the dev database. No packages.
+- [x] The host removes someone, with their picks; their open page goes back to the join page
+- [x] The host locks joining and unlocks it; everyone inside stays
+- [x] "مين في اللمّة" on the party page; guests are marked "ضيف" wherever a name is shown
+- [x] A guest cannot take the name of anyone in the party; names with invisible characters are refused
+- [x] Removing while others add or remove picks gives no deadlock
+- [x] Tests first; `dotnet test`, build, lint; checked in the browser on phone and laptop sizes; worklog
+
 ---
 
 # Phase 5: Deployment — Pending (D-63: its own phase; the host is chosen when it starts)

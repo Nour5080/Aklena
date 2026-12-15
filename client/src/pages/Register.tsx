@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { api, errorMessage } from '../api/client'
+import { api, errorMessage, hiddenNameMessage, isHiddenNameError } from '../api/client'
 import { useAuth } from '../auth/AuthContext'
 import { AccountPage } from '../components/AccountPage'
 import { ErrorMessage } from '../components/Message'
@@ -23,7 +23,8 @@ export function Register() {
       await login(email, password)
       navigate('/', { replace: true })
     } catch (e) {
-      setError(errorMessage(e, { 409: 'الإيميل ده عليه حساب. سجّل دخولك بيه.' }))
+      setError(isHiddenNameError(e) ? hiddenNameMessage
+        : errorMessage(e, { 409: 'الإيميل ده عليه حساب. سجّل دخولك بيه.' }))
       setBusy(false)
     }
   }

@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using Aklena.Api.Tests.Infrastructure;
+using Aklena.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 
 namespace Aklena.Api.Tests;
@@ -183,6 +184,126 @@ public class PartyRaceTests(ApiFactory factory)
         Assert.Equal(0, await factory.QueryAsync(db => db.PartyCartItems.CountAsync(c => c.DishId == late)));
     }
 
+    // ---- the host removes someone or locks joining (D-77) ----
+
+    [Fact]
+    public async Task Join_WhileTheHostLocks_Returns409()
+    {
+        var (_, host) = await factory.CreateUserClientAsync();
+        var code = await StartPartyAsync(host);
+        using var api = factory.WithBeforeSave(async _ => Assert.Equal(HttpStatusCode.NoContent,
+            (await host.PutAsync($"{PartiesUrl}/{code}/lock", null)).StatusCode));
+
+        var join = await api.CreateClient().PostAsJsonAsync(JoinUrl(code), new { guestName = "Mona" });
+
+        Assert.Equal(HttpStatusCode.Conflict, join.StatusCode);
+        Assert.Equal(1, await ParticipantCountAsync(code));
+    }
+
+    [Fact]
+    public async Task Add_WhileTheHostRemovesThem_Returns403()
+    {
+        var (_, host) = await factory.CreateUserClientAsync();
+        var code = await StartPartyAsync(host);
+        var (userId, user) = await factory.CreateUserClientAsync();
+        await JoinUserAsync(user, code);
+        var dishId = await factory.AddDishAsync();
+        using var api = factory.WithBeforeSave(_ => RemoveAsync(host, code, userId));
+
+        var add = await api.SameCaller(user).PutAsync(CartUrl(code, dishId), null);
+
+        Assert.Equal(HttpStatusCode.Forbidden, add.StatusCode); // like anyone who is not in the party
+        Assert.Equal(0, await factory.QueryAsync(db => db.PartyCartItems.CountAsync(c => c.DishId == dishId)));
+    }
+
+    [Fact]
+    public async Task Remove_WhileTheyAdd_TakesTheNewPickToo()
+    {
+        var (_, host) = await factory.CreateUserClientAsync();
+        var code = await StartPartyAsync(host);
+        var (userId, user) = await factory.CreateUserClientAsync();
+        await JoinUserAsync(user, code);
+        var dishId = await factory.AddDishAsync();
+        using var api = factory.WithBeforeSave(_ => AddAsync(user, code, dishId));
+
+        await RemoveAsync(api.SameCaller(host), code, userId);
+
+        Assert.Equal(1, await ParticipantCountAsync(code));
+        Assert.Equal(0, await factory.QueryAsync(db => db.PartyCartItems.CountAsync(c => c.DishId == dishId)));
+    }
+
+    [Fact]
+    public async Task Decide_WhileTheHostRemovesSomeone_LogsNoMealForThem()
+    {
+        var (hostId, host) = await factory.CreateUserClientAsync();
+        var code = await StartPartyAsync(host);
+        var (userId, user) = await factory.CreateUserClientAsync();
+        await JoinUserAsync(user, code);
+        var dishId = await factory.AddDishAsync();
+        await AddAsync(host, code, dishId);
+        using var api = factory.WithBeforeSave(_ => RemoveAsync(host, code, userId));
+
+        await DecideAsync(api.SameCaller(host), code, dishId);
+
+        Assert.Equal([dishId], await MealsAsync(hostId));
+        Assert.Empty(await MealsAsync(userId));
+    }
+
+    /// <summary>
+    /// A request that lost the race must stop at the party's row. If the rest of its save is sent too, it locks a
+    /// pick while the winner holds the party and wants that pick: a deadlock, and a 500 for one of them. In these
+    /// three, anything that touches the pick has to wait for the lock the test holds.
+    /// </summary>
+    [Fact]
+    public async Task Add_ThatLostTheRace_DoesNotTouchTheCart()
+    {
+        var (_, host) = await factory.CreateUserClientAsync();
+        var code = await StartPartyAsync(host);
+        var (userId, user) = await factory.CreateUserClientAsync();
+        await JoinUserAsync(user, code);
+        var dishId = await factory.AddDishAsync();
+        using var api = factory.WithBeforeSave(_ => RemoveAsync(host, code, userId));
+
+        // Storing a pick checks that its dish exists, so it waits for this one.
+        await WhileLockedAsync(
+            db => db.Dishes.Where(d => d.Id == dishId).ExecuteUpdateAsync(set => set.SetProperty(d => d.ImageUrl, "https://test.local/1.jpg")),
+            async () => Assert.Equal(HttpStatusCode.Forbidden,
+                (await api.SameCaller(user).PutAsync(CartUrl(code, dishId), null)).StatusCode));
+    }
+
+    [Fact]
+    public async Task Unpick_ThatLostTheRace_DoesNotTouchTheCart()
+    {
+        var (_, host) = await factory.CreateUserClientAsync();
+        var code = await StartPartyAsync(host);
+        var dishId = await factory.AddDishAsync();
+        await AddAsync(host, code, dishId);
+        using var api = factory.WithBeforeSave(_ => EndAsync(host, code));
+
+        await WhileLockedAsync(
+            db => LockPickAsync(db, dishId),
+            async () => Assert.Equal(HttpStatusCode.Conflict,
+                (await api.SameCaller(host).DeleteAsync(CartUrl(code, dishId))).StatusCode));
+    }
+
+    [Fact]
+    public async Task Remove_ThatLostTheRace_DoesNotTouchTheCart()
+    {
+        var (_, host) = await factory.CreateUserClientAsync();
+        var code = await StartPartyAsync(host);
+        var (_, user) = await factory.CreateUserClientAsync();
+        var response = await user.PostAsync(JoinUrl(code), null);
+        var participantId = await ParticipantIdAsync(response);
+        var dishId = await factory.AddDishAsync();
+        await AddAsync(user, code, dishId);
+        using var api = factory.WithBeforeSave(_ => EndAsync(host, code));
+
+        await WhileLockedAsync(
+            db => LockPickAsync(db, dishId),
+            async () => Assert.Equal(HttpStatusCode.Conflict,
+                (await api.SameCaller(host).DeleteAsync($"{PartiesUrl}/{code}/participants/{participantId}")).StatusCode));
+    }
+
     // ---- and the normal case stays normal: changes that do not clash are all saved ----
 
     [Fact]
@@ -285,6 +406,31 @@ public class PartyRaceTests(ApiFactory factory)
 
     private static async Task DecideAsync(HttpClient host, string code, Guid dishId) => Assert.Equal(
         HttpStatusCode.NoContent, (await host.PostAsJsonAsync(DecideUrl(code), new { dishId })).StatusCode);
+
+    /// <summary>Runs the request while the rows changed by <paramref name="change"/> stay locked; it must not wait for them.</summary>
+    private Task<bool> WhileLockedAsync(Func<AppDbContext, Task> change, Func<Task> request) =>
+        factory.QueryAsync(async db =>
+        {
+            await using var transaction = await db.Database.BeginTransactionAsync();
+            await change(db);
+            await request().WaitAsync(TimeSpan.FromSeconds(10));
+            return true;
+        });
+
+    private static Task<int> LockPickAsync(AppDbContext db, Guid dishId) => db.PartyCartItems
+        .Where(c => c.DishId == dishId)
+        .ExecuteUpdateAsync(set => set.SetProperty(c => c.AddedAtUtc, DateTime.UtcNow));
+
+    private static async Task EndAsync(HttpClient host, string code) => Assert.Equal(
+        HttpStatusCode.NoContent, (await host.PostAsync($"{PartiesUrl}/{code}/end", null)).StatusCode);
+
+    private async Task RemoveAsync(HttpClient host, string code, Guid userId)
+    {
+        var participantId = await factory.QueryAsync(db => db.PartyParticipants
+            .Where(p => p.UserId == userId).Select(p => p.Id).SingleAsync());
+        Assert.Equal(HttpStatusCode.NoContent,
+            (await host.DeleteAsync($"{PartiesUrl}/{code}/participants/{participantId}")).StatusCode);
+    }
 
     private static async Task<string> StatusAsync(HttpClient client, string code)
     {

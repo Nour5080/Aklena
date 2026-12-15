@@ -40,5 +40,8 @@ public interface IAppDbContext
     /// </summary>
     Task<IDbContextTransaction> BeginForUserAsync(Guid userId, CancellationToken ct);
 
+    /// <summary>For a change that needs more than one save. Disposing it without a commit undoes everything.</summary>
+    Task<IDbContextTransaction> BeginTransactionAsync(CancellationToken ct);
+
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }
