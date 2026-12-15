@@ -84,6 +84,23 @@ public class ReactionTests(ApiFactory factory)
         Assert.Equal(HttpStatusCode.BadRequest, (await client.PutAsJsonAsync(Url(dishId), new { })).StatusCode);
     }
 
+    /// <summary>Like and dislike clicked together on a new dish: both work and the one saved last stays.</summary>
+    [Fact]
+    public async Task Reaction_TwoAtOnce_KeepsTheLastSaved()
+    {
+        var (userId, client) = await factory.CreateUserClientAsync();
+        var dishId = await factory.AddDishAsync();
+        HttpResponseMessage? first = null;
+        using var api = factory.WithBeforeSave(async _ =>
+            first = await client.PutAsJsonAsync(Url(dishId), new { liked = true }));
+
+        var second = await api.SameCaller(client).PutAsJsonAsync(Url(dishId), new { liked = false });
+
+        Assert.Equal(HttpStatusCode.NoContent, first!.StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, second.StatusCode);
+        Assert.False(await LikedAsync(userId, dishId));
+    }
+
     [Fact]
     public async Task Reaction_Anonymous_Returns401()
     {

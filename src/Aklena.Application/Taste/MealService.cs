@@ -12,7 +12,7 @@ namespace Aklena.Application.Taste;
 public class MealService(IAppDbContext db, TimeProvider time)
 {
     /// <summary>Logs the meal with a snapshot of the cart, then clears the cart, in one save.</summary>
-    public async Task<EatResultDto> EatFromCartAsync(Guid userId, Guid dishId, CancellationToken ct)
+    public Task<EatResultDto> EatFromCartAsync(Guid userId, Guid dishId, CancellationToken ct) => db.RepeatOnConflictAsync(async () =>
     {
         var cart = await db.CartItems
             .Where(c => c.UserId == userId)
@@ -38,13 +38,13 @@ public class MealService(IAppDbContext db, TimeProvider time)
         await db.SaveChangesAsync(ct);
 
         return new EatResultDto(meal.Id, meal.UndoUntilUtc);
-    }
+    });
 
     /// <summary>
     /// Removes the meal and puts the cart back, in one save. Skips dishes that are back in the cart
     /// already or no longer published. Interest is not counted again.
     /// </summary>
-    public async Task UndoAsync(Guid userId, Guid mealId, CancellationToken ct)
+    public Task UndoAsync(Guid userId, Guid mealId, CancellationToken ct) => db.RepeatOnConflictAsync(async () =>
     {
         var meal = await db.MealLogs.SingleOrDefaultAsync(m => m.Id == mealId && m.UserId == userId, ct)
             ?? throw new NotFoundException("Meal not found.");
@@ -72,7 +72,7 @@ public class MealService(IAppDbContext db, TimeProvider time)
 
         db.MealLogs.Remove(meal);
         await db.SaveChangesAsync(ct);
-    }
+    });
 
     /// <summary>The caller's meals, newest first. Dishes rejected later still show: it is their history.</summary>
     public Task<PagedResult<MealLogDto>> HistoryAsync(Guid userId, int page, int pageSize, CancellationToken ct) =>

@@ -19,6 +19,15 @@
 
 ---
 
+## 2026-12-15 — Reaction, settings, eat, undo: simultaneous requests
+**Phase / Task:** Phase 4 / Task 4.7 — In Progress (waiting for Nour's demo)
+**Done:** the second of two requests at once is no longer a 500; it gets the answer it would get if it came later. Reaction and settings: 204, the one saved last stays. "We'll eat it": 404, the cart is already cleared, one meal. Undo: 404, the meal is gone, the cart is restored once.
+**Files changed:** `src/Aklena.Application/Taste/{ReactionService,SettingsService,MealService}.cs` (use `ConflictRetry`), `tests/Aklena.Api.Tests/{ReactionTests,SettingsTests,MealTests}.cs`, docs.
+**Tests:** 4 new tests red first (500), then green. `dotnet test`: 473 passed (105 domain + 368 API), 0 warnings.
+**New decisions:** none (same approach as D-65).
+**Issues / Blocked:** still open: two "start party" calls at once (needs a unique index, so a migration) and the 7-day user token in the hub's query string (before Phase 5).
+**Next:** Nour's demo → Phase 4 approval.
+
 ## 2026-12-15 — Personal cart: simultaneous adds
 **Phase / Task:** Phase 4 / Task 4.7 — In Progress (waiting for Nour's demo)
 **Done:** adding the same dish twice at once (a double click) gives 204 and one item instead of a 500, also when a party add stores the interest first. The repeat from D-65 moved out of `PartyService` to `ConflictRetry`, shared by both carts.

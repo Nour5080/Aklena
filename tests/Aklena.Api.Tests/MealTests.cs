@@ -180,6 +180,39 @@ public class MealTests(ApiFactory factory)
         Assert.Single(page.Items);
     }
 
+    /// <summary>A double click: the second finds the cart already cleared, as if it came later.</summary>
+    [Fact]
+    public async Task Eat_TwiceAtOnce_LogsOneMeal()
+    {
+        var (userId, client) = await factory.CreateUserClientAsync();
+        var dishId = await factory.AddDishAsync();
+        await client.PutAsync($"/api/cart/{dishId}", null);
+        using var api = factory.WithBeforeSave(_ => EatAsync(client, dishId));
+
+        var second = await api.SameCaller(client).PostAsync($"/api/cart/{dishId}/eat", null);
+
+        Assert.Equal(HttpStatusCode.NotFound, second.StatusCode);
+        Assert.Equal(1, await factory.QueryAsync(db => db.MealLogs.CountAsync(m => m.UserId == userId)));
+    }
+
+    [Fact]
+    public async Task Undo_TwiceAtOnce_RestoresTheCartOnce()
+    {
+        var (_, client) = await factory.CreateUserClientAsync();
+        var dishId = await factory.AddDishAsync();
+        await client.PutAsync($"/api/cart/{dishId}", null);
+        var meal = await EatAsync(client, dishId);
+        var url = $"/api/meals/{meal.MealLogId}/undo";
+        HttpResponseMessage? first = null;
+        using var api = factory.WithBeforeSave(async _ => first = await client.PostAsync(url, null));
+
+        var second = await api.SameCaller(client).PostAsync(url, null);
+
+        Assert.Equal(HttpStatusCode.NoContent, first!.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, second.StatusCode); // the meal is gone
+        Assert.Single((await client.GetFromJsonAsync<List<CartItemDto>>("/api/cart"))!);
+    }
+
     [Fact]
     public async Task Meals_Anonymous_Returns401()
     {

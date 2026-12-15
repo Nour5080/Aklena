@@ -1,4 +1,5 @@
 using Aklena.Application.Abstractions;
+using Aklena.Application.Common;
 using Aklena.Application.Taste.Dtos;
 using Aklena.Domain.Taste;
 using Microsoft.EntityFrameworkCore;
@@ -16,7 +17,7 @@ public class SettingsService(IAppDbContext db)
         await db.UserSettings.Where(s => s.UserId == userId).Select(s => (int?)s.CooldownDays).SingleOrDefaultAsync(ct)
         ?? UserSettings.DefaultCooldownDays;
 
-    public async Task UpdateAsync(Guid userId, int cooldownDays, CancellationToken ct)
+    public Task UpdateAsync(Guid userId, int cooldownDays, CancellationToken ct) => db.RepeatOnConflictAsync(async () =>
     {
         var settings = await db.UserSettings.SingleOrDefaultAsync(s => s.UserId == userId, ct);
         if (settings is null)
@@ -27,5 +28,5 @@ public class SettingsService(IAppDbContext db)
 
         settings.CooldownDays = cooldownDays;
         await db.SaveChangesAsync(ct);
-    }
+    });
 }

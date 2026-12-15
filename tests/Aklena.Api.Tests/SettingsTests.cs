@@ -61,6 +61,22 @@ public class SettingsTests(ApiFactory factory)
         Assert.Equal(HttpStatusCode.BadRequest, (await client.PutAsJsonAsync(Url, new { })).StatusCode);
     }
 
+    /// <summary>Two first saves together: both work and the one saved last stays.</summary>
+    [Fact]
+    public async Task Settings_TwoAtOnce_KeepsTheLastSaved()
+    {
+        var (_, client) = await factory.CreateUserClientAsync();
+        HttpResponseMessage? first = null;
+        using var api = factory.WithBeforeSave(async _ =>
+            first = await client.PutAsJsonAsync(Url, new { cooldownDays = 3 }));
+
+        var second = await api.SameCaller(client).PutAsJsonAsync(Url, new { cooldownDays = 5 });
+
+        Assert.Equal(HttpStatusCode.NoContent, first!.StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, second.StatusCode);
+        Assert.Equal(5, (await client.GetFromJsonAsync<SettingsDto>(Url))!.CooldownDays);
+    }
+
     [Fact]
     public async Task Settings_Anonymous_Returns401() =>
         Assert.Equal(HttpStatusCode.Unauthorized, (await factory.CreateClient().GetAsync(Url)).StatusCode);
