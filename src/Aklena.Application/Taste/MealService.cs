@@ -79,6 +79,6 @@ public class MealService(IAppDbContext db, TimeProvider time)
         db.MealLogs
             .Where(m => m.UserId == userId)
             .OrderByDescending(m => m.EatenAtUtc).ThenBy(m => m.Id)
-            .Select(m => new MealLogDto(m.Id, m.DishId, m.Dish!.NameAr ?? m.Dish.NameEn, m.EatenAtUtc, m.Source.ToString()))
+            .Select(m => new MealLogDto(m.Id, m.DishId, m.Dish!.NameAr ?? m.Dish.NameEn, m.Dish.ImageUrl, m.EatenAtUtc, m.Source.ToString()))
             .ToPagedResultAsync(page, pageSize, ct);
 }

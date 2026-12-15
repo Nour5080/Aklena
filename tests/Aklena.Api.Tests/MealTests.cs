@@ -163,6 +163,24 @@ public class MealTests(ApiFactory factory)
     }
 
     [Fact]
+    public async Task History_HasDishImage()
+    {
+        const string image = "https://example.com/foul.jpg";
+        var (userId, client) = await factory.CreateUserClientAsync();
+        var dishId = await factory.AddDishAsync();
+        await factory.QueryAsync(async db =>
+        {
+            (await db.Dishes.FindAsync(dishId))!.ImageUrl = image;
+            db.MealLogs.Add(Meal(userId, dishId, DateTime.UtcNow));
+            return await db.SaveChangesAsync();
+        });
+
+        var history = (await client.GetFromJsonAsync<PagedResult<MealLogDto>>("/api/meals"))!;
+
+        Assert.Equal(image, Assert.Single(history.Items).ImageUrl);
+    }
+
+    [Fact]
     public async Task History_Paging()
     {
         var (userId, client) = await factory.CreateUserClientAsync();

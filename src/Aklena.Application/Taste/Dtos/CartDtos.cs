@@ -6,7 +6,7 @@ public record CartItemDto(Guid DishId, string NameAr, string? ImageUrl, DateTime
 public record EatResultDto(Guid MealLogId, DateTime UndoUntilUtc);
 
 /// <remarks>Not "MealDto": that name is the TheMealDB shape.</remarks>
-public record MealLogDto(Guid Id, Guid DishId, string DishNameAr, DateTime EatenAtUtc, string Source);
+public record MealLogDto(Guid Id, Guid DishId, string DishNameAr, string? ImageUrl, DateTime EatenAtUtc, string Source);
 
 /// <summary>One line of the shopping list: a main ingredient (D-54) across the cart's dishes (D-51).</summary>
 /// <param name="IngredientId">The main ingredient's id, the one the fridge filter uses.</param>
