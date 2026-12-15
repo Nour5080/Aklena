@@ -19,6 +19,15 @@
 
 ---
 
+## 2026-12-15 — Photos for the last 7 home dishes, 20 dishes published
+**Phase / Task:** Improvements: Egyptian home dishes, E.3 — In Progress.
+**Done:** all 30 home dishes have a photo now. For the last 7 there is no open-license photo of the Egyptian dish, so each shows the closest one that looks the same (list in D-76). On the dev DB, on Nour's request: the 20 home dishes that had a photo, ingredients and steps were published, and the 7 got their photo and wait for review. Both were done straight in the database (one transaction each, with the expected count checked), because nobody was logged in as admin there; they change the same columns as the admin page.
+**Files changed:** `src/Aklena.Application/Catalog/HomeDishPhotos.cs`, `tests/Aklena.Api.Tests/HomeDishesTests.cs`, docs.
+**Tests:** `Photos_EachDishHasOne_OpenLicensedAndCredited` red first (7 missing), then green. All tests: 529 passed (424 API, 105 domain). Licenses read from Flickr and Wikimedia, every link opened. The photos were looked at in a round crop, not in the app itself.
+**New decisions:** D-76 (needs Nour's review).
+**Issues / Blocked:** the taro photo is the weakest match. Nobody cooked from the 30 recipes yet, so quantities and times are still unchecked.
+**Next:** Nour looks at the 7 and publishes them → Phase 4 demo.
+
 ## 2026-12-15 — Limits that hold when requests come at once
 **Phase / Task:** Improvements: limits that hold when requests come at once — Completed.
 **Done:** the repeat after a failed save (D-65) runs only for a real conflict: EF's concurrency error or a duplicate in a unique index. One open party per host is now a rule of the database, so a second start at the same instant gets the first one's party. Adding to the cart and sending a method lock the user's row first, so one user's requests are counted one after another; other users do not wait.

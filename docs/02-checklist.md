@@ -509,8 +509,10 @@ client/src/               party.ts (guest token per party code); pages/{NewParty
 
 ### Task E.3: Content — In Progress (Nour)
 - [x] Press the button on the dev DB (30 added)
-- [ ] Press it again for the photos, read each recipe, publish
-- [ ] Photos for the 7 without one: حمام محشي، قلقاس، رقاق، رز معمر، لحمة بالبصل، سمك سنجاري، بصارة
+- [x] Press it again for the 23 photos
+- [x] Publish the 23 with a photo (3 by Nour, 20 on Nour's request)
+- [x] Photos for the last 7 (D-76, needs Nour's review)
+- [ ] Look at the 7 photos on the dev DB, then publish them
 
 ## Improvements: limits against abuse — Completed (D-72 needs Nour's review)
 **Decision:** D-72. No migration, no packages.

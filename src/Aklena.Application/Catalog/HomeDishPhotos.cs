@@ -17,7 +17,10 @@ public record DishPhoto(string Url, string Creator, string License, string Sourc
     };
 }
 
-/// <summary>Open-license photos for <see cref="HomeDishes"/>, by dish key. A dish without a fitting photo is not here.</summary>
+/// <summary>
+/// Open-license photos for <see cref="HomeDishes"/>, by dish key. Where no free photo of the Egyptian dish exists,
+/// it is the closest dish that looks the same (e.g. stuffed quail for pigeon); the source page says which.
+/// </summary>
 public static class HomeDishPhotos
 {
     public static readonly IReadOnlyDictionary<string, DishPhoto> ByDish = new Dictionary<string, DishPhoto>
@@ -31,6 +34,9 @@ public static class HomeDishPhotos
         ["home-mahshi-mixed"] = new(
             "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ee/Gemista.jpg/960px-Gemista.jpg",
             "Badseed", "CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:Gemista.jpg"),
+        ["home-stuffed-pigeon"] = new(
+            "https://live.staticflickr.com/2387/4508591331_9438595ae8_b.jpg",
+            "Paul Keller", "CC BY 2.0", "https://www.flickr.com/photos/paulk/4508591331/"),
         ["home-mombar"] = new(
             "https://upload.wikimedia.org/wikipedia/commons/0/0b/Mombar.jpeg",
             "Mkevy", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Mombar.jpeg"),
@@ -49,6 +55,9 @@ public static class HomeDishPhotos
         ["home-spinach"] = new(
             "https://upload.wikimedia.org/wikipedia/commons/thumb/2/26/Spinach_stew%2C_Turkish_style.jpg/960px-Spinach_stew%2C_Turkish_style.jpg",
             "E4024", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Spinach_stew%2C_Turkish_style.jpg"),
+        ["home-taro"] = new(
+            "https://live.staticflickr.com/2473/3988518623_a04f4a563b_b.jpg",
+            "@joefoodie", "CC BY 2.0", "https://www.flickr.com/photos/montage_man/3988518623/"),
         ["home-moussaka"] = new(
             "https://upload.wikimedia.org/wikipedia/commons/thumb/5/55/Musakka_1.jpg/960px-Musakka_1.jpg",
             "E4024", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Musakka_1.jpg"),
@@ -58,9 +67,15 @@ public static class HomeDishPhotos
         ["home-potato-chicken-tray"] = new(
             "https://live.staticflickr.com/5075/5869503166_401af06988_b.jpg",
             "nyaa_birdies_perch", "CC BY 2.0", "https://www.flickr.com/photos/birdies-perch/5869503166/"),
+        ["home-roqaq"] = new(
+            "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3f/%D0%91%D1%83%D1%80%D0%B5%D0%BA_%D1%81%D0%BE_%D0%BC%D0%B5%D0%BB%D0%B5%D0%BD%D0%BE_%D0%BC%D0%B5%D1%81%D0%BE_%D0%B8_%D0%BF%D1%80%D0%B0%D0%B7.jpg/960px-%D0%91%D1%83%D1%80%D0%B5%D0%BA_%D1%81%D0%BE_%D0%BC%D0%B5%D0%BB%D0%B5%D0%BD%D0%BE_%D0%BC%D0%B5%D1%81%D0%BE_%D0%B8_%D0%BF%D1%80%D0%B0%D0%B7.jpg",
+            "Gordana Adzieva", "CC BY 4.0", "https://commons.wikimedia.org/wiki/File:%D0%91%D1%83%D1%80%D0%B5%D0%BA_%D1%81%D0%BE_%D0%BC%D0%B5%D0%BB%D0%B5%D0%BD%D0%BE_%D0%BC%D0%B5%D1%81%D0%BE_%D0%B8_%D0%BF%D1%80%D0%B0%D0%B7.jpg"),
         ["home-hawawshi"] = new(
             "https://live.staticflickr.com/3741/10654069625_9664da1c4a_b.jpg",
             "Omranic", "CC BY-SA 2.0", "https://www.flickr.com/photos/omranic/10654069625/"),
+        ["home-roz-meammar"] = new(
+            "https://live.staticflickr.com/8290/7715635904_3862a7733d_b.jpg",
+            "İnci Mercan", "CC BY-SA 2.0", "https://www.flickr.com/photos/53190938@N06/7715635904/"),
         ["home-grilled-kofta"] = new(
             "https://live.staticflickr.com/2300/2469954813_3e9fd9c940_b.jpg",
             "WordRidden", "CC BY 2.0", "https://www.flickr.com/photos/wordridden/2469954813/"),
@@ -76,12 +91,21 @@ public static class HomeDishPhotos
         ["home-oxtail"] = new(
             "https://live.staticflickr.com/70/196776046_3535e19bd6_b.jpg",
             "Kent Wang", "CC BY-SA 2.0", "https://www.flickr.com/photos/kentwang/196776046/"),
+        ["home-beef-onions"] = new(
+            "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d8/20240503_Stifado_Restaurant_MeGusto_anagoria.jpg/960px-20240503_Stifado_Restaurant_MeGusto_anagoria.jpg",
+            "Anagoria", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:20240503_Stifado_Restaurant_MeGusto_anagoria.jpg"),
         ["home-sayadeya"] = new(
             "https://upload.wikimedia.org/wikipedia/commons/thumb/8/86/Fish_Sayadieh.jpg/960px-Fish_Sayadieh.jpg",
             "young shanahan", "CC BY 2.0", "https://commons.wikimedia.org/wiki/File:Fish_Sayadieh.jpg"),
+        ["home-singari"] = new(
+            "https://upload.wikimedia.org/wikipedia/commons/thumb/0/07/Masgouf.jpg/960px-Masgouf.jpg",
+            "Hill93", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Masgouf.jpg"),
         ["home-lentil-soup"] = new(
             "https://upload.wikimedia.org/wikipedia/commons/thumb/0/03/Soup_with_a_piece_of_lemon_on_the_side.jpg/960px-Soup_with_a_piece_of_lemon_on_the_side.jpg",
             "E4024", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Soup_with_a_piece_of_lemon_on_the_side.jpg"),
+        ["home-bissara"] = new(
+            "https://upload.wikimedia.org/wikipedia/commons/thumb/4/42/Bissara_Moroccan_split_pea_and_fava_bean_soup.jpg/960px-Bissara_Moroccan_split_pea_and_fava_bean_soup.jpg",
+            "Ruby Josephine Smith", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Bissara_Moroccan_split_pea_and_fava_bean_soup.jpg"),
         ["home-eggs-basterma"] = new(
             "https://upload.wikimedia.org/wikipedia/commons/thumb/c/ce/Pastirma_with_three_eggs.jpg/960px-Pastirma_with_three_eggs.jpg",
             "E4024", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Pastirma_with_three_eggs.jpg"),

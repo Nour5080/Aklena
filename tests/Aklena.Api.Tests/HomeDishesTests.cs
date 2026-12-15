@@ -71,12 +71,11 @@ public class HomeDishesTests(ApiFactory factory) : IAsyncLifetime
     }
 
     [Fact]
-    public void Photos_AreOpenLicensedAndCredited()
+    public void Photos_EachDishHasOne_OpenLicensedAndCredited()
     {
-        Assert.NotEmpty(HomeDishPhotos.ByDish);
+        Assert.Equal(Keys.Order(), HomeDishPhotos.ByDish.Keys.Order());
         Assert.All(HomeDishPhotos.ByDish, p =>
         {
-            Assert.Contains(p.Key, Keys);
             Assert.InRange(p.Value.Url.Length, 1, Dish.MaxUrlLength);
             Assert.All([p.Value.Url, p.Value.SourceUrl, p.Value.LicenseUrl], url => Assert.StartsWith("https://", url));
             Assert.NotEmpty(p.Value.Creator);
