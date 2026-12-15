@@ -474,5 +474,25 @@ client/src/               party.ts (guest token per party code); pages/{NewParty
 
 ---
 
+# Improvements: look of the client — In Progress (code done, waiting for Nour to try it; approved by Nour 2026-12-15; separate from Phase 4)
+
+**Decision:** D-69. No migration, no new packages. Behavior stays as it was; markup and styles change.
+**Review focus:** works from 360 px to wide screens; long Arabic names; fewer than 5 dishes; keyboard and reduced motion; errors and empty lists still say what to do.
+
+### Task U.1: Base — Completed
+- [x] Colors, buttons, forms, cloths, the plate (`DishImage`), icons, dialog, header with the cart count, phone menu
+
+### Task U.2: Food pages — Completed
+- [x] Home tray, dish list with filters, fridge page, dish page, cart with shopping list and undo, history (test first: `History_HasDishImage`)
+
+### Task U.3: Party, account, admin — Completed
+- [x] Party tray and dialogs, guest join, login / register / settings, admin pages, 404
+
+### Task U.4: Close — In Progress
+- [x] `dotnet test`, `npm run build`, `npm run lint`; browser check on the test DB at phone and laptop size; worklog
+- [ ] Nour tries it
+
+---
+
 # Phase 5: Deployment — Pending (D-63: its own phase; the host is chosen when it starts)
 - [ ] Choose a free host (D-63, D-64: no cost at all; check free tiers live first), then plan.

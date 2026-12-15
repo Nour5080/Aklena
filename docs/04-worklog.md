@@ -19,6 +19,17 @@
 
 ---
 
+## 2026-12-15 — New look of the client
+**Phase / Task:** Improvements: look of the client, U.1 to U.4 — In Progress (code done; waiting for Nour to try it). Phase 4 still waits for its demo.
+**Done:** the approved prototype is now the real client. Home `/` is a tray that turns through the top 5 dishes, "اختارلي" spins it to the server's pick; the list moved to `/dishes` (old links with filters on `/` are redirected); the fridge has its own page; dish page with the photo on a plate, numbered steps (one per line of the text), ingredients around the plate, and YouTube's player loading only after a click; cart and party on a checked cloth; the party tray sizes plates by votes; party confirmations are in-page dialogs that focus the safe button; cart count in the header; admin tabs. Requests, undo timer and live party logic were kept as they were. One API addition: `imageUrl` on history rows.
+**Files changed:** `client/src/styles.css` replaced by `client/src/styles/{base,food,party-admin}.css`; new `client/src/assets/*.webp`, `cart/`, `fit.ts`, `pages/{Home,Fridge}.tsx`, `pages/admin/AdminLayout.tsx`, 12 components; most existing pages and components; `src/Aklena.Application/Taste/{MealService.cs,Dtos/CartDtos.cs}`, `tests/Aklena.Api.Tests/MealTests.cs`, docs.
+**Tests:** `History_HasDishImage` red first, then green. `dotnet test`: 498 passed (105 domain + 393 API), run on a copy of the code because the running API locks the dlls. `npm run build` + `npm run lint` clean. Browser, on a separate test DB (11 published dishes), as visitor, user, party host, party guest and admin: turn and pick, taste, cart → eat → undo → remove, fridge filter, party with 11 people and 8 dishes with live updates, decide, end; no sideways overflow on 16 pages at 320, 360, 768, 1024, 1280 and 1600 px; home with 1 and 2 dishes and without a photo.
+**New decisions:** D-69 (approved by Nour).
+**Issues / Blocked:** ingredient names around the plate and the ingredient pictures need Arabic ingredient names, so they show only after "املّي المعروف" is pressed on the dev DB. Reduced motion is handled in the code but was not tried with the system setting. The client has no automated tests.
+**Next:** Nour restarts the API (history pictures) and tries the new look → button on the dev DB → Phase 4 demo.
+
+---
+
 ## 2026-12-15 — Fridge improvements
 **Phase / Task:** Improvements: fridge, I.1 to I.4 — In Progress (names approved by Nour; waiting for the button on the dev DB). Phase 4 still waits for its demo.
 **Done:** found first that the main problem was data: on the dev DB none of the 187 ingredients had an Arabic name, a staple mark or a "counts as". Then: (I.1) an ingredient that counts as a staple is a staple in the fridge % and on the dish page; ids saved in the browser are read as their main ingredient in the list, pick and the shopping list; the four filters sit in one row on wide screens. (I.2) `KnownIngredients`: 187 names with Arabic name, 11 staples, 55 "counts as"; admin button that fills only ingredients nobody edited, creates a missing main, safe to repeat and to press twice at once. (I.3) cards show up to 3 missing ingredients and how many more; "عندك كل المكونات ✓" when nothing is missing. Order still by % (D-49).
