@@ -18,7 +18,8 @@ public class CartService(IAppDbContext db, TimeProvider time)
         .Select(c => new CartItemDto(c.DishId, c.Dish!.NameAr!, c.Dish.ImageUrl, c.AddedAtUtc))
         .ToListAsync(ct);
 
-    public async Task AddAsync(Guid userId, Guid dishId, CancellationToken ct)
+    /// <summary>Adding twice is nothing, also when both requests come at once (a double click).</summary>
+    public Task AddAsync(Guid userId, Guid dishId, CancellationToken ct) => db.RepeatOnConflictAsync(async () =>
     {
         if (!await db.Dishes.AnyAsync(d => d.Id == dishId && d.Status == DishStatus.Published, ct))
             throw new NotFoundException("Dish not found.");
@@ -36,7 +37,7 @@ public class CartService(IAppDbContext db, TimeProvider time)
         db.CartItems.Add(new CartItem { UserId = userId, DishId = dishId, AddedAtUtc = now });
         await InterestCounter.CountAsync(db, userId, dishId, now, ct);
         await db.SaveChangesAsync(ct); // the item and the interest are saved together
-    }
+    });
 
     /// <summary>Not being in the cart is not an error.</summary>
     public Task RemoveAsync(Guid userId, Guid dishId, CancellationToken ct) =>

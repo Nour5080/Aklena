@@ -21,6 +21,14 @@ public static class RacingSave
         return api;
     }
 
+    /// <summary>A client of the racing API with the same token as <paramref name="client"/>.</summary>
+    public static HttpClient SameCaller(this WebApplicationFactory<Program> api, HttpClient client)
+    {
+        var same = api.CreateClient();
+        same.DefaultRequestHeaders.Authorization = client.DefaultRequestHeaders.Authorization;
+        return same;
+    }
+
     private sealed class BeforeSave(Func<Task> action) : SaveChangesInterceptor
     {
         private Func<Task>? _action = action;

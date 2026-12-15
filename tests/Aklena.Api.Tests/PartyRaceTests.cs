@@ -1,7 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
 using Aklena.Api.Tests.Infrastructure;
-using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 
 namespace Aklena.Api.Tests;
@@ -41,7 +40,7 @@ public class PartyRaceTests(ApiFactory factory)
         HttpResponseMessage? first = null;
         using var api = factory.WithBeforeSave(async _ => first = await user.PostAsync(JoinUrl(code), null));
 
-        var second = await SameCaller(api, user).PostAsync(JoinUrl(code), null);
+        var second = await api.SameCaller(user).PostAsync(JoinUrl(code), null);
 
         Assert.Equal(HttpStatusCode.OK, first!.StatusCode);
         Assert.Equal(HttpStatusCode.OK, second.StatusCode);
@@ -58,7 +57,7 @@ public class PartyRaceTests(ApiFactory factory)
         HttpResponseMessage? first = null;
         using var api = factory.WithBeforeSave(async _ => first = await host.PutAsync(CartUrl(code, dishId), null));
 
-        var second = await SameCaller(api, host).PutAsync(CartUrl(code, dishId), null);
+        var second = await api.SameCaller(host).PutAsync(CartUrl(code, dishId), null);
 
         Assert.Equal(HttpStatusCode.NoContent, first!.StatusCode);
         Assert.Equal(HttpStatusCode.NoContent, second.StatusCode);
@@ -77,7 +76,7 @@ public class PartyRaceTests(ApiFactory factory)
         HttpResponseMessage? first = null;
         using var api = factory.WithBeforeSave(async _ => first = await host.DeleteAsync(CartUrl(code, dishId)));
 
-        var second = await SameCaller(api, host).DeleteAsync(CartUrl(code, dishId));
+        var second = await api.SameCaller(host).DeleteAsync(CartUrl(code, dishId));
 
         Assert.Equal(HttpStatusCode.NoContent, first!.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, second.StatusCode);
@@ -112,7 +111,7 @@ public class PartyRaceTests(ApiFactory factory)
         var (thirtieth, thirtyFirst) = (await factory.AddDishAsync(), await factory.AddDishAsync());
         using var api = factory.WithBeforeSave(_ => AddAsync(host, code, thirtieth));
 
-        var second = await SameCaller(api, user).PutAsync(CartUrl(code, thirtyFirst), null);
+        var second = await api.SameCaller(user).PutAsync(CartUrl(code, thirtyFirst), null);
 
         Assert.Equal(HttpStatusCode.BadRequest, second.StatusCode);
     }
@@ -127,7 +126,7 @@ public class PartyRaceTests(ApiFactory factory)
         await AddAsync(host, code, dishB);
         using var api = factory.WithBeforeSave(_ => DecideAsync(host, code, dishA));
 
-        var second = await SameCaller(api, host).PostAsJsonAsync(DecideUrl(code), new { dishId = dishB });
+        var second = await api.SameCaller(host).PostAsJsonAsync(DecideUrl(code), new { dishId = dishB });
 
         Assert.Equal(HttpStatusCode.Conflict, second.StatusCode);
         Assert.Equal([dishA], await MealsAsync(hostId));
@@ -145,7 +144,7 @@ public class PartyRaceTests(ApiFactory factory)
         var (_, user) = await factory.CreateUserClientAsync();
         using var api = factory.WithBeforeSave(_ => DecideAsync(host, code, dishId));
 
-        var join = await SameCaller(api, user).PostAsync(JoinUrl(code), null);
+        var join = await api.SameCaller(user).PostAsync(JoinUrl(code), null);
 
         Assert.Equal(HttpStatusCode.Conflict, join.StatusCode);
         Assert.Equal(1, await ParticipantCountAsync(code));
@@ -161,7 +160,7 @@ public class PartyRaceTests(ApiFactory factory)
         var (userId, user) = await factory.CreateUserClientAsync();
         using var api = factory.WithBeforeSave(_ => JoinUserAsync(user, code));
 
-        await DecideAsync(SameCaller(api, host), code, dishId);
+        await DecideAsync(api.SameCaller(host), code, dishId);
 
         Assert.Equal([dishId], await MealsAsync(hostId));
         Assert.Equal([dishId], await MealsAsync(userId));
@@ -178,7 +177,7 @@ public class PartyRaceTests(ApiFactory factory)
         await JoinUserAsync(user, code);
         using var api = factory.WithBeforeSave(_ => DecideAsync(host, code, decided));
 
-        var add = await SameCaller(api, user).PutAsync(CartUrl(code, late), null);
+        var add = await api.SameCaller(user).PutAsync(CartUrl(code, late), null);
 
         Assert.Equal(HttpStatusCode.Conflict, add.StatusCode);
         Assert.Equal(0, await factory.QueryAsync(db => db.PartyCartItems.CountAsync(c => c.DishId == late)));
@@ -196,7 +195,7 @@ public class PartyRaceTests(ApiFactory factory)
         var (dishA, dishB) = (await factory.AddDishAsync(), await factory.AddDishAsync());
         using var api = factory.WithBeforeSave(_ => AddAsync(host, code, dishA));
 
-        await AddAsync(SameCaller(api, user), code, dishB);
+        await AddAsync(api.SameCaller(user), code, dishB);
 
         Assert.Equal(2, await factory.QueryAsync(db =>
             db.PartyCartItems.CountAsync(c => c.DishId == dishA || c.DishId == dishB)));
@@ -222,7 +221,7 @@ public class PartyRaceTests(ApiFactory factory)
         await LeaveForThreeHoursAsync(code);
         using var api = factory.WithBeforeSave(async _ => Assert.Equal("Ended", await StatusAsync(host, code)));
 
-        Assert.Equal("Ended", await StatusAsync(SameCaller(api, host), code));
+        Assert.Equal("Ended", await StatusAsync(api.SameCaller(host), code));
     }
 
     [Fact]
@@ -233,7 +232,7 @@ public class PartyRaceTests(ApiFactory factory)
         await LeaveForThreeHoursAsync(code);
         using var api = factory.WithBeforeSave(async _ => Assert.Equal("Ended", await StatusAsync(host, code)));
 
-        Assert.NotEqual(code, await StartPartyAsync(SameCaller(api, host)));
+        Assert.NotEqual(code, await StartPartyAsync(api.SameCaller(host)));
     }
 
     private static string JoinUrl(string code) => $"{PartiesUrl}/{code}/join";
@@ -274,14 +273,6 @@ public class PartyRaceTests(ApiFactory factory)
 
     private Task<List<Guid>> MealsAsync(Guid userId) => factory.QueryAsync(db => db.MealLogs
         .Where(m => m.UserId == userId).Select(m => m.DishId).ToListAsync());
-
-    /// <summary>A client of the racing API with the same token as <paramref name="client"/>.</summary>
-    private static HttpClient SameCaller(WebApplicationFactory<Program> api, HttpClient client)
-    {
-        var same = api.CreateClient();
-        same.DefaultRequestHeaders.Authorization = client.DefaultRequestHeaders.Authorization;
-        return same;
-    }
 
     private static async Task<Guid> ParticipantIdAsync(HttpResponseMessage response) =>
         (await response.Content.ReadFromJsonAsync<JoinedParty>())!.ParticipantId;

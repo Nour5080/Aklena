@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using Aklena.Api.Tests.Infrastructure;
 using Aklena.Application.Taste.Dtos;
 using Aklena.Domain.Catalog;
+using Aklena.Domain.Taste;
 using Microsoft.EntityFrameworkCore;
 
 namespace Aklena.Api.Tests;
@@ -135,6 +136,45 @@ public class CartTests(ApiFactory factory)
         });
         await client.PutAsync($"{Url}/{dishId}", null);
         Assert.Equal(2, await InterestAsync(userId, dishId));
+    }
+
+    /// <summary>A double click: both requests read the cart before either saves.</summary>
+    [Fact]
+    public async Task Cart_AddSameDishAtOnce_KeepsOneItem()
+    {
+        var (userId, client) = await factory.CreateUserClientAsync();
+        var dishId = await factory.AddDishAsync();
+        HttpResponseMessage? first = null;
+        using var api = factory.WithBeforeSave(async _ => first = await client.PutAsync($"{Url}/{dishId}", null));
+
+        var second = await api.SameCaller(client).PutAsync($"{Url}/{dishId}", null);
+
+        Assert.Equal(HttpStatusCode.NoContent, first!.StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, second.StatusCode);
+        Assert.Single(await GetCartAsync(client));
+        Assert.Equal(1, await InterestAsync(userId, dishId));
+    }
+
+    /// <summary>Another request stores the interest row first (the same dish added to a party): the item is still saved.</summary>
+    [Fact]
+    public async Task Cart_AddWhileInterestIsStored_SavesTheItem()
+    {
+        var (userId, client) = await factory.CreateUserClientAsync();
+        var dishId = await factory.AddDishAsync();
+        using var api = factory.WithBeforeSave(_ => factory.QueryAsync(db =>
+        {
+            db.DishInterests.Add(new DishInterest
+            {
+                UserId = userId, DishId = dishId, Count = 1, LastCountedAtUtc = DateTime.UtcNow
+            });
+            return db.SaveChangesAsync();
+        }));
+
+        var response = await api.SameCaller(client).PutAsync($"{Url}/{dishId}", null);
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.Single(await GetCartAsync(client));
+        Assert.Equal(1, await InterestAsync(userId, dishId));
     }
 
     [Fact]

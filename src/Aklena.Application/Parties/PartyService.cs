@@ -13,12 +13,10 @@ namespace Aklena.Application.Parties;
 /// <summary>Starting, joining and reading a party (D-56..D-61).</summary>
 public class PartyService(IAppDbContext db, IUserDirectory users, TimeProvider time, IPartyNotifier notifier)
 {
-    private const int MaxAttempts = 15; // enough for a full party (20) acting at once; normally 1 or 2
-
     private DateTime Now => time.GetUtcNow().UtcDateTime;
 
     /// <summary>A new party, or the host's party that is still open (D-57).</summary>
-    public Task<PartyStartResult> StartAsync(Guid hostUserId, CancellationToken ct) => RepeatOnConflictAsync(async () =>
+    public Task<PartyStartResult> StartAsync(Guid hostUserId, CancellationToken ct) => db.RepeatOnConflictAsync(async () =>
     {
         var now = Now;
         var open = await db.Parties
@@ -54,7 +52,7 @@ public class PartyService(IAppDbContext db, IUserDirectory users, TimeProvider t
     }
 
     /// <summary>A user joins with their account (again = same participant); a visitor needs a guest name.</summary>
-    public Task<PartyJoinResult> JoinAsync(string code, Guid? userId, string? guestName, CancellationToken ct) => RepeatOnConflictAsync(async () =>
+    public Task<PartyJoinResult> JoinAsync(string code, Guid? userId, string? guestName, CancellationToken ct) => db.RepeatOnConflictAsync(async () =>
     {
         var party = await FindAsync(code, ct);
         var participant = userId is { } id
@@ -121,7 +119,7 @@ public class PartyService(IAppDbContext db, IUserDirectory users, TimeProvider t
     /// Adds the caller's own line (D-59): a published dish, adding twice is nothing, at most
     /// PartyCartItem.MaxDishes different dishes. A registered user's add counts interest (D-43); a guest's does not.
     /// </summary>
-    public Task AddToCartAsync(string code, PartyCaller caller, Guid dishId, CancellationToken ct) => RepeatOnConflictAsync(async () =>
+    public Task AddToCartAsync(string code, PartyCaller caller, Guid dishId, CancellationToken ct) => db.RepeatOnConflictAsync(async () =>
     {
         var party = await FindAsync(code, ct);
         var me = FindMember(party, caller);
@@ -157,7 +155,7 @@ public class PartyService(IAppDbContext db, IUserDirectory users, TimeProvider t
     });
 
     /// <summary>Removes the caller's own line only; 404 when they have none for this dish.</summary>
-    public Task RemoveFromCartAsync(string code, PartyCaller caller, Guid dishId, CancellationToken ct) => RepeatOnConflictAsync(async () =>
+    public Task RemoveFromCartAsync(string code, PartyCaller caller, Guid dishId, CancellationToken ct) => db.RepeatOnConflictAsync(async () =>
     {
         var party = await FindAsync(code, ct);
         var me = FindMember(party, caller);
@@ -177,7 +175,7 @@ public class PartyService(IAppDbContext db, IUserDirectory users, TimeProvider t
     /// One MealLog (Source Party) for every registered participant; guests get nothing; personal carts stay.
     /// The party becomes Decided and closes. No undo.
     /// </summary>
-    public Task DecideAsync(string code, PartyCaller caller, Guid dishId, CancellationToken ct) => RepeatOnConflictAsync(async () =>
+    public Task DecideAsync(string code, PartyCaller caller, Guid dishId, CancellationToken ct) => db.RepeatOnConflictAsync(async () =>
     {
         var party = await FindHostAsync(code, caller, ct);
         var now = Now;
@@ -210,7 +208,7 @@ public class PartyService(IAppDbContext db, IUserDirectory users, TimeProvider t
     });
 
     /// <summary>The host closes the party without a decision (D-57); nothing is logged.</summary>
-    public Task EndAsync(string code, PartyCaller caller, CancellationToken ct) => RepeatOnConflictAsync(async () =>
+    public Task EndAsync(string code, PartyCaller caller, CancellationToken ct) => db.RepeatOnConflictAsync(async () =>
     {
         var party = await FindHostAsync(code, caller, ct);
         party.End(Now);
@@ -226,35 +224,8 @@ public class PartyService(IAppDbContext db, IUserDirectory users, TimeProvider t
         return party.Id;
     }
 
-    /// <summary>
-    /// When someone else changed the party (or stored the same row) between our read and our save, nothing of ours
-    /// was saved. Read again and repeat, so the normal rules answer on the new data: 409 full or closed, 204
-    /// already added (D-65). A different database problem fails every time and stays a 500.
-    /// </summary>
-    private async Task<T> RepeatOnConflictAsync<T>(Func<Task<T>> change)
-    {
-        for (var attempt = 1; ; attempt++)
-        {
-            try
-            {
-                return await change();
-            }
-            catch (DbUpdateException) when (attempt < MaxAttempts)
-            {
-                db.ChangeTracker.Clear(); // forget the failed change and the old data
-                await Task.Delay(Random.Shared.Next(10 * attempt)); // so the same requests do not clash again
-            }
-        }
-    }
-
-    private Task RepeatOnConflictAsync(Func<Task> change) => RepeatOnConflictAsync(async () =>
-    {
-        await change();
-        return true;
-    });
-
     /// <summary>The party with its participants; a party left for 3 h is closed here (D-61).</summary>
-    private Task<Party> FindAsync(string code, CancellationToken ct) => RepeatOnConflictAsync(async () =>
+    private Task<Party> FindAsync(string code, CancellationToken ct) => db.RepeatOnConflictAsync(async () =>
     {
         var party = await db.Parties.Include(p => p.Participants).SingleOrDefaultAsync(p => p.Code == code, ct);
 

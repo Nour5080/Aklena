@@ -19,6 +19,15 @@
 
 ---
 
+## 2026-12-15 — Personal cart: simultaneous adds
+**Phase / Task:** Phase 4 / Task 4.7 — In Progress (waiting for Nour's demo)
+**Done:** adding the same dish twice at once (a double click) gives 204 and one item instead of a 500, also when a party add stores the interest first. The repeat from D-65 moved out of `PartyService` to `ConflictRetry`, shared by both carts.
+**Files changed:** `src/Aklena.Application/Common/ConflictRetry.cs` (new), `src/Aklena.Application/Taste/CartService.cs`, `src/Aklena.Application/Parties/PartyService.cs`, `src/Aklena.Application/Abstractions/IAppDbContext.cs` (comment), `tests/Aklena.Api.Tests/{CartTests,PartyRaceTests}.cs`, `tests/Aklena.Api.Tests/Infrastructure/RacingSave.cs`, docs.
+**Tests:** 2 new tests red first (500), then green. `dotnet test`: 469 passed (105 domain + 364 API), 0 warnings.
+**New decisions:** none (same approach as D-65).
+**Issues / Blocked:** measured with a temporary test, not fixed: the second of two identical requests at once is a 500 for the first reaction to a dish, the first settings save, "we'll eat it" from the personal cart, and undo. "We'll eat it" logged one meal, not two. Still open from before: two "start party" calls at once (needs a migration) and the 7-day user token in the hub's query string (before Phase 5).
+**Next:** Nour's demo → Phase 4 approval.
+
 ## 2026-12-15 — Party rules under simultaneous requests (D-65)
 **Phase / Task:** Phase 4 / Task 4.7 — In Progress (waiting for Nour's demo)
 **Done:** `Party.Status` and `LastActivityUtc` are a concurrency token, so a save whose party changed since it was read fails. `PartyService` then reads the party again and repeats the change (up to 15 times, with a short random wait), so the normal rules answer: 20 people and 30 dishes at most, one decision, nobody joins or adds after it, and someone who joins during the decision gets the meal. This replaces the three specific catches of the previous entry. A guest name is also checked by the database before saving, because it sees "منى" and "منـى" as the same name and C# does not.

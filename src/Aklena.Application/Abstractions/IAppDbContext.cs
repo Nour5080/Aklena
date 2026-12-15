@@ -23,7 +23,7 @@ public interface IAppDbContext
     DbSet<PartyParticipant> PartyParticipants { get; }
     DbSet<PartyCartItem> PartyCartItems { get; }
 
-    /// <summary>Only to forget a failed change before repeating it on fresh data (PartyService).</summary>
+    /// <summary>Only to forget a failed change before repeating it on fresh data (ConflictRetry).</summary>
     ChangeTracker ChangeTracker { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
