@@ -20,13 +20,13 @@
 ---
 
 ## 2026-12-15 — Fridge improvements
-**Phase / Task:** Improvements: fridge, I.1 to I.4 — In Progress (waiting for Nour: names review, then the button on the dev DB). Phase 4 still waits for its demo.
+**Phase / Task:** Improvements: fridge, I.1 to I.4 — In Progress (names approved by Nour; waiting for the button on the dev DB). Phase 4 still waits for its demo.
 **Done:** found first that the main problem was data: on the dev DB none of the 187 ingredients had an Arabic name, a staple mark or a "counts as". Then: (I.1) an ingredient that counts as a staple is a staple in the fridge % and on the dish page; ids saved in the browser are read as their main ingredient in the list, pick and the shopping list; the four filters sit in one row on wide screens. (I.2) `KnownIngredients`: 187 names with Arabic name, 11 staples, 55 "counts as"; admin button that fills only ingredients nobody edited, creates a missing main, safe to repeat and to press twice at once. (I.3) cards show up to 3 missing ingredients and how many more; "عندك كل المكونات ✓" when nothing is missing. Order still by % (D-49).
 **Files changed:** `src/Aklena.Application/Catalog/{FridgeIds,KnownIngredients,CatalogQueries,IngredientAdminService}.cs`, `Catalog/Dtos/{CatalogDtos,IngredientDtos}.cs`, `Taste/ShoppingListService.cs`, `src/Aklena.Api/Controllers/AdminIngredientsController.cs`, `client/src/pages/{Browse,DishDetails}.tsx`, `client/src/pages/admin/Ingredients.tsx`, `client/src/api/types.ts`, `client/src/styles.css`, tests `{FilterTests,ShoppingListTests,AdminIngredientsTests,KnownIngredientsTests}.cs`, docs.
 **Tests:** written first and red for the missing behavior (5 for I.1, 7 for I.2, 5 for I.3); the others check rules that already held. `dotnet test`: 497 passed (105 domain + 392 API), 0 warnings. `npm run build` + `npm run lint` clean. Browser, test DB with a copy of the dev DB's dishes and ingredients: the button filled 187 of 187 and 0 the second time; "بصل" finds بصل أخضر (nothing before); Shawarma 66 %, Tamiya 50 %, Feteer 50 %. The check also showed that searching "ملح" offered butter (its name said "من غير ملح"): three names shortened.
 **New decisions:** D-66, D-67, D-68 (approved by Nour).
 **Issues / Blocked:** plain "بصل" is offered only after a dish that uses it is published (Koshari, Mulukhiyah are pending): 4 dishes published, 43 waiting. An old saved id is marked "عندي ✓" on the dish page only on that same ingredient.
-**Next:** Nour reviews the Arabic names → presses the button on the dev DB → publishes more dishes. Phase 4 demo.
+**Next:** Nour restarts the API → presses the button on the dev DB → publishes more dishes. Phase 4 demo.
 
 ## 2026-12-15 — Reaction, settings, eat, undo: simultaneous requests
 **Phase / Task:** Phase 4 / Task 4.7 — In Progress (waiting for Nour's demo)

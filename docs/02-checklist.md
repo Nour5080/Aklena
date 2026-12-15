@@ -459,7 +459,7 @@ client/src/               party.ts (guest token per party code); pages/{NewParty
 ### Task I.2: Known ingredients — Completed
 **Files:** `Catalog/{KnownIngredients,IngredientAdminService}.cs`, `AdminIngredientsController.cs`, `client/src/pages/admin/Ingredients.tsx`
 - [x] Tests first (`KnownIngredientsTests`): `KnownList_NamesAreUniqueAndArabic`, `KnownList_MainsAreInTheListAndCountAsNothing`, `FillKnown_FillsUntouched`, `FillKnown_KeepsAdminEdits`, `FillKnown_CreatesMissingMain`, `FillKnown_MainCountsAsAnother_SkipsTheLink`, `FillKnown_Twice_ChangesNothing`, `FillKnown_NotAdmin_IsRefused`; also `FillKnown_IgnoresCase`, `FillKnown_OthersCountAsIt_SkipsTheLink`, `FillKnown_SaysHowManyAreStillUntranslated`, `FillKnown_TwiceAtOnce_CreatesTheMainOnce`
-- [ ] Nour reviews the Arabic names (`KnownIngredients.cs`) before pressing the button
+- [x] Nour reviewed the Arabic names (`KnownIngredients.cs`), 2026-12-15
 - [x] Commit: `feat(catalog): fill known ingredients`
 
 ### Task I.3: Missing ingredients on the card — Completed
