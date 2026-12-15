@@ -1,4 +1,5 @@
 using Aklena.Application.Abstractions;
+using Aklena.Application.Catalog;
 using Aklena.Application.Taste.Dtos;
 using Aklena.Domain.Catalog;
 using Microsoft.EntityFrameworkCore;
@@ -9,8 +10,10 @@ namespace Aklena.Application.Taste;
 public class ShoppingListService(IAppDbContext db)
 {
     /// <summary>Missing first. Only the caller's cart and only published dishes.</summary>
-    public async Task<List<ShoppingItemDto>> GetAsync(Guid userId, IReadOnlySet<int> have, CancellationToken ct)
+    public async Task<List<ShoppingItemDto>> GetAsync(Guid userId, IReadOnlySet<int> haveIds, CancellationToken ct)
     {
+        var have = await FridgeIds.ToMainIdsAsync(db, haveIds, ct);
+
         // Cart order (newest first), then each dish's own ingredient order.
         var rows = await db.CartItems
             .Where(c => c.UserId == userId && c.Dish!.Status == DishStatus.Published)

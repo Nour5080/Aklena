@@ -75,7 +75,7 @@ label input, label select, label textarea { font-weight: 400; }
 /* Browse */
 .browse-head { display: grid; gap: 1rem; margin-bottom: 1.75rem; }
 .search { display: flex; gap: .5rem; }
-.filters { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+.filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: .75rem; }
 
 .dish-grid {
   list-style: none; margin: 0; padding: 0;
@@ -141,8 +141,10 @@ label input, label select, label textarea { font-weight: 400; }
 @media (min-width: 42rem) {
   .form-grid { grid-template-columns: 1fr 1fr; }
   .browse-head { grid-template-columns: 1fr auto; align-items: end; }
-  .browse-head h1 { grid-column: 1 / -1; }
-  .filters { grid-template-columns: 11rem 11rem; }
+  .browse-head > * { grid-column: 1 / -1; }
+  /* The fridge toggle and "pick for me" share the last line. */
+  .browse-head > .check-label { grid-column: 1; align-self: center; }
+  .browse-head > .pick { grid-column: 2; }
   .dish-grid { grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: 2.25rem 1.75rem; }
   .dish-head { grid-template-columns: auto 1fr; align-items: center; gap: 2.5rem; }
 }
@@ -204,7 +206,6 @@ main:has(.undo-bar) { padding-bottom: 7rem; }
 }
 
 /* Users: fridge, shopping list, methods */
-.filters { grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); }
 .fridge { background: var(--enamel); border-radius: .5rem; padding: .75rem 1rem; }
 .fridge summary { cursor: pointer; font-weight: 600; }
 .fridge-body { display: grid; gap: .75rem; margin-top: .75rem; justify-items: start; }

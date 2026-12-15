@@ -56,7 +56,7 @@ export function DishDetails() {
               <li key={index}>
                 <IngredientLabel name={i.name} isArabic={i.nameIsArabic} />
                 {i.quantity && <span className="item-meta">{i.quantity}</span>}
-                {fridge.includes(i.mainId) && <span className="badge badge-have">عندي ✓</span>}
+                {(fridge.includes(i.mainId) || fridge.includes(i.id)) && <span className="badge badge-have">عندي ✓</span>}
                 {i.isStaple && <span className="badge">أساسي</span>}
               </li>
             ))}

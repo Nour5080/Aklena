@@ -272,6 +272,19 @@ public class AdminIngredientsTests(ApiFactory factory)
     }
 
     [Fact]
+    public async Task Details_CountsAsStaple_IsStaple()
+    {
+        var dish = await factory.AddDishAsync();
+        var salt = await AddAsync(null, $"Salt {_tag}", staple: true);
+        var kosherSalt = await AddAsync(null, $"Kosher Salt {_tag}", mainId: salt);
+        await UseIngredientAsync(dish, kosherSalt);
+
+        var details = await factory.CreateClientAs(null).GetFromJsonAsync<DishDetailsDto>($"/api/dishes/{dish}");
+
+        Assert.True(Assert.Single(details!.Ingredients!).IsStaple);
+    }
+
+    [Fact]
     public async Task Details_NoIngredients_IsEmptyList()
     {
         var dish = await factory.AddDishAsync();

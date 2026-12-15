@@ -114,6 +114,53 @@ public class FilterTests(ApiFactory factory)
     }
 
     [Fact]
+    public async Task Fridge_CountsAsStaple_DoesNotCount()
+    {
+        var client = factory.CreateClient();
+        var tag = NewTag();
+        var rice = await AddIngredientAsync(null, $"Rice {tag}");
+        var salt = await AddIngredientAsync(null, $"Salt {tag}", staple: true);
+        var kosherSalt = await AddIngredientAsync(null, $"Kosher Salt {tag}");
+        await CountAsAsync(kosherSalt, salt);
+        var dish = await factory.AddDishAsync(nameEn: tag);
+        await UseAsync(dish, rice, kosherSalt);
+
+        var result = await ListAsync(client, $"search={tag}&have={Have(rice)}");
+
+        Assert.Equal(100, Assert.Single(result.Items).MatchPercent);
+    }
+
+    [Fact]
+    public async Task Fridge_SavedIdNowCountsAsMain_StillMatches()
+    {
+        var client = factory.CreateClient();
+        var tag = NewTag();
+        var onion = await AddIngredientAsync(null, $"Onion {tag}");
+        var redOnions = await AddIngredientAsync(null, $"Red Onions {tag}");
+        var dish = await factory.AddDishAsync(nameEn: tag);
+        await UseAsync(dish, onion);
+        await CountAsAsync(redOnions, onion); // after the visitor saved "Red Onions"
+
+        var result = await ListAsync(client, $"search={tag}&have={Have(redOnions)}");
+
+        Assert.Equal(100, Assert.Single(result.Items).MatchPercent);
+    }
+
+    [Fact]
+    public async Task Pick_SavedIdNowCountsAsMain_StillMatches()
+    {
+        var (_, client) = await factory.CreateUserClientAsync();
+        var tag = NewTag();
+        var onion = await AddIngredientAsync(null, $"Onion {tag}");
+        var redOnions = await AddIngredientAsync(null, $"Red Onions {tag}");
+        var dish = await factory.AddDishAsync(nameEn: tag);
+        await UseAsync(dish, onion);
+        await CountAsAsync(redOnions, onion);
+
+        Assert.Equal(dish, (await PickAsync(client, $"have={Have(redOnions)}")).Id);
+    }
+
+    [Fact]
     public async Task Fridge_NoMatch_IsHidden()
     {
         var client = factory.CreateClient();
@@ -353,6 +400,13 @@ public class FilterTests(ApiFactory factory)
             await db.SaveChangesAsync();
             return ingredient.Id;
         });
+
+    private Task CountAsAsync(int ingredientId, int mainId) => factory.QueryAsync(async db =>
+    {
+        var ingredient = await db.Ingredients.SingleAsync(i => i.Id == ingredientId);
+        ingredient.CountAs(await db.Ingredients.SingleAsync(i => i.Id == mainId));
+        return await db.SaveChangesAsync();
+    });
 
     private Task UseAsync(Guid dishId, params int[] ingredientIds) => factory.QueryAsync(db =>
     {

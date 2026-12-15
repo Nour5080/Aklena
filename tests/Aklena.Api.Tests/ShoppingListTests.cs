@@ -86,6 +86,30 @@ public class ShoppingListTests(ApiFactory factory)
     }
 
     [Fact]
+    public async Task ShoppingList_SavedIdNowCountsAsMain_IsHave()
+    {
+        var (_, client) = await factory.CreateUserClientAsync();
+        var tag = NewTag();
+        var (onion, redOnions) = await factory.QueryAsync(async db =>
+        {
+            var onion = new Ingredient(null, $"Onion {tag}");
+            var redOnions = new Ingredient(null, $"Red Onions {tag}");
+            redOnions.CountAs(onion);
+            db.Ingredients.AddRange(onion, redOnions);
+            await db.SaveChangesAsync();
+            return (onion.Id, redOnions.Id);
+        });
+        var dish = await factory.AddDishAsync(nameEn: tag);
+        await UseAsync(dish, (onion, null));
+        await AddToCartAsync(client, dish);
+
+        var line = Assert.Single(await ListAsync(client, $"have={redOnions}"));
+
+        Assert.Equal(onion, line.IngredientId);
+        Assert.True(line.Have);
+    }
+
+    [Fact]
     public async Task ShoppingList_StaplesNeverMissing()
     {
         var (_, client) = await factory.CreateUserClientAsync();

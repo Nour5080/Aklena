@@ -446,5 +446,32 @@ client/src/               party.ts (guest token per party code); pages/{NewParty
 - [x] Reaction, settings, eat and undo sent twice at once (2026-12-15): `Reaction_TwoAtOnce_KeepsTheLastSaved`, `Settings_TwoAtOnce_KeepsTheLastSaved`, `Eat_TwiceAtOnce_LogsOneMeal`, `Undo_TwiceAtOnce_RestoresTheCartOnce`. All green: 473 (105 domain + 368 API), 0 warnings.
 - [ ] Update `04-worklog.md` + checkboxes → demo to Nour → wait for Phase 5 approval.
 
+# Improvements: fridge — In Progress (approved by Nour 2026-12-15; separate from Phase 4)
+
+**Spec:** `05-fridge-improvements.md`, D-66, D-67, D-68. No migration.
+
+### Task I.1: Fridge matching fixes + filters layout — Completed
+**Files:** `Catalog/{FridgeIds,CatalogQueries}.cs`, `Taste/ShoppingListService.cs`, `client/src/styles.css`, `client/src/pages/DishDetails.tsx`
+- [x] Tests first: `Fridge_CountsAsStaple_DoesNotCount`, `Fridge_SavedIdNowCountsAsMain_StillMatches`, `Pick_SavedIdNowCountsAsMain_StillMatches` (`FilterTests`); `ShoppingList_SavedIdNowCountsAsMain_IsHave` (`ShoppingListTests`); `Details_CountsAsStaple_IsStaple` (`AdminIngredientsTests`)
+- [x] Four filters in one row on wide screens, checked in the browser at 375, 1024 and 1280 px
+- [x] Commit: `fix(fridge): staples and saved ingredients match through the main one`
+
+### Task I.2: Known ingredients — In Progress
+**Files:** `Catalog/{KnownIngredients,IngredientAdminService}.cs`, `AdminIngredientsController.cs`, `client/src/pages/admin/Ingredients.tsx`
+- [ ] Tests first (`KnownIngredientsTests`): `KnownList_NamesAreUniqueAndArabic`, `KnownList_MainsAreInTheListAndCountAsNothing`, `FillKnown_FillsUntouched`, `FillKnown_KeepsAdminEdits`, `FillKnown_CreatesMissingMain`, `FillKnown_MainCountsAsAnother_SkipsTheLink`, `FillKnown_Twice_ChangesNothing`, `FillKnown_NotAdmin_IsRefused`
+- [ ] Nour reviews the Arabic names
+- [ ] Commit: `feat(catalog): fill known ingredients`
+
+### Task I.3: Missing ingredients on the card — Pending
+**Files:** `Catalog/Dtos/CatalogDtos.cs`, `Catalog/CatalogQueries.cs`, `client/src/api/types.ts`, `client/src/pages/Browse.tsx`
+- [ ] Tests first (`FilterTests`): `Fridge_ShowsMissing_InDishOrder`, `Fridge_Missing_AtMost3NamesAndFullCount`, `Fridge_Missing_LeavesOutStaples`, `Fridge_Missing_UsesMainNameOnce`, `Fridge_NothingMissing_IsEmpty`, `List_WithoutHave_HasNoMissing`
+- [ ] Commit: `feat(catalog): show what is missing for a dish`
+
+### Task I.4: Close — Pending
+- [ ] `dotnet test` all green; `npm run build` + `npm run lint` clean; worklog
+- [ ] Nour presses the button on the dev DB, then tries: "بصل" is found, believable %, "ناقصك" on the cards
+
+---
+
 # Phase 5: Deployment — Pending (D-63: its own phase; the host is chosen when it starts)
 - [ ] Choose a free host (D-63, D-64: no cost at all; check free tiers live first), then plan.

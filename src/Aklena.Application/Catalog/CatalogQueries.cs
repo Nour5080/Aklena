@@ -163,7 +163,8 @@ public class CatalogQueries(IAppDbContext db, TasteSignals taste, TimeProvider t
                 i.Ingredient.NameAr ?? i.Ingredient.NameEn!,
                 i.Ingredient.NameAr != null,
                 i.QuantityAr ?? i.QuantityEn,
-                i.Ingredient.IsStaple))
+                i.Ingredient.IsStaple
+                    || (i.Ingredient.MainIngredient != null && i.Ingredient.MainIngredient.IsStaple)))
             .ToListAsync(ct);
         dish = dish with { Ingredients = ingredients };
 
@@ -201,11 +202,19 @@ public class CatalogQueries(IAppDbContext db, TasteSignals taste, TimeProvider t
 
     /// <summary>% per dish (FridgeMatch); dishes without ingredient rows are missing from the result.</summary>
     private async Task<Dictionary<Guid, int?>> FridgePercentsAsync(
-        IQueryable<Dish> dishes, IReadOnlySet<int> have, CancellationToken ct)
+        IQueryable<Dish> dishes, IReadOnlySet<int> haveIds, CancellationToken ct)
     {
+        var have = await FridgeIds.ToMainIdsAsync(db, haveIds, ct);
         var rows = await db.DishIngredients
             .Where(i => dishes.Any(d => d.Id == i.DishId))
-            .Select(i => new { i.DishId, MainId = i.Ingredient!.MainIngredientId ?? i.IngredientId, i.Ingredient.IsStaple })
+            .Select(i => new
+            {
+                i.DishId,
+                MainId = i.Ingredient!.MainIngredientId ?? i.IngredientId,
+                // D-67: a staple itself, or counting as one.
+                IsStaple = i.Ingredient.IsStaple
+                    || (i.Ingredient.MainIngredient != null && i.Ingredient.MainIngredient.IsStaple)
+            })
             .ToListAsync(ct);
 
         return rows
