@@ -5,7 +5,7 @@ public class RateLimitOptions
 {
     public const string Section = "RateLimits";
 
-    /// <summary>Register and login together, per address.</summary>
+    /// <summary>Register, login, change password and log out everywhere together, per address.</summary>
     public int AuthPerMinute { get; set; } = 10;
 
     /// <summary>Joining a party, per address. A whole family can join from one home network.</summary>

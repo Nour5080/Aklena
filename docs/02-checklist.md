@@ -514,7 +514,7 @@ client/src/               party.ts (guest token per party code); pages/{NewParty
 - [x] Photos for the last 7 (D-76)
 - [x] Publish the 7 (on Nour's request)
 
-## Improvements: limits against abuse — Completed (D-72 needs Nour's review)
+## Improvements: limits against abuse — Completed (D-72)
 **Decision:** D-72. No migration, no packages.
 - [x] Body at most 256 KB; a bigger one is a 413 (was about 30 MB)
 - [x] Rate limits: register + login, joining a party, everything else; 429 with `Retry-After`, Arabic message in the client

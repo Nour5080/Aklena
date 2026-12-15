@@ -19,6 +19,15 @@
 
 ---
 
+## 2026-12-16 — The limits against abuse are approved
+**Phase / Task:** Improvements: limits against abuse — Completed.
+**Done:** Nour approved the numbers of D-72 as they are: in a minute, 10 for register and login and 30 for joining a party, per address, and 300 for everything, per person. D-72 and the comment in the code now also say that changing the password and logging out everywhere share the 10: both came later, in the same controller.
+**Files changed:** `src/Aklena.Api/Limits/RateLimitOptions.cs` (a comment), docs.
+**Tests:** no behavior changed. `dotnet test --filter FullyQualifiedName~AbuseLimits`: 14 passed.
+**New decisions:** D-72 (approved by Nour).
+**Issues / Blocked:** none.
+**Next:** Nour's demos: the party (Task 4.7), the fridge (Task I.4) and the look of the client (Task U.4).
+
 ## 2026-12-16 — Faster ingredient list
 **Phase / Task:** Improvements: faster ingredient list — Completed.
 **Done:** `GET /api/ingredients` (the fridge picker) counted the published dishes again for every ingredient, twice. It now counts once for all of them with a `GROUP BY` and joins the result. The answer is the same.
