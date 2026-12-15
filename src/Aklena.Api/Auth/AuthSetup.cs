@@ -128,8 +128,9 @@ public static class AuthSetup
     {
         var userId = context.Principal!.Id();
         var db = context.HttpContext.RequestServices.GetRequiredService<AppDbContext>();
+        // Not cancelled when the browser leaves: it is one row by its key, and JwtBearer logs a cancelled query as an error.
         var stamp = await db.Users.Where(u => u.Id == userId).Select(u => u.SecurityStamp)
-            .SingleOrDefaultAsync(context.HttpContext.RequestAborted);
+            .SingleOrDefaultAsync(CancellationToken.None);
 
         if (stamp is null || context.Principal!.FindFirst(JwtTokenService.StampClaim)?.Value != JwtTokenService.HashOf(stamp))
             context.Fail("The token was cancelled.");
