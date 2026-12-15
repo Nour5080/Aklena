@@ -118,7 +118,7 @@ button.wheel-arrow:hover:not(:disabled) { background: rgb(255 255 255 / .16); }
 .missing { font-size: .95rem; line-height: 1.5; color: var(--tomato-dark); overflow-wrap: anywhere; }
 
 @media (min-width: 64rem) {
-  .browse { grid-template-columns: 18.5rem minmax(0, 1fr); gap: 1rem 2.25rem; align-items: start; padding-top: .5rem; }
+  .browse { grid-template: auto auto 1fr / 18.5rem minmax(0, 1fr); gap: 1rem 2.25rem; align-items: start; padding-top: .5rem; }
   .browse-side { grid-area: 1 / 1 / span 3; gap: 1.1rem; background: var(--enamel); border-top: 6px solid var(--rim); border-radius: 1rem; padding: 1.4rem 1.25rem; }
   .browse-title, .browse-search, .browse-list { grid-column: 2; }
   .browse-list { grid-row: 3; }
