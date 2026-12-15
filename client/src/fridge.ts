@@ -1,5 +1,7 @@
 // "What I have in the fridge" (D-49): main ingredient ids kept in this browser only, no account needed.
-// The browse page also puts them in the address (`have=1,2,3`) while the fridge filter is on.
+// The dish list also puts them in the address (`have=1,2,3`) while the fridge filter is on.
+
+import type { DishIngredient } from './api/types'
 
 const storageKey = 'aklena.fridge'
 
@@ -34,4 +36,16 @@ export function fromHave(have: string | null): number[] {
 function cleanIds(values: unknown[]): number[] {
   const ids = values.filter((v): v is number => typeof v === 'number' && Number.isInteger(v) && v > 0)
   return [...new Set(ids)].slice(0, maxFridgeItems)
+}
+
+export type Need = DishIngredient & { have: boolean }
+
+/** What a dish needs beyond the basics (salt, water…), one line per main ingredient, marked with what is at home. */
+export function needsOf(ingredients: DishIngredient[], fridge: number[]): Need[] {
+  const seen = new Set<number>()
+  return ingredients.flatMap((i) => {
+    if (i.isStaple || seen.has(i.mainId)) return []
+    seen.add(i.mainId)
+    return [{ ...i, have: fridge.includes(i.mainId) || fridge.includes(i.id) }]
+  })
 }

@@ -2,6 +2,8 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { errorMessage } from '../api/client'
 import type { MealLog, PagedResult } from '../api/types'
 import { useApi } from '../api/useApi'
+import { DishImage } from '../components/DishImage'
+import { EmptyState } from '../components/EmptyState'
 import { ErrorMessage, Loading } from '../components/Message'
 import { Pager } from '../components/Pager'
 import { dateTimeLabel, mealSourceLabels } from '../labels'
@@ -18,21 +20,27 @@ export function History() {
 
   return (
     <>
-      <h1>أكلت إيه</h1>
+      <header className="page-title"><h1>أكلت إيه</h1></header>
       {meals.loading && <Loading />}
       {meals.error !== undefined && <ErrorMessage onRetry={meals.reload}>{errorMessage(meals.error)}</ErrorMessage>}
       {meals.data?.items.length === 0 && (
-        <p className="message">لسه مسجلتش أي أكلة. لما تدوس "هناكله" في السلة، هتظهر هنا.</p>
+        <EmptyState title="لسه مسجلتش أي أكلة">
+          <p className="hint">لما تدوس "هناكله" في السلة، هتظهر هنا.</p>
+          <Link to="/dishes" className="button primary">دوّر على طبق</Link>
+        </EmptyState>
       )}
       {meals.data && meals.data.items.length > 0 && (
         <>
-          <ul className="item-list">
+          <ul className="meals">
             {meals.data.items.map((meal) => (
               <li key={meal.id}>
-                <Link to={`/dishes/${meal.dishId}`}>{meal.dishNameAr}</Link>
-                <span className="item-meta">
-                  <time dateTime={meal.eatenAtUtc}>{dateTimeLabel(meal.eatenAtUtc)}</time> · {mealSourceLabels[meal.source]}
-                </span>
+                <Link to={`/dishes/${meal.dishId}`}>
+                  <DishImage url={meal.imageUrl} name={meal.dishNameAr} />
+                  <span className="item-name">{meal.dishNameAr}</span>
+                  <span className="hint">
+                    <time dateTime={meal.eatenAtUtc}>{dateTimeLabel(meal.eatenAtUtc)}</time>، {mealSourceLabels[meal.source]}
+                  </span>
+                </Link>
               </li>
             ))}
           </ul>

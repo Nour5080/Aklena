@@ -4,6 +4,7 @@ import { api, errorMessage } from '../../api/client'
 import type { AdminDish, AdminDishIngredient, AdminIngredient, Cuisine, Effort } from '../../api/types'
 import { useApi } from '../../api/useApi'
 import { IngredientName, IngredientSearch } from '../../components/IngredientSearch'
+import { Icon } from '../../components/Icon'
 import { ErrorMessage, Loading } from '../../components/Message'
 import { effortLabels, statusLabels } from '../../labels'
 
@@ -104,7 +105,7 @@ function DishForm({ dish, cuisines }: { dish?: AdminDish; cuisines: Cuisine[] })
     <form className="panel panel-wide" onSubmit={submit}>
       <header>
         <h1>{dish ? dish.nameAr ?? dish.nameEn : 'طبق جديد'}</h1>
-        <p>{dish ? statusLabels[dish.status] : 'الطبق اللي بتضيفه بنفسك بيتنشر على طول.'}</p>
+        <p className="hint">{dish ? statusLabels[dish.status] : 'الطبق اللي بتضيفه بنفسك بيتنشر على طول.'}</p>
       </header>
 
       <div className="form-grid">
@@ -283,8 +284,8 @@ function IngredientsForm({ dishId, initial }: { dishId: string; initial: AdminDi
               onChange={(e) => update(row.key, { quantityAr: e.target.value })}
             />
             <div className="item-actions">
-              <button type="button" aria-label="لفوق" disabled={index === 0} onClick={() => move(index, -1)}>↑</button>
-              <button type="button" aria-label="لتحت" disabled={index === rows.length - 1} onClick={() => move(index, 1)}>↓</button>
+              <button type="button" aria-label="لفوق" disabled={index === 0} onClick={() => move(index, -1)}><Icon name="up" /></button>
+              <button type="button" aria-label="لتحت" disabled={index === rows.length - 1} onClick={() => move(index, 1)}><Icon name="down" /></button>
               <button
                 type="button"
                 className="danger"
@@ -294,7 +295,7 @@ function IngredientsForm({ dishId, initial }: { dishId: string; initial: AdminDi
                   setRows(rows.filter((r) => r.key !== row.key))
                 }}
               >
-                ✕
+                <Icon name="close" />
               </button>
             </div>
           </li>

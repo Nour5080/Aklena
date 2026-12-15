@@ -78,7 +78,7 @@ export type CartItem = { dishId: string; nameAr: string; imageUrl: string | null
 export type EatResult = { mealLogId: string; undoUntilUtc: string }
 
 export type MealLogSource = 'Cart' | 'Party'
-export type MealLog = { id: string; dishId: string; dishNameAr: string; eatenAtUtc: string; source: MealLogSource }
+export type MealLog = { id: string; dishId: string; dishNameAr: string; imageUrl: string | null; eatenAtUtc: string; source: MealLogSource }
 
 export type Settings = { cooldownDays: number }
 

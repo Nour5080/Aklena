@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { api, errorMessage } from '../api/client'
+import tray from '../assets/tray.webp'
 import { ErrorMessage } from '../components/Message'
 
 export function NewParty() {
@@ -22,14 +23,15 @@ export function NewParty() {
   }
 
   return (
-    <div className="panel">
+    <div className="panel party-door">
+      <img src={tray} alt="" width={220} height={220} />
       <h1>لمّة</h1>
       <p>
         ابدأ لمّة وابعت اللينك لصحابك. كل واحد يختار الأكلات اللي نفسه فيها،
         وإنت تقرر هتاكلوا إيه. اللي ملوش حساب يقدر يدخل باسمه بس.
       </p>
       {error && <ErrorMessage>{error}</ErrorMessage>}
-      <button type="button" className="primary" disabled={busy} onClick={start}>
+      <button type="button" className="hot" disabled={busy} onClick={start}>
         {busy ? 'بنجهّز اللمّة…' : 'ابدأ لمّة'}
       </button>
     </div>

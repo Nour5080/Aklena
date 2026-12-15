@@ -3,7 +3,10 @@ import { Link } from 'react-router-dom'
 import { api, errorMessage } from '../api/client'
 import type { CartItem, EatResult } from '../api/types'
 import { useApi } from '../api/useApi'
+import { useCart } from '../cart/CartContext'
 import { DishImage } from '../components/DishImage'
+import { EmptyState } from '../components/EmptyState'
+import { Icon } from '../components/Icon'
 import { ErrorMessage, Loading } from '../components/Message'
 import { ShoppingList } from '../components/ShoppingList'
 
@@ -17,6 +20,7 @@ type Undo = { meal: EatResult; dishName: string; deadline: number }
 
 export function Cart() {
   const cart = useApi<CartItem[]>('/api/cart')
+  const { refresh } = useCart() // the number in the header
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string>()
   const [notice, setNotice] = useState<string>()
@@ -33,6 +37,7 @@ export function Cart() {
       setError(errorMessage(e, special))
     } finally {
       setBusy(false)
+      refresh()
     }
   }
 
@@ -63,32 +68,35 @@ export function Cart() {
 
   return (
     <>
-      <h1>السلة</h1>
+      <h1 className="cloth-title">السلة</h1>
       {notice && <p className="message message-ok" role="status">{notice}</p>}
       {error && <ErrorMessage>{error}</ErrorMessage>}
 
       {cart.loading && <Loading />}
       {cart.error !== undefined && <ErrorMessage onRetry={cart.reload}>{errorMessage(cart.error)}</ErrorMessage>}
       {cart.data?.length === 0 && (
-        <p className="message">السلة فاضية. <Link to="/">دوّر على طبق</Link> وحطه فيها.</p>
+        <EmptyState title="السلة فاضية">
+          <Link to="/dishes" className="button primary">دوّر على طبق</Link>
+        </EmptyState>
       )}
       {cart.data && cart.data.length > 0 && (
-        <ul className="item-list">
-          {cart.data.map((item) => (
-            <li key={item.dishId}>
-              <DishImage url={item.imageUrl} name={item.nameAr} />
-              <Link to={`/dishes/${item.dishId}`}>{item.nameAr}</Link>
-              <div className="item-actions">
-                <button type="button" disabled={busy} onClick={() => remove(item)}>شيله</button>
-                <button type="button" className="primary" disabled={busy} onClick={() => eat(item)}>هناكله</button>
-              </div>
-            </li>
-          ))}
-        </ul>
+        <div className="cart-page">
+          <ul className="cart-items">
+            {cart.data.map((item) => (
+              <li key={item.dishId}>
+                <DishImage url={item.imageUrl} name={item.nameAr} />
+                <Link to={`/dishes/${item.dishId}`} className="item-name">{item.nameAr}</Link>
+                <div className="item-actions">
+                  <button type="button" className="hot" disabled={busy} onClick={() => eat(item)}>هناكله</button>
+                  <button type="button" disabled={busy} onClick={() => remove(item)}>شيله</button>
+                </div>
+              </li>
+            ))}
+          </ul>
+          {/* The key changes with the cart, so the list loads again after remove / eat. */}
+          <ShoppingList key={cart.data.map((i) => i.dishId).join(',')} />
+        </div>
       )}
-
-      {/* The key changes with the cart, so the list loads again after remove / eat. */}
-      {cart.data && cart.data.length > 0 && <ShoppingList key={cart.data.map((i) => i.dishId).join(',')} />}
 
       {undo && (
         <UndoBar
@@ -125,7 +133,7 @@ function UndoBar({ dishName, deadline, busy, onUndo, onExpire }: UndoBarProps) {
     <div className="undo-bar" role="status">
       <p>سجّلنا إنكم هتاكلوا {dishName}، وفضّينا السلة.</p>
       <button type="button" disabled={busy || secondsLeft === 0} onClick={onUndo}>
-        تراجع ({secondsLeft})
+        <Icon name="undo" /> تراجع ({secondsLeft})
       </button>
     </div>
   )

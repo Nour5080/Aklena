@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { api, errorMessage } from '../api/client'
 import { useAuth } from '../auth/AuthContext'
+import { AccountPage } from '../components/AccountPage'
 import { ErrorMessage } from '../components/Message'
 
 export function Register() {
@@ -28,26 +29,28 @@ export function Register() {
   }
 
   return (
-    <form className="panel" onSubmit={submit}>
-      <h1>حساب جديد</h1>
-      {error && <ErrorMessage>{error}</ErrorMessage>}
-      <label>
-        اسمك
-        <input required autoComplete="name" maxLength={100}
-          value={displayName} onChange={(e) => setDisplayName(e.target.value)} />
-      </label>
-      <label>
-        الإيميل
-        <input type="email" dir="ltr" required autoComplete="email" maxLength={256}
-          value={email} onChange={(e) => setEmail(e.target.value)} />
-      </label>
-      <label>
-        الباسورد (8 حروف على الأقل)
-        <input type="password" dir="ltr" required autoComplete="new-password" minLength={8} maxLength={128}
-          value={password} onChange={(e) => setPassword(e.target.value)} />
-      </label>
-      <button type="submit" className="primary" disabled={busy}>{busy ? 'بنعمل الحساب…' : 'اعمل الحساب'}</button>
-      <p>عندك حساب؟ <Link to="/login">سجّل دخولك</Link></p>
-    </form>
+    <AccountPage>
+      <form className="panel" onSubmit={submit}>
+        <h1>حساب جديد</h1>
+        {error && <ErrorMessage>{error}</ErrorMessage>}
+        <label>
+          اسمك
+          <input required autoComplete="name" maxLength={100}
+            value={displayName} onChange={(e) => setDisplayName(e.target.value)} />
+        </label>
+        <label>
+          الإيميل
+          <input type="email" dir="ltr" required autoComplete="email" maxLength={256}
+            value={email} onChange={(e) => setEmail(e.target.value)} />
+        </label>
+        <label>
+          الباسورد (8 حروف على الأقل)
+          <input type="password" dir="ltr" required autoComplete="new-password" minLength={8} maxLength={128}
+            value={password} onChange={(e) => setPassword(e.target.value)} />
+        </label>
+        <button type="submit" className="primary" disabled={busy}>{busy ? 'بنعمل الحساب…' : 'اعمل الحساب'}</button>
+        <p>عندك حساب؟ <Link to="/login">سجّل دخولك</Link></p>
+      </form>
+    </AccountPage>
   )
 }

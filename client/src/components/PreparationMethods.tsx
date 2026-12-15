@@ -13,6 +13,7 @@ export function PreparationMethods({ dishId }: { dishId: string }) {
   const methods = useApi<PreparationMethod[]>(`/api/dishes/${dishId}/methods`)
   const [error, setError] = useState<string>()
   const [busy, setBusy] = useState(false)
+  const [writing, setWriting] = useState(false)
 
   async function remove(method: PreparationMethod) {
     if (!window.confirm('تمسح الطريقة دي؟')) return
@@ -57,7 +58,9 @@ export function PreparationMethods({ dishId }: { dishId: string }) {
       {role === null ? (
         <p className="taste-login"><Link to="/login">سجّل دخول</Link> عشان تشارك طريقتك</p>
       ) : (
-        <MethodForm dishId={dishId} onSent={methods.reload} />
+        writing
+          ? <MethodForm dishId={dishId} onSent={methods.reload} />
+          : <button type="button" onClick={() => setWriting(true)}>شارك طريقتك</button>
       )}
     </section>
   )
@@ -91,7 +94,7 @@ function MethodForm({ dishId, onSent }: { dishId: string; onSent: () => void }) 
   }
 
   return (
-    <form className="method-form" onSubmit={(e) => void submit(e)}>
+    <form className="panel method-form" onSubmit={(e) => void submit(e)}>
       <h3>شارك طريقتك</h3>
       <label>
         العنوان

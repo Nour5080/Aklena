@@ -38,8 +38,10 @@ export function Ingredients() {
         <h1>المكونات</h1>
       </div>
 
-      <FillKnown onFilled={ingredients.reload} />
-      <AddIngredient onAdded={ingredients.reload} />
+      <div className="admin-columns">
+        <FillKnown onFilled={ingredients.reload} />
+        <AddIngredient onAdded={ingredients.reload} />
+      </div>
 
       <form className="search" onSubmit={submitSearch}>
         <input
@@ -104,7 +106,7 @@ function FillKnown({ onFilled }: { onFilled: () => void }) {
   }
 
   return (
-    <section className="ingredient-add">
+    <section className="panel">
       <h2>املّي المكونات المعروفة</h2>
       <p className="hint">
         بيحط الاسم العربي و"أساسي" و"بيتحسب كـ" للمكونات اللي لسه ما اتعدلتش. تعديلاتك مش بتتغير. شغّله تاني بعد كل استيراد.
@@ -112,7 +114,7 @@ function FillKnown({ onFilled }: { onFilled: () => void }) {
       {error && <ErrorMessage>{error}</ErrorMessage>}
       {result && (
         <p className="message message-ok" role="status">
-          اتملّى: {result.filled} · لسه من غير عربي: {result.untranslated}
+          اتملّى: {result.filled}، لسه من غير عربي: {result.untranslated}
         </p>
       )}
       <button type="button" className="primary" disabled={busy} onClick={() => void run()}>
@@ -151,7 +153,7 @@ function AddIngredient({ onAdded }: { onAdded: () => void }) {
   }
 
   return (
-    <form className="ingredient-add" onSubmit={submit}>
+    <form className="panel" onSubmit={submit}>
       <h2>إضافة مكوّن</h2>
       <div className="ingredient-fields">
         <label>الاسم بالعربي<input maxLength={100} value={nameAr} onChange={(e) => setNameAr(e.target.value)} /></label>

@@ -4,8 +4,13 @@ import { ApiError, api, errorMessage } from '../api/client'
 import type { DishSummary, PagedResult, Party, PartyCartItem } from '../api/types'
 import { useAuth } from '../auth/AuthContext'
 import { getToken } from '../auth/session'
+import { Dialog } from '../components/Dialog'
 import { DishImage } from '../components/DishImage'
+import { EmptyState } from '../components/EmptyState'
+import { Icon } from '../components/Icon'
 import { ErrorMessage, Loading } from '../components/Message'
+import { PartyTray } from '../components/PartyTray'
+import { nameFit } from '../fit'
 import { forgetGuestToken, partyToken, usePartyHub } from '../party'
 import { JoinParty } from './JoinParty'
 
@@ -51,20 +56,28 @@ export function PartyRoom() {
   if (current.party) return <Room party={current.party} token={token} reload={reload} />
   if (current.error === undefined) return <Loading />
   if (loggedIn && status === 404) {
-    return <p className="message">اللمّة دي مش موجودة. <Link to="/">ارجع للأطباق</Link></p>
+    return <EmptyState title="اللمّة دي مش موجودة."><Link to="/" className="button primary">ارجع للرئيسية</Link></EmptyState>
   }
   return <ErrorMessage onRetry={reload}>{errorMessage(current.error, { 401: 'مش قادرين نتأكد إنك في اللمّة. سجّل دخولك تاني.' })}</ErrorMessage>
 }
 
 type RoomProps = { party: Party; token: string; reload: () => void }
+type Ask = 'decide' | 'end' | 'add'
 
 function Room({ party, token, reload }: RoomProps) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string>()
   const [copied, setCopied] = useState(false)
-  const open = party.status === 'Open'
+  const [selectedId, setSelectedId] = useState<string>()
+  const [ask, setAsk] = useState<Ask>() // which dialog is open
   const link = `${window.location.origin}/party/${party.code}`
   const names = new Map(party.participants.map((p) => [p.id, p.name]))
+  const hostName = party.participants.find((p) => p.isHost)?.name
+
+  // Most wanted first. The chosen plate may be gone after a live update, so fall back to the first.
+  const dishes = party.cart.toSorted((a, b) => b.count - a.count)
+  const selected = dishes.find((d) => d.dishId === selectedId) ?? dishes[0]
+  const closeDialog = () => setAsk(undefined)
 
   /** One write at a time. Whatever the answer, we reload so the screen matches the server. */
   async function run(request: () => Promise<void>, special: Record<number, string> = {}) {
@@ -92,19 +105,15 @@ function Room({ party, token, reload }: RoomProps) {
   const add = (dishId: string) => write('PUT', dishId)
   const removeMine = (dishId: string) => write('DELETE', dishId, { 404: 'اختيارك ده اتشال قبل كده.' })
 
-  function decide(item: PartyCartItem) {
-    if (!window.confirm(`متأكد؟ هيتسجّل إنكم أكلتوا ${item.nameAr}. مفيش تراجع.`)) return
+  const decide = (item: PartyCartItem) =>
     run(async () => {
       await api(`/api/parties/${party.code}/decide`, { method: 'POST', body: { dishId: item.dishId }, token })
     }, { 400: 'الطبق ده مش في سلة اللمّة.', 403: 'ده لصاحب اللمّة بس.', 409: 'اللمّة خلصت.' })
-  }
 
-  function end() {
-    if (!window.confirm('متأكد إنك عايز تخلّص اللمّة؟')) return
+  const end = () =>
     run(async () => {
       await api(`/api/parties/${party.code}/end`, { method: 'POST', token })
     }, { 403: 'ده لصاحب اللمّة بس.', 409: 'اللمّة خلصت.' })
-  }
 
   async function copy() {
     try {
@@ -116,81 +125,129 @@ function Room({ party, token, reload }: RoomProps) {
     }
   }
 
+  if (party.status === 'Decided') return <Decided party={party} />
+  if (party.status === 'Ended') {
+    return (
+      <EmptyState title="اللمّة خلصت">
+        <p className="hint">ما اخترتوش طبق المرة دي.</p>
+        {party.isHost && <Link to="/party/new" className="button primary">ابدأ لمّة جديدة</Link>}
+        <Link to="/" className="button">ارجع للرئيسية</Link>
+      </EmptyState>
+    )
+  }
+
   return (
-    <>
-      <h1>لمّة</h1>
-      {error && <ErrorMessage>{error}</ErrorMessage>}
+    <div className="party">
+      <PartyTray
+        dishes={dishes} selected={selected} participants={party.participants} myId={party.myParticipantId}
+        onSelect={setSelectedId}
+      />
 
-      {party.status === 'Decided' && party.decidedDish && (
-        <div className="party-banner" role="status">
-          <DishImage url={party.decidedDish.imageUrl} name={party.decidedDish.nameAr} />
-          <h2>هناكل: {party.decidedDish.nameAr}</h2>
-        </div>
-      )}
-      {party.status === 'Decided' && !party.decidedDish && <p className="party-banner" role="status">اللمّة اتحسمت.</p>}
-      {party.status === 'Ended' && <p className="party-banner" role="status">اللمّة خلصت</p>}
+      <section className="panel party-panel">
+        <header className="party-head">
+          <h1>{party.isHost ? 'لمّة' : `لمّة ${hostName ?? ''}`}</h1>
+          <button type="button" onClick={() => void copy()}>
+            <Icon name={copied ? 'check' : 'link'} /> {copied ? 'اتنسخ' : 'انسخ اللينك'}
+          </button>
+        </header>
+        <input readOnly dir="ltr" aria-label="لينك اللمّة" value={link} onFocus={(e) => e.target.select()} />
+        {error && <ErrorMessage>{error}</ErrorMessage>}
 
-      {open && (
-        <div className="party-share">
-          <input readOnly dir="ltr" aria-label="لينك اللمّة" value={link} onFocus={(e) => e.target.select()} />
-          <button type="button" onClick={copy}>{copied ? 'اتنسخ' : 'انسخ اللينك'}</button>
-        </div>
-      )}
-
-      <section className="party-section">
-        <h2>اللي في اللمّة ({party.participants.length})</h2>
-        <ul className="chips">
-          {party.participants.map((p) => (
-            <li key={p.id} className="chip">
-              {p.name}
-              {p.id === party.myParticipantId && ' (إنت)'}
-              {p.isHost && <span className="badge">صاحب اللمّة</span>}
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section className="party-section">
-        <h2>السلة</h2>
-        {party.cart.length === 0 ? (
-          <p className="hint">لسه محدش اختار حاجة.</p>
+        {!selected ? (
+          <p className="hint">لسه محدش اختار حاجة. ضيف أول طبق.</p>
         ) : (
-          <ul className="item-list">
-            {party.cart.map((item) => (
-              <li key={item.dishId}>
-                <DishImage url={item.imageUrl} name={item.nameAr} />
-                <div className="party-line">
-                  <Link to={`/dishes/${item.dishId}`}>{item.nameAr}</Link>
-                  <span className="item-meta-text">
-                    {item.count} · {item.addedBy.map((id) => names.get(id) ?? '؟').join('، ')}
-                  </span>
-                </div>
-                {open && (
-                  <div className="item-actions">
-                    {item.addedByMe ? (
-                      <button type="button" disabled={busy} onClick={() => removeMine(item.dishId)}>شيل اختياري</button>
-                    ) : (
-                      <button type="button" disabled={busy} onClick={() => add(item.dishId)}>وأنا كمان</button>
-                    )}
-                    {party.isHost && (
-                      <button type="button" className="primary" disabled={busy} onClick={() => decide(item)}>هناكل ده</button>
-                    )}
-                  </div>
-                )}
-              </li>
-            ))}
-          </ul>
+          <>
+            <ul className="party-dishes" aria-label="الأطباق المختارة">
+              {dishes.map((item) => (
+                <li key={item.dishId}>
+                  <button type="button" className="bare" aria-pressed={item === selected} onClick={() => setSelectedId(item.dishId)}>
+                    <DishImage url={item.imageUrl} name={item.nameAr} />
+                    <span className="item-name">{item.nameAr}</span>
+                    <span className="party-count" aria-label={`${item.count} عايزينه`}>{item.count}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <div className="party-selected">
+              <h2>{selected.nameAr}</h2>
+              <p className="hint">
+                {selected.count} من {party.participants.length} عايزين الطبق ده:{' '}
+                {selected.addedBy.map((id) => (id === party.myParticipantId ? 'إنت' : names.get(id) ?? '؟')).join('، ')}
+              </p>
+              <Link to={`/dishes/${selected.dishId}`} className="text-link">المكونات والطريقة</Link>
+            </div>
+            <div className="party-actions">
+              {selected.addedByMe ? (
+                <button type="button" disabled={busy} onClick={() => removeMine(selected.dishId)}>شيل اختياري</button>
+              ) : (
+                <button type="button" className={party.isHost ? '' : 'primary'} disabled={busy} onClick={() => add(selected.dishId)}>وأنا كمان</button>
+              )}
+              {party.isHost && (
+                <button type="button" className="hot" disabled={busy} onClick={() => setAsk('decide')}>هناكل ده</button>
+              )}
+            </div>
+          </>
         )}
+
+        <div className="party-actions">
+          <button type="button" className={selected ? 'quiet' : 'primary'} onClick={() => setAsk('add')}><Icon name="plus" /> ضيف طبق</button>
+          {party.isHost && <button type="button" className="danger" disabled={busy} onClick={() => setAsk('end')}>خلّص اللمّة</button>}
+        </div>
+        {!party.isHost && <p className="hint">صاحب اللمّة هو اللي بيقرر. لما يختار، هيظهر هنا.</p>}
       </section>
 
-      {open && <AddDish cart={party.cart} busy={busy} onAdd={add} />}
-
-      {open && party.isHost && (
-        <div className="actions">
-          <button type="button" className="danger" disabled={busy} onClick={end}>خلّص اللمّة</button>
-        </div>
+      {ask === 'add' && (
+        <Dialog label="ضيف طبق" onClose={closeDialog}>
+          <AddDish
+            cart={party.cart} busy={busy}
+            // The dialog closes first, so an error from the server is not hidden behind it.
+            onAdd={(dishId) => { closeDialog(); setSelectedId(dishId); void add(dishId) }}
+          />
+          <button type="button" onClick={closeDialog}>ارجع للّمة</button>
+        </Dialog>
       )}
-    </>
+      {ask === 'decide' && selected && (
+        <Dialog label="متأكد؟" onClose={closeDialog}>
+          <h2>متأكد؟</h2>
+          <p>هيتسجّل إنكم أكلتوا {selected.nameAr}. مفيش تراجع.</p>
+          {/* First, so it gets the focus: pressing Enter twice does not decide. */}
+          <button type="button" onClick={closeDialog}>لسه بنفكر</button>
+          <button type="button" className="hot" onClick={() => { closeDialog(); void decide(selected) }}>أيوه، هناكل {selected.nameAr}</button>
+        </Dialog>
+      )}
+      {ask === 'end' && (
+        <Dialog label="تخلّص اللمّة؟" onClose={closeDialog}>
+          <h2>تخلّص اللمّة؟</h2>
+          <p>اللمّة هتقفل عند الكل من غير ما تختاروا طبق.</p>
+          <button type="button" className="primary" onClick={closeDialog}>كمّل اللمّة</button>
+          <button type="button" className="danger" onClick={() => { closeDialog(); void end() }}>خلّص اللمّة</button>
+        </Dialog>
+      )}
+    </div>
+  )
+}
+
+/** The whole screen says what was chosen. */
+function Decided({ party }: { party: Party }) {
+  const dish = party.decidedDish
+  const isGuest = party.participants.find((p) => p.id === party.myParticipantId)?.isGuest
+  const people = party.participants.map((p) => (p.id === party.myParticipantId ? 'إنت' : p.name)).join('، ')
+
+  return (
+    <section className="decided" role="status">
+      <h1>اللمّة اتحسمت</h1>
+      {dish && (
+        <>
+          <p className="decided-name" style={nameFit(`هناكل ${dish.nameAr}`)}>هناكل {dish.nameAr}</p>
+          <DishImage url={dish.imageUrl} name={dish.nameAr} />
+        </>
+      )}
+      <p>{people}</p>
+      <div className="decided-actions">
+        {!isGuest && <Link to="/history" className="button">شوف أكلت إيه</Link>}
+        {dish && <Link to={`/dishes/${dish.dishId}`} className="button on-blue">افتح الطريقة</Link>}
+      </div>
+    </section>
   )
 }
 
@@ -224,7 +281,7 @@ function AddDish({ cart, busy, onAdd }: { cart: PartyCartItem[]; busy: boolean; 
   const mine = new Set(cart.filter((i) => i.addedByMe).map((i) => i.dishId))
 
   return (
-    <section className="party-section">
+    <>
       <h2>ضيف طبق</h2>
       <input
         type="search"
@@ -237,20 +294,18 @@ function AddDish({ cart, busy, onAdd }: { cart: PartyCartItem[]; busy: boolean; 
       {shown?.error && <ErrorMessage>{shown.error}</ErrorMessage>}
       {shown?.items?.length === 0 && <p className="hint">مفيش أطباق بالاسم ده.</p>}
       {shown?.items && shown.items.length > 0 && (
-        <ul className="item-list">
+        <ul className="add-results">
           {shown.items.map((dish) => (
             <li key={dish.id}>
               <DishImage url={dish.imageUrl} name={dish.nameAr} />
-              <Link to={`/dishes/${dish.id}`}>{dish.nameAr}</Link>
-              <div className="item-actions">
-                <button type="button" disabled={busy || mine.has(dish.id)} onClick={() => onAdd(dish.id)}>
-                  {mine.has(dish.id) ? 'مضاف' : 'ضيف'}
-                </button>
-              </div>
+              <span className="item-name">{dish.nameAr}</span>
+              <button type="button" className="primary" disabled={busy || mine.has(dish.id)} onClick={() => onAdd(dish.id)}>
+                {mine.has(dish.id) ? 'مضاف' : 'ضيف'}
+              </button>
             </li>
           ))}
         </ul>
       )}
-    </section>
+    </>
   )
 }

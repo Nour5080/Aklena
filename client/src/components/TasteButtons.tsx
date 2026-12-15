@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { api, errorMessage } from '../api/client'
 import { useAuth } from '../auth/AuthContext'
+import { useCart } from '../cart/CartContext'
+import { Icon } from './Icon'
 
 type Props = { dishId: string; myLiked: boolean | null; inCart: boolean }
 
@@ -9,6 +11,7 @@ type Props = { dishId: string; myLiked: boolean | null; inCart: boolean }
 export function TasteButtons({ dishId, myLiked, inCart }: Props) {
   const { role } = useAuth()
   const location = useLocation()
+  const { refresh } = useCart()
   // Starts from what the server sent, then follows the user's clicks.
   const [liked, setLiked] = useState(myLiked)
   const [carted, setCarted] = useState(inCart)
@@ -46,22 +49,22 @@ export function TasteButtons({ dishId, myLiked, inCart }: Props) {
 
   function toggleCart() {
     const url = `/api/cart/${dishId}`
-    if (carted) void run(() => api(url, { method: 'DELETE' }), () => setCarted(false))
-    else void run(() => api(url, { method: 'PUT' }), () => setCarted(true), { 400: 'السلة فيها 30 طبق. شيل طبق منها الأول.' })
+    if (carted) void run(() => api(url, { method: 'DELETE' }), () => { setCarted(false); refresh() })
+    else void run(() => api(url, { method: 'PUT' }), () => { setCarted(true); refresh() }, { 400: 'السلة فيها 30 طبق. شيل طبق منها الأول.' })
   }
 
   return (
     <div className="taste">
       <div className="taste-actions">
+        <button type="button" className={carted ? 'cart-button' : 'cart-button hot'} disabled={busy} onClick={toggleCart}>
+          {carted ? 'شيله من السلة' : 'حطه في السلة'}
+        </button>
         {/* aria-pressed tells screen readers that this button stays on */}
         <button type="button" aria-pressed={liked === true} disabled={busy} onClick={() => react(true)}>
-          👍 بحبه
+          <Icon name="like" /> بحبه
         </button>
         <button type="button" aria-pressed={liked === false} disabled={busy} onClick={() => react(false)}>
-          👎 مش بحبه
-        </button>
-        <button type="button" className={carted ? undefined : 'primary'} disabled={busy} onClick={toggleCart}>
-          {carted ? 'شيله من السلة' : 'حطه في السلة'}
+          <Icon name="dislike" /> مش بحبه
         </button>
       </div>
       {carted && <p className="taste-note">الطبق في <Link to="/cart">السلة</Link>.</p>}

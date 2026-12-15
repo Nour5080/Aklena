@@ -3,7 +3,9 @@ import { Link } from 'react-router-dom'
 import { ApiError, api, errorMessage } from '../api/client'
 import type { JoinResult, PartyPreview } from '../api/types'
 import { useApi } from '../api/useApi'
+import tray from '../assets/tray.webp'
 import { useAuth } from '../auth/AuthContext'
+import { EmptyState } from '../components/EmptyState'
 import { ErrorMessage, Loading } from '../components/Message'
 import { saveGuestToken } from '../party'
 
@@ -52,7 +54,7 @@ export function JoinParty({ code, onJoined }: { code: string; onJoined: () => vo
   if (preview.error !== undefined) {
     const notFound = preview.error instanceof ApiError && preview.error.status === 404
     return notFound
-      ? <p className="message">اللمّة دي مش موجودة. <Link to="/">ارجع للأطباق</Link></p>
+      ? <EmptyState title="اللمّة دي مش موجودة."><Link to="/" className="button primary">ارجع للرئيسية</Link></EmptyState>
       : <ErrorMessage onRetry={preview.reload}>{errorMessage(preview.error)}</ErrorMessage>
   }
   if (!preview.data) return null
@@ -61,7 +63,8 @@ export function JoinParty({ code, onJoined }: { code: string; onJoined: () => vo
   const closed = status !== 'Open'
 
   return (
-    <form className="panel" onSubmit={join}>
+    <form className="panel party-door" onSubmit={join}>
+      <img src={tray} alt="" width={200} height={200} />
       <h1>لمّة {hostName}</h1>
       <p className="hint">{participantCount} في اللمّة</p>
       {closed ? (
@@ -75,7 +78,7 @@ export function JoinParty({ code, onJoined }: { code: string; onJoined: () => vo
               <input required maxLength={30} autoComplete="nickname" value={name} onChange={(e) => setName(e.target.value)} />
             </label>
           )}
-          <button type="submit" className="primary" disabled={busy || (!loggedIn && name.trim() === '')}>
+          <button type="submit" className="hot" disabled={busy || (!loggedIn && name.trim() === '')}>
             {busy ? 'بندخّلك…' : loggedIn ? 'ادخل اللمّة' : 'ادخل'}
           </button>
           {!loggedIn && (

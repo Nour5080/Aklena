@@ -1,17 +1,20 @@
-import { useEffect, useState, type KeyboardEvent } from 'react'
+import { useEffect, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { api, errorMessage } from '../api/client'
 import type { IngredientOption } from '../api/types'
+import { useApi } from '../api/useApi'
 import { maxFridgeItems } from '../fridge'
+import { Icon } from './Icon'
+import { IngredientLabel } from './IngredientLabel'
 
-/** An ingredient name; English names keep their own direction inside the Arabic page. */
-export function IngredientLabel({ name, isArabic }: { name: string; isArabic: boolean }) {
-  return isArabic ? <>{name}</> : <bdi lang="en" dir="ltr">{name}</bdi>
+type Props = {
+  ids: number[]
+  onChange: (ids: number[]) => void
+  /** Shown under the saved ingredients, when there are any. */
+  children?: ReactNode
 }
 
-type Props = { ids: number[]; onChange: (ids: number[]) => void }
-
 /** "What is in my fridge": search, add, remove. The page decides where the ids are kept. */
-export function Fridge({ ids, onChange }: Props) {
+export function FridgePicker({ ids, onChange, children }: Props) {
   const [text, setText] = useState('')
   const [results, setResults] = useState<IngredientOption[]>()
   const [error, setError] = useState<string>()
@@ -56,12 +59,13 @@ export function Fridge({ ids, onChange }: Props) {
     onChange([...ids, ingredient.id])
   }
 
-  const offered = results?.filter((i) => !ids.includes(i.id))
+  // Before any search, offer the ingredients that the most dishes use (an empty search returns them).
+  const common = useApi<IngredientOption[]>('/api/ingredients')
+  const offered = (results ?? common.data)?.filter((i) => !ids.includes(i.id))
 
   return (
-    <details className="fridge">
-      <summary>🧊 عندي إيه في التلاجة؟ ({ids.length})</summary>
-      <div className="fridge-body">
+    <div className="fridge">
+      <section className="panel">
         <div className="search">
           <input
             type="search"
@@ -72,38 +76,49 @@ export function Fridge({ ids, onChange }: Props) {
             onChange={(e) => setText(e.target.value)}
             onKeyDown={onKeyDown}
           />
-          <button type="button" disabled={busy} onClick={() => void search()}>دوّر</button>
+          <button type="button" className="primary" disabled={busy} onClick={() => void search()}>دوّر</button>
         </div>
         {error && <p className="taste-error" role="alert">{error}</p>}
         {full && <p className="hint">وصلت للحد الأقصى ({maxFridgeItems} مكوّن). شيل حاجة عشان تزوّد.</p>}
-        {offered && offered.length === 0 && <p className="hint">مفيش نتايج.</p>}
+        {results && offered?.length === 0 && <p className="hint">مفيش نتايج.</p>}
         {offered && offered.length > 0 && (
-          <ul className="chips">
-            {offered.map((i) => (
-              <li key={i.id}>
-                <button type="button" className="chip chip-add" disabled={full} onClick={() => add(i)}>
-                  + <IngredientLabel name={i.name} isArabic={i.nameIsArabic} />
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-        {ids.length > 0 && (
           <>
+            <p className="label">{results ? 'النتايج' : 'ممكن يكون عندك'}</p>
             <ul className="chips">
-              {ids.map((id) => (
-                <li key={id} className="chip">
-                  {names[id] ? <IngredientLabel name={names[id].name} isArabic={names[id].nameIsArabic} /> : id}
-                  <button type="button" aria-label="شيل من التلاجة" onClick={() => onChange(ids.filter((x) => x !== id))}>
-                    ✕
+              {offered.map((i) => (
+                <li key={i.id}>
+                  <button type="button" className="chip chip-choice" disabled={full} onClick={() => add(i)}>
+                    <Icon name="plus" size={16} /> <IngredientLabel name={i.name} isArabic={i.nameIsArabic} />
                   </button>
                 </li>
               ))}
             </ul>
-            <button type="button" onClick={() => onChange([])}>فضّي التلاجة</button>
           </>
         )}
-      </div>
-    </details>
+      </section>
+
+      <section className="panel">
+        <h2>في التلاجة ({ids.length})</h2>
+        {ids.length === 0 ? <p className="hint">فاضية. زوّد أول مكوّن.</p> : (
+          <>
+            <ul className="chips">
+              {ids.map((id) => (
+                <li key={id} className="chip chip-removable">
+                  {names[id] ? <IngredientLabel name={names[id].name} isArabic={names[id].nameIsArabic} /> : id}
+                  <button
+                    type="button" className="bare" aria-label={`شيل ${names[id]?.name ?? id} من التلاجة`}
+                    onClick={() => onChange(ids.filter((x) => x !== id))}
+                  >
+                    <Icon name="close" size={16} />
+                  </button>
+                </li>
+              ))}
+            </ul>
+            {children}
+            <button type="button" className="danger" onClick={() => onChange([])}>فضّي التلاجة</button>
+          </>
+        )}
+      </section>
+    </div>
   )
 }

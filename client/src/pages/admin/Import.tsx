@@ -30,7 +30,7 @@ export function Import() {
   }
 
   return (
-    <>
+    <div className="admin-columns">
     <form className="panel" onSubmit={submit}>
       <h1>استيراد أطباق</h1>
       <p>الأطباق بتيجي من TheMealDB وتستنى مراجعتك قبل ما تظهر لحد.</p>
@@ -50,7 +50,7 @@ export function Import() {
       {result && <ResultSummary result={result} />}
     </form>
     <FillIngredients />
-    </>
+    </div>
   )
 }
 
@@ -84,7 +84,7 @@ function FillIngredients() {
       {error && <ErrorMessage>{error}</ErrorMessage>}
       {result && (
         <div className="message message-ok" role="status">
-          <p>اتملّى: {result.filled} · فشل: {result.failed}</p>
+          <p>اتملّى: {result.filled}، فشل: {result.failed}</p>
           {result.failed > 0 && (
             <>
               <p>شغّل الزرار تاني عشان تجيب اللي فشل بس.</p>
@@ -106,7 +106,7 @@ function ResultSummary({ result }: { result: ImportResult }) {
 
   return (
     <div className="message message-ok" role="status">
-      <p>جديد: {result.imported} · موجود قبل كده: {result.skipped} · فشل: {result.failed}</p>
+      <p>جديد: {result.imported}، موجود قبل كده: {result.skipped}، فشل: {result.failed}</p>
       {result.failed > 0 && (
         <>
           <p>استورد نفس البلد تاني عشان تجيب اللي فشل بس.</p>

@@ -2,6 +2,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { errorMessage } from '../../api/client'
 import type { AdminDish, DishStatus, PagedResult } from '../../api/types'
 import { useApi } from '../../api/useApi'
+import { Icon } from '../../components/Icon'
 import { ErrorMessage, Loading } from '../../components/Message'
 import { Pager } from '../../components/Pager'
 import { statusLabels } from '../../labels'
@@ -18,12 +19,12 @@ export function DishList() {
     <>
       <div className="admin-head">
         <h1>الأطباق</h1>
-        <Link to="/admin/dishes/new" className="button primary">طبق جديد</Link>
+        <Link to="/admin/dishes/new" className="button primary"><Icon name="plus" /> طبق جديد</Link>
       </div>
 
-      <nav className="tabs" aria-label="حالة الطبق">
+      <nav className="chips status-chips" aria-label="حالة الطبق">
         {statuses.map((s) => (
-          <Link key={s} to={`?status=${s}`} aria-current={s === status ? 'page' : undefined}>
+          <Link key={s} to={`?status=${s}`} className="chip chip-choice" aria-current={s === status ? 'page' : undefined}>
             {statusLabels[s]}
           </Link>
         ))}
@@ -46,7 +47,8 @@ export function DishList() {
               <li key={dish.id}>
                 <Link to={`/admin/dishes/${dish.id}`}>
                   <strong>{dish.nameAr ?? <bdi lang="en">{dish.nameEn}</bdi>}</strong>
-                  <span>{dish.cuisineNameAr}{!dish.nameAr && ' · محتاج اسم عربي'}</span>
+                  <span className="hint">{dish.cuisineNameAr}{!dish.nameAr && '، محتاج اسم عربي'}</span>
+                  <Icon name="left" />
                 </Link>
               </li>
             ))}

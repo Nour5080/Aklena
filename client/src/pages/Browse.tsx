@@ -4,11 +4,14 @@ import { api, errorMessage } from '../api/client'
 import type { Cuisine, DishSummary, Effort, PagedResult, Region } from '../api/types'
 import { useApi } from '../api/useApi'
 import { useAuth } from '../auth/AuthContext'
+import { Dialog } from '../components/Dialog'
 import { DishImage } from '../components/DishImage'
-import { Fridge, IngredientLabel } from '../components/FridgePicker'
+import { EmptyState } from '../components/EmptyState'
+import { Icon } from '../components/Icon'
+import { IngredientLabel } from '../components/IngredientLabel'
 import { ErrorMessage, Loading } from '../components/Message'
 import { Pager } from '../components/Pager'
-import { fromHave, loadFridge, saveFridge, toHave } from '../fridge'
+import { fromHave, loadFridge, toHave } from '../fridge'
 import { effortLabels, minutesLabel, regionLabels } from '../labels'
 
 const timeOptions = [15, 30, 60, 120]
@@ -24,8 +27,9 @@ export function Browse() {
   const effort = params.get('effort') ?? ''
   const have = params.get('have') ?? ''
   // The fridge is saved in this browser; the filter is on only while the address has `have`.
-  const [saved, setSaved] = useState(loadFridge)
+  const [saved] = useState(loadFridge)
   const filterOn = have !== ''
+  const [sheetOpen, setSheetOpen] = useState(false) // phones only
 
   const cuisines = useApi<Cuisine[]>('/api/cuisines?onlyWithDishes=true')
   const dishes = useApi<PagedResult<DishSummary>>(`/api/dishes?${params}`)
@@ -44,13 +48,6 @@ export function Browse() {
     setParams(next)
   }
 
-  /** Chips edited: always saved; the address changes too only while the filter is on. */
-  function changeFridge(ids: number[]) {
-    saveFridge(ids)
-    setSaved(ids)
-    if (filterOn) setFilters({ have: toHave(ids) })
-  }
-
   function goToPage(page: number) {
     const next = new URLSearchParams(params)
     next.set('page', String(page))
@@ -58,44 +55,57 @@ export function Browse() {
     window.scrollTo({ top: 0 })
   }
 
-  return (
+  // The same filters sit beside the list on wide screens and in a dialog on phones.
+  const filters = (
     <>
-      <section className="browse-head">
-        <h1>هناكل إيه النهارده؟</h1>
-        {role !== null && <p className="browse-hint">مترتبة على ذوقك: اللي بتحبه فوق، واللي أكلته قريب تحت.</p>}
+      <Choices
+        label="المنطقة" all="كل المناطق" value={region}
+        options={regions.map((r) => [r, regionLabels[r]])}
+        onChange={(value) => setFilters({ region: value, cuisineId: '' })}
+      />
+      <Choices
+        label="البلد" all="كل البلاد" value={cuisineId}
+        options={countries.map((c) => [String(c.id), c.nameAr])}
+        onChange={(value) => setFilters({ cuisineId: value })}
+      />
+      <Choices
+        label="الوقت" all="أي وقت" value={maxMinutes}
+        options={timeOptions.map((n) => [String(n), `لحد ${minutesLabel(n)}`])}
+        onChange={(value) => setFilters({ maxMinutes: value })}
+      />
+      <Choices
+        label="المجهود" all="أي مجهود" value={effort}
+        options={(Object.keys(effortLabels) as Effort[]).map((e) => [e, effortLabels[e]])}
+        onChange={(value) => setFilters({ effort: value })}
+      />
+    </>
+  )
+  const active = [region, cuisineId, maxMinutes, effort].filter(Boolean).length
+
+  return (
+    <div className="browse">
+      <header className="browse-title">
+        <h1>كل الأطباق</h1>
+        <p className="hint">
+          {filterOn ? 'مترتبة باللي عندك: الأقرب فوق.'
+            : role === null ? 'مترتبة بالاسم. سجّل دخول عشان تترتب على ذوقك.'
+            : 'مترتبة على ذوقك: اللي بتحبه فوق، واللي أكلته قريب تحت.'}
+        </p>
+      </header>
+
+      <div className="browse-search">
         {/* key: a new search from the address starts with a fresh box */}
         <SearchBox key={search} initial={search} onSearch={(text) => setFilters({ search: text })} />
-        <div className="filters">
-          <label>
-            المنطقة
-            <select value={region} onChange={(e) => setFilters({ region: e.target.value, cuisineId: '' })}>
-              <option value="">كل المناطق</option>
-              {regions.map((r) => <option key={r} value={r}>{regionLabels[r]}</option>)}
-            </select>
-          </label>
-          <label>
-            البلد
-            <select value={cuisineId} onChange={(e) => setFilters({ cuisineId: e.target.value })}>
-              <option value="">كل البلاد</option>
-              {countries.map((c) => <option key={c.id} value={c.id}>{c.nameAr}</option>)}
-            </select>
-          </label>
-          <label>
-            الوقت
-            <select value={maxMinutes} onChange={(e) => setFilters({ maxMinutes: e.target.value })}>
-              <option value="">أي وقت</option>
-              {timeOptions.map((n) => <option key={n} value={n}>لحد {minutesLabel(n)}</option>)}
-            </select>
-          </label>
-          <label>
-            المجهود
-            <select value={effort} onChange={(e) => setFilters({ effort: e.target.value })}>
-              <option value="">أي مجهود</option>
-              {(Object.keys(effortLabels) as Effort[]).map((e) => <option key={e} value={e}>{effortLabels[e]}</option>)}
-            </select>
-          </label>
-        </div>
-        <Fridge ids={filterOn ? fromHave(have) : saved} onChange={changeFridge} />
+        <button type="button" className="filter-button" onClick={() => setSheetOpen(true)}>
+          <Icon name="filter" /> الفلاتر{active > 0 && ` (${active})`}
+        </button>
+      </div>
+
+      <aside className="browse-side">
+        <div className="browse-filters">{filters}</div>
+        <Link to="/fridge" className="button primary fridge-link">
+          عندي إيه في التلاجة؟ ({(filterOn ? fromHave(have) : saved).length}) <Icon name="fridge" size={24} />
+        </Link>
         <label className="check-label">
           <input
             type="checkbox"
@@ -106,48 +116,101 @@ export function Browse() {
           وريني اللي أقدر أعمله باللي عندي
         </label>
         {role !== null && <PickForMe params={params} />}
-      </section>
+      </aside>
 
-      {dishes.loading && <Loading />}
-      {dishes.error !== undefined && (
-        <ErrorMessage onRetry={dishes.reload}>{errorMessage(dishes.error)}</ErrorMessage>
+      {sheetOpen && (
+        <Dialog label="الفلاتر" className="sheet" onClose={() => setSheetOpen(false)}>
+          <div className="sheet-head">
+            <h2>الفلاتر</h2>
+            <button type="button" className="bare icon-button" aria-label="اقفل الفلاتر" onClick={() => setSheetOpen(false)}>
+              <Icon name="close" size={24} />
+            </button>
+          </div>
+          {filters}
+          <button type="button" className="primary" onClick={() => setSheetOpen(false)}>
+            وريني الأطباق{dishes.data && ` (${dishes.data.totalCount})`}
+          </button>
+        </Dialog>
       )}
-      {dishes.data && dishes.data.items.length === 0 && (
-        <div className="message">
-          <p>
-            {filterOn
-              ? 'مفيش طبق فيه حاجة من اللي عندك. جرّب تزوّد مكونات أو شيل فلتر التلاجة.'
+
+      <div className="browse-list">
+        {dishes.loading && <Loading />}
+        {dishes.error !== undefined && (
+          <ErrorMessage onRetry={dishes.reload}>{errorMessage(dishes.error)}</ErrorMessage>
+        )}
+        {dishes.data && dishes.data.items.length === 0 && (
+          <EmptyState
+            title={filterOn ? 'مفيش طبق فيه حاجة من اللي عندك.'
               : params.size > 0 ? 'مفيش أطباق بالاختيارات دي.' : 'لسه مفيش أطباق منشورة.'}
-          </p>
-          {params.size > 0 && <button type="button" onClick={() => setParams({})}>شيل الفلاتر</button>}
-        </div>
-      )}
-      {dishes.data && dishes.data.items.length > 0 && (
-        <>
-          <ul className="dish-grid">
-            {dishes.data.items.map((dish) => (
-              <li key={dish.id}>
-                <Link to={`/dishes/${dish.id}`} className="dish-card">
-                  <DishImage url={dish.imageUrl} name={dish.nameAr} />
-                  <h2>{dish.nameAr}</h2>
-                  <p>
-                    {dish.cuisineNameAr}
-                    {dish.prepMinutes && ` · ${minutesLabel(dish.prepMinutes)}`}
-                  </p>
-                  {typeof dish.matchPercent === 'number' && (
-                    <p className="match-badge">
-                      {dish.missingCount === 0 ? 'عندك كل المكونات ✓' : `عندك ${dish.matchPercent}٪ من المكونات`}
+          >
+            {filterOn && <Link to="/fridge" className="button">زوّد مكونات</Link>}
+            {params.size > 0 && <button type="button" className="primary" onClick={() => setParams({})}>شيل الفلاتر</button>}
+          </EmptyState>
+        )}
+        {dishes.data && dishes.data.items.length > 0 && (
+          <>
+            <ul className="dish-grid">
+              {dishes.data.items.map((dish) => (
+                <li key={dish.id}>
+                  <Link to={`/dishes/${dish.id}`} className="dish-card">
+                    <DishImage url={dish.imageUrl} name={dish.nameAr} />
+                    <h2>{dish.nameAr}</h2>
+                    <p className="hint">
+                      {dish.cuisineNameAr}
+                      {dish.prepMinutes && `، ${minutesLabel(dish.prepMinutes)}`}
                     </p>
-                  )}
-                  <Missing dish={dish} />
-                </Link>
-              </li>
-            ))}
-          </ul>
-          <Pager {...dishes.data} onChange={goToPage} />
-        </>
-      )}
-    </>
+                    {typeof dish.matchPercent === 'number' && (
+                      <p className="match">
+                        {dish.missingCount === 0 ? 'عندك كل المكونات ✓' : `عندك ${dish.matchPercent}٪ من المكونات`}
+                      </p>
+                    )}
+                    <Missing dish={dish} />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <Pager {...dishes.data} onChange={goToPage} />
+          </>
+        )}
+      </div>
+    </div>
+  )
+}
+
+const maxChips = 8
+
+type ChoicesProps = {
+  label: string
+  all: string
+  value: string
+  /** [value, text] */
+  options: [string, string][]
+  onChange: (value: string) => void
+}
+
+/** One filter: a row of chips, or a drop-down when there are too many options (the countries). */
+function Choices({ label, all, value, options, onChange }: ChoicesProps) {
+  if (options.length > maxChips) {
+    return (
+      <label>
+        {label}
+        <select value={value} onChange={(e) => onChange(e.target.value)}>
+          <option value="">{all}</option>
+          {options.map(([v, text]) => <option key={v} value={v}>{text}</option>)}
+        </select>
+      </label>
+    )
+  }
+  return (
+    <div className="choices" role="group" aria-label={label}>
+      <p className="label">{label}</p>
+      {[['', all], ...options].map(([v, text]) => (
+        // aria-pressed: screen readers say which chip is on
+        <button key={v} type="button" className="chip chip-choice" aria-pressed={v === value} onClick={() => onChange(v)}>
+          {text}
+        </button>
+      ))}
+    </div>
   )
 }
 
@@ -193,8 +256,8 @@ function PickForMe({ params }: { params: URLSearchParams }) {
 
   return (
     <div className="pick">
-      <button type="button" className="primary" disabled={busy} onClick={pick}>
-        {busy ? 'بنختار…' : '🎲 اختارلي'}
+      <button type="button" disabled={busy} onClick={() => void pick()}>
+        {busy ? 'بنختار…' : 'اختارلي من دول'}
       </button>
       {error && <p className="taste-error" role="alert">{error}</p>}
     </div>

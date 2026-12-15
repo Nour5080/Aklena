@@ -1,95 +1,122 @@
 import { Link, useParams } from 'react-router-dom'
-import { errorMessage } from '../api/client'
+import { ApiError, errorMessage } from '../api/client'
 import type { DishDetails as Dish } from '../api/types'
 import { useApi } from '../api/useApi'
 import { DishImage } from '../components/DishImage'
-import { IngredientLabel } from '../components/FridgePicker'
+import { EmptyState } from '../components/EmptyState'
+import { Garnish } from '../components/Garnish'
+import { IngredientLabel } from '../components/IngredientLabel'
+import { IngredientRing } from '../components/IngredientRing'
 import { ErrorMessage, Loading } from '../components/Message'
+import { MoreDishes } from '../components/MoreDishes'
 import { PreparationMethods } from '../components/PreparationMethods'
+import { Steps } from '../components/Steps'
 import { TasteButtons } from '../components/TasteButtons'
-import { loadFridge } from '../fridge'
-import { effortLabels, minutesLabel } from '../labels'
-import { youtubeId } from '../youtube'
+import { TasteLine } from '../components/TasteLine'
+import { Video } from '../components/Video'
+import { nameFit } from '../fit'
+import { loadFridge, needsOf } from '../fridge'
+import { effortLabels, minutesLabel, needsLine } from '../labels'
 
 export function DishDetails() {
-  const { id } = useParams()
+  const { id = '' } = useParams()
   const { data: dish, error, loading, reload } = useApi<Dish>(`/api/dishes/${id}`)
 
-  if (loading) return <Loading />
+  if (loading) return <div className="dish-hero dish-hero-empty"><Loading /></div>
   if (!dish) {
+    const notFound = error instanceof ApiError && error.status === 404
     return (
-      <ErrorMessage onRetry={reload}>
-        {errorMessage(error, { 404: 'الطبق ده مش موجود أو مابقاش منشور.' })}
-      </ErrorMessage>
+      <div className="dish-hero dish-hero-empty">
+        {notFound ? (
+          <EmptyState title="الطبق ده مش موجود أو مابقاش منشور.">
+            <Link to="/dishes" className="button primary">ارجع للأطباق</Link>
+          </EmptyState>
+        ) : <div className="wrap"><ErrorMessage onRetry={reload}>{errorMessage(error)}</ErrorMessage></div>}
+      </div>
     )
   }
 
+  // key: each dish is a new page, so nothing clicked or typed stays from the previous one.
+  return <DishPage key={dish.id} dish={dish} />
+}
+
+function DishPage({ dish }: { dish: Dish }) {
   const fridge = loadFridge() // small, so reading it on each render is fine
-  const videoId = dish.videoUrl && youtubeId(dish.videoUrl)
+  const fridgeIsEmpty = fridge.length === 0
+  const needs = needsOf(dish.ingredients, fridge)
 
   return (
     <article className="dish">
-      <header className="dish-head">
-        <DishImage url={dish.imageUrl} name={dish.nameAr} />
-        <div>
-          <h1>{dish.nameAr}</h1>
+      <section className="dish-hero">
+        <h1 className="dish-name" style={nameFit(dish.nameAr)}><span>{dish.nameAr}</span></h1>
+        <div className="dish-plate">
+          <Garnish ingredients={dish.ingredients} />
+          <DishImage url={dish.imageUrl} name={dish.nameAr} />
+        </div>
+        <div className="dish-about">
           <p className="dish-name-en" lang="en" dir="ltr">{dish.nameEn}</p>
+          <TasteLine dishId={dish.id} liked={dish.myLiked} />
           <dl className="facts">
             <div>
               <dt>المطبخ</dt>
-              <dd><Link to={`/?cuisineId=${dish.cuisineId}`}>{dish.cuisineNameAr}</Link></dd>
+              <dd><Link to={`/dishes?cuisineId=${dish.cuisineId}`}>{dish.cuisineNameAr}</Link></dd>
             </div>
             {dish.prepMinutes && <div><dt>الوقت</dt><dd>{minutesLabel(dish.prepMinutes)}</dd></div>}
             {dish.effort && <div><dt>المجهود</dt><dd>{effortLabels[dish.effort]}</dd></div>}
           </dl>
-          <BilingualText ar={dish.descriptionAr} en={dish.descriptionEn} />
           <TasteButtons dishId={dish.id} myLiked={dish.myLiked} inCart={dish.inCart} />
         </div>
-      </header>
+      </section>
 
-      {dish.ingredients.length > 0 && (
-        <section>
-          <h2>المكونات</h2>
-          <ul className="ingredient-list">
-            {/* By position: the same ingredient may be listed twice. */}
-            {dish.ingredients.map((i, index) => (
-              <li key={index}>
-                <IngredientLabel name={i.name} isArabic={i.nameIsArabic} />
-                {i.quantity && <span className="item-meta">{i.quantity}</span>}
-                {(fridge.includes(i.mainId) || fridge.includes(i.id)) && <span className="badge badge-have">عندي ✓</span>}
-                {i.isStaple && <span className="badge">أساسي</span>}
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      {(dish.instructionsAr ?? dish.instructionsEn) && (
-        <section>
-          <h2>طريقة العمل</h2>
-          <BilingualText ar={dish.instructionsAr} en={dish.instructionsEn} />
-        </section>
-      )}
-
-      {dish.videoUrl && (
-        <section>
-          <h2>الفيديو</h2>
-          {videoId ? (
-            <iframe
-              className="video"
-              src={`https://www.youtube-nocookie.com/embed/${videoId}`}
-              title={`فيديو تحضير ${dish.nameAr}`}
-              loading="lazy"
-              referrerPolicy="strict-origin-when-cross-origin"
-              allowFullScreen
+      <div className="wrap dish-body">
+        {dish.ingredients.length > 0 && (
+          <section className="dish-needs">
+            <h2>{needs.length > 0 ? needsLine(needs, fridgeIsEmpty) : 'المكونات'}</h2>
+            {/* With an empty fridge nothing is marked as missing. */}
+            <IngredientRing
+              needs={needs.map((n) => ({ ...n, have: n.have || fridgeIsEmpty }))}
+              url={dish.imageUrl} name={dish.nameAr}
             />
-          ) : (
-            <a href={dish.videoUrl} target="_blank" rel="noreferrer">افتح الفيديو على YouTube</a>
-          )}
-        </section>
-      )}
+            <ul className="ingredient-list">
+              {/* By position: the same ingredient may be listed twice. */}
+              {dish.ingredients.map((i, index) => {
+                const have = fridge.includes(i.mainId) || fridge.includes(i.id)
+                const missing = !fridgeIsEmpty && !i.isStaple && !have
+                return (
+                  <li key={index} className={missing ? 'is-missing' : undefined}>
+                    <strong><IngredientLabel name={i.name} isArabic={i.nameIsArabic} /></strong>
+                    <span className="hint">
+                      {i.quantity && <bdi>{i.quantity}</bdi>}
+                      {i.isStaple && <span className="badge">أساسي</span>}
+                      {have && <span className="badge badge-have">عندي ✓</span>}
+                      {missing && <span className="badge badge-missing">ناقصك</span>}
+                    </span>
+                  </li>
+                )
+              })}
+            </ul>
+          </section>
+        )}
 
-      <PreparationMethods dishId={dish.id} />
+        <div className="dish-how">
+          <BilingualText ar={dish.descriptionAr} en={dish.descriptionEn} />
+          {(dish.instructionsAr ?? dish.instructionsEn) && (
+            <section>
+              <h2>طريقة العمل</h2>
+              <Steps ar={dish.instructionsAr} en={dish.instructionsEn} />
+            </section>
+          )}
+          {dish.videoUrl && (
+            <section>
+              <h2>الفيديو</h2>
+              <Video url={dish.videoUrl} imageUrl={dish.imageUrl} dishName={dish.nameAr} />
+            </section>
+          )}
+          <PreparationMethods dishId={dish.id} />
+        </div>
+      </div>
+
+      <MoreDishes exceptId={dish.id} />
     </article>
   )
 }

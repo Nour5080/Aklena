@@ -1,0 +1,223 @@
+/* The look comes from Egyptian enamel plates: white, with a cobalt blue rim, on a tablecloth. */
+:root {
+  --paper: #eef3f8;
+  --enamel: #ffffff;
+  --rim: #1d4e9e;
+  --rim-dark: #163d7d;
+  --ink: #14233d;
+  --ink-soft: #52617a;
+  --line: #cbd6e4;
+  --tomato: #c93224;
+  --tomato-dark: #a82618;
+  --tomato-pale: #fdecea;
+  --sky: #dfe9f8;
+  --display: 'Lalezar', 'IBM Plex Sans Arabic', sans-serif;
+  --body: 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  --header: 3.75rem;
+  --ease: cubic-bezier(.22, .8, .3, 1);
+}
+@media (min-width: 64rem) { :root { --header: 5.25rem; } }
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 1rem/1.65 var(--body);
+}
+
+h1, h2, h3, .brand, .item-name { font-family: var(--display); font-weight: 400; line-height: 1.3; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(2.4rem, 1.9rem + 2vw, 3.25rem); }
+h2 { font-size: clamp(1.9rem, 1.6rem + 1vw, 2.35rem); }
+h3 { font-size: 1.5rem; }
+p { margin: 0; }
+ul, ol { list-style: none; margin: 0; padding: 0; }
+a { color: var(--rim); }
+img { display: block; max-width: 100%; }
+strong { font-weight: 600; }
+
+:focus-visible { outline: 3px solid var(--tomato); outline-offset: 2px; }
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.wrap { width: min(100% - 2.5rem, 73rem); margin-inline: auto; }
+
+/* ---------- The page and what it lies on */
+.shell { overflow-x: clip; min-height: 100dvh; display: flex; flex-direction: column; }
+.shell > main { flex: 1; }
+.shell > main.wrap { padding-block: .75rem 3.5rem; }
+.on-cotton { background: var(--paper) url('../assets/cotton-tall.webp') center top / cover; }
+.on-gingham { background: #dfe8f4 url('../assets/gingham-tall.webp') center top / cover; }
+.on-cobalt { background: var(--enamel); }
+@media (min-width: 48rem) {
+  .on-cotton { background-image: url('../assets/cotton-wide.webp'); }
+  .on-gingham { background-image: url('../assets/gingham-wide.webp'); }
+}
+
+/* ---------- Header */
+.site-header { position: relative; z-index: 5; color: var(--rim); }
+.site-header-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: var(--header); }
+.site-header a, .site-header button { color: inherit; }
+.brand { font-size: 2rem; text-decoration: none; }
+.on-gingham .site-header { background: var(--enamel); border-bottom: 6px solid var(--rim); }
+/* On the dish page the blue cloth starts at the very top, so the header lies over it. */
+.on-cobalt .site-header { position: absolute; inset: 0 0 auto; color: #fff; }
+.on-cobalt .site-header :focus-visible { outline-color: #fff; }
+
+.nav-wide { display: none; }
+.nav-narrow { display: flex; align-items: center; margin-inline-end: -.6rem; }
+.nav-login { padding: .6rem; font-weight: 600; text-decoration: none; }
+.icon-button { position: relative; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; }
+.count {
+  display: inline-block; min-width: 1.5rem; padding-inline: .3rem; border-radius: 99px; text-align: center;
+  background: var(--tomato); color: #fff; font-size: .8rem; font-weight: 600; line-height: 1.5rem;
+}
+.icon-button .count { position: absolute; top: 0; left: 0; min-width: 1.25rem; line-height: 1.25rem; font-size: .72rem; }
+
+@media (min-width: 64rem) {
+  .brand { font-size: 2.5rem; }
+  .nav-narrow { display: none; }
+  .nav-wide { display: flex; align-items: center; gap: 1.6rem; }
+  .nav-wide a, .nav-wide button {
+    display: flex; align-items: center; gap: .4rem; min-height: 2.75rem;
+    font-weight: 600; text-decoration: none; border-block: 4px solid transparent;
+  }
+  .nav-wide .active, .nav-wide a:hover, .nav-wide button:hover { border-bottom-color: currentColor; }
+}
+
+/* ---------- Buttons */
+button, input, select, textarea { font: inherit; color: inherit; }
+button, .button {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem; cursor: pointer;
+  min-height: 2.9rem; padding: .4rem 1.25rem; text-align: center; text-decoration: none; font-weight: 600; line-height: 1.25;
+  background: var(--enamel); color: var(--rim); border: 2px solid var(--rim); border-radius: .5rem;
+}
+button:hover:not(:disabled), .button:hover { background: var(--sky); }
+button:disabled { opacity: .55; cursor: default; }
+button.primary, .button.primary { background: var(--rim); color: #fff; }
+button.primary:hover:not(:disabled), .button.primary:hover { background: var(--rim-dark); }
+/* The one step that matters most on a page. */
+button.hot, .button.hot { background: var(--tomato); border-color: var(--tomato); color: #fff; font: 400 1.4rem/1.2 var(--display); }
+button.hot:hover:not(:disabled) { background: var(--tomato-dark); }
+button.danger { color: var(--tomato-dark); border-color: var(--tomato); }
+button.danger:hover:not(:disabled) { background: var(--tomato-pale); }
+button.quiet { background: var(--paper); border-color: var(--paper); }
+button.on-blue, .button.on-blue { background: transparent; border-color: #fff; color: #fff; }
+button.on-blue:hover, .button.on-blue:hover { background: rgb(255 255 255 / .16); }
+/* A button that looks like what is inside it. */
+button.bare, button.bare:hover:not(:disabled) { min-height: 0; padding: 0; border: 0; background: none; color: inherit; }
+button.bare:disabled { opacity: 1; }
+button.icon-button.bare { min-height: 2.75rem; }
+.icon { flex: none; }
+
+.text-link {
+  display: inline-flex; align-items: center; min-height: 2.75rem; justify-self: start;
+  font-weight: 600; text-underline-offset: .4em;
+}
+
+/* ---------- Forms */
+input, select, textarea {
+  width: 100%; min-height: 2.9rem; background: var(--enamel); border: 2px solid #8295ae; border-radius: .5rem; padding: .5rem .85rem;
+}
+input:focus, select:focus, textarea:focus { border-color: var(--rim); }
+::placeholder { color: var(--ink-soft); opacity: 1; }
+textarea { min-height: 9rem; resize: vertical; }
+label, .label { font-weight: 600; }
+label { display: grid; gap: .35rem; align-content: start; }
+label input, label select, label textarea { font-weight: 400; }
+input[type='checkbox'] { width: 1.6rem; height: 1.6rem; min-height: 0; flex: none; margin: 0; padding: 0; accent-color: var(--rim); }
+.check-label { display: flex; align-items: center; gap: .65rem; min-height: 2.75rem; }
+.check-label:has(:disabled) { color: var(--ink-soft); }
+.search { display: flex; gap: .6rem; width: 100%; }
+.search input { flex: 1; min-width: 0; }
+.hint, .item-meta { color: var(--ink-soft); font-size: .95rem; }
+
+/* ---------- Chips */
+.chips, .choices { display: flex; flex-wrap: wrap; gap: .5rem; }
+.choices .label { width: 100%; }
+.chip {
+  display: inline-flex; align-items: center; gap: .35rem; min-height: 2.25rem; padding: 0 .9rem;
+  border: 2px solid var(--rim); border-radius: 99px; background: var(--rim); color: #fff; font-size: .95rem; font-weight: 600;
+  text-decoration: none;
+}
+.chip-outline { background: var(--enamel); color: var(--rim); }
+.chip-missing { background: var(--enamel); border: 2px dashed var(--tomato); color: var(--tomato-dark); }
+.chip-plain { background: transparent; border-color: transparent; color: var(--ink-soft); padding-inline: .25rem; }
+.chip-choice { min-height: 2.75rem; background: var(--enamel); color: var(--rim); }
+.chip-choice:is([aria-pressed='true'], [aria-current='page']) { background: var(--rim); color: #fff; }
+.chip-choice:is([aria-pressed='true'], [aria-current='page']):hover:not(:disabled) { background: var(--rim-dark); }
+.chip-removable { padding-inline-end: .25rem; min-height: 2.75rem; }
+.chip-removable button.bare { width: 2.25rem; height: 2.25rem; }
+
+/* ---------- Panels, messages */
+.panel {
+  display: grid; align-content: start; gap: 1.1rem; min-width: 0;
+  background: var(--enamel); border-top: 6px solid var(--rim); border-radius: 1rem; padding: 1.5rem 1.4rem;
+}
+.panel > button, .panel > .button { width: 100%; }
+main.wrap > .panel { width: min(100%, 32rem); margin: 1rem auto; }
+main.wrap > .panel.panel-wide { width: 100%; }
+.page-title { margin-bottom: 1.25rem; }
+
+.message { padding: 2rem 1rem; text-align: center; color: var(--ink-soft); }
+.message-error, .message-ok { padding: .8rem 1rem; border-radius: .5rem; border-inline-start: 6px solid; text-align: start; font-weight: 600; }
+.message-error { background: var(--tomato-pale); border-color: var(--tomato); color: var(--tomato-dark); }
+.message-ok { background: var(--sky); border-color: var(--rim); color: var(--ink); }
+.message-error button { margin-top: .75rem; }
+.taste-error { color: var(--tomato-dark); font-weight: 600; }
+
+.empty-state { justify-items: center; text-align: center; max-width: 32rem; margin-inline: auto; }
+.empty-state img { filter: drop-shadow(5px 9px 9px rgb(8 20 46 / .3)); }
+
+.badge { display: inline-block; font-size: .85rem; font-weight: 600; color: var(--ink-soft); border: 1px solid var(--line); border-radius: 99px; padding: 0 .6rem; }
+.badge-have { background: var(--sky); border-color: var(--sky); color: var(--rim); }
+.badge-missing { background: var(--tomato-pale); border-color: var(--tomato-pale); color: var(--tomato-dark); }
+
+.pager { display: flex; justify-content: center; align-items: center; gap: 1rem; margin-top: 2rem; }
+.long-text { white-space: pre-line; max-width: 65ch; overflow-wrap: anywhere; }
+.long-text[dir='ltr'] { text-align: left; }
+
+/* ---------- The plate: a photo served inside an empty enamel plate. Its place gives it a width. */
+.plate {
+  position: relative; display: grid; place-items: center; flex: none; width: 100%; aspect-ratio: 1;
+  background: url('../assets/plate.webp') center / 100% 100%; container-type: inline-size;
+  filter: drop-shadow(3px 6px 6px rgb(8 20 46 / .3));
+}
+.plate-food { position: relative; width: 73%; aspect-ratio: 1; border-radius: 50%; overflow: hidden; }
+.plate-food img { width: 100%; height: 100%; object-fit: cover; }
+/* The plate's wall shades the food, so it lies in the plate and not on top of it. */
+.plate-food::after {
+  content: ''; position: absolute; inset: 0; border-radius: 50%;
+  box-shadow: inset 3cqi 4cqi 6cqi rgb(20 14 10 / .5), inset 0 0 2cqi rgb(20 14 10 / .45);
+}
+.plate-letter { font: 400 42cqi/1 var(--display); color: var(--rim); }
+
+/* ---------- Dialogs */
+.dialog {
+  width: min(100% - 2.5rem, 29rem); max-height: calc(100dvh - 2rem); padding: 0; overflow: auto; color: var(--ink);
+  background: var(--enamel); border: 0; border-top: 6px solid var(--rim); border-radius: 1rem; box-shadow: 0 14px 34px rgb(8 20 46 / .45);
+  animation: rise .22s var(--ease);
+}
+.dialog::backdrop { background: rgb(20 35 61 / .62); animation: fade .22s; }
+.dialog-body { display: grid; gap: 1rem; padding: 1.5rem 1.4rem; }
+.dialog-body > button { width: 100%; }
+@keyframes rise { from { opacity: 0; transform: translateY(1rem); } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes slide-in { from { transform: translateX(-100%); } }
+
+/* Phones: the menu and the filters cover the whole screen. They come from the left, where their buttons are. */
+.menu, .sheet {
+  width: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; border: 0; border-radius: 0; animation: slide-in .28s var(--ease);
+}
+.menu { background: var(--rim) url('../assets/cobalt-tall.webp') center / cover; color: #fff; }
+.menu .dialog-body { min-height: 100%; padding: 0 1.25rem 1.6rem; grid-template-rows: auto 1fr auto; gap: 1rem; }
+.menu a { color: inherit; }
+.menu :focus-visible { outline-color: #fff; }
+.menu-head, .sheet-head { display: flex; align-items: center; justify-content: space-between; min-height: var(--header); margin-inline-end: -.6rem; }
+.menu-links { display: grid; align-content: start; }
+.menu-links a { display: flex; align-items: center; min-height: clamp(3.25rem, 9.5dvh, 4.6rem); font: 400 2.3rem/1.2 var(--display); text-decoration: none; }
+.sheet .dialog-body { padding: 0 1.25rem 1.5rem; gap: 1.5rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after, ::backdrop { animation: none !important; transition: none !important; }
+}

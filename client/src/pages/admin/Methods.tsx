@@ -69,7 +69,7 @@ function MethodItem({ method, onChanged }: { method: AdminMethod; onChanged: () 
       <h2 dir="auto">{method.title}</h2>
       <p className="item-meta">
         <Link to={`/dishes/${method.dishId}`}>{method.dishNameAr}</Link>
-        {' · '}{method.authorName}{' · '}{dateTimeLabel(method.createdAtUtc)}
+        ، <bdi>{method.authorName}</bdi>، {dateTimeLabel(method.createdAtUtc)}
       </p>
       {/* Plain text only: users wrote it, so it must never be rendered as HTML. */}
       <p className="method-text" dir="auto">{method.instructions}</p>

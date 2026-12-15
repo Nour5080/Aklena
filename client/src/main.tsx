@@ -4,15 +4,20 @@ import { BrowserRouter } from 'react-router-dom'
 import '@fontsource/ibm-plex-sans-arabic/400.css'
 import '@fontsource/ibm-plex-sans-arabic/600.css'
 import '@fontsource/lalezar/400.css'
-import './styles.css'
+import './styles/base.css'
+import './styles/food.css'
+import './styles/party-admin.css'
 import { App } from './App'
 import { AuthProvider } from './auth/AuthProvider'
+import { CartProvider } from './cart/CartProvider'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>
       <AuthProvider>
-        <App />
+        <CartProvider>
+          <App />
+        </CartProvider>
       </AuthProvider>
     </BrowserRouter>
   </StrictMode>,
