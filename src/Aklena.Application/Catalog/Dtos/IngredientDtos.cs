@@ -21,6 +21,11 @@ public record UpsertIngredientRequest(
     bool IsStaple,
     int? MainIngredientId);
 
+/// <summary>Result of filling the known ingredients (D-66).</summary>
+/// <param name="Filled">How many were filled, including main ingredients created for them.</param>
+/// <param name="Untranslated">How many still have no Arabic name.</param>
+public record FillKnownResultDto(int Filled, int Untranslated);
+
 /// <summary>One line of a dish's ingredient list as the admin edits it. Order = order in the request.</summary>
 public record DishIngredientRequest(
     [Range(1, int.MaxValue)] int IngredientId,

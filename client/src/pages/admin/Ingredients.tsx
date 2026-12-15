@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { api, errorMessage } from '../../api/client'
-import type { AdminIngredient, PagedResult } from '../../api/types'
+import type { AdminIngredient, FillKnownResult, PagedResult } from '../../api/types'
 import { useApi } from '../../api/useApi'
 import { IngredientSearch } from '../../components/IngredientSearch'
 import { ErrorMessage, Loading } from '../../components/Message'
@@ -38,6 +38,7 @@ export function Ingredients() {
         <h1>المكونات</h1>
       </div>
 
+      <FillKnown onFilled={ingredients.reload} />
       <AddIngredient onAdded={ingredients.reload} />
 
       <form className="search" onSubmit={submitSearch}>
@@ -79,6 +80,45 @@ export function Ingredients() {
         </>
       )}
     </>
+  )
+}
+
+/** Fills Arabic names, staples and "counts as" for common ingredients; the admin's own edits stay. */
+function FillKnown({ onFilled }: { onFilled: () => void }) {
+  const [result, setResult] = useState<FillKnownResult>()
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string>()
+
+  async function run() {
+    setBusy(true)
+    setError(undefined)
+    setResult(undefined)
+    try {
+      setResult(await api<FillKnownResult>('/api/admin/ingredients/known', { method: 'POST' }))
+      onFilled()
+    } catch (e) {
+      setError(errorMessage(e))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <section className="ingredient-add">
+      <h2>املّي المكونات المعروفة</h2>
+      <p className="hint">
+        بيحط الاسم العربي و"أساسي" و"بيتحسب كـ" للمكونات اللي لسه ما اتعدلتش. تعديلاتك مش بتتغير. شغّله تاني بعد كل استيراد.
+      </p>
+      {error && <ErrorMessage>{error}</ErrorMessage>}
+      {result && (
+        <p className="message message-ok" role="status">
+          اتملّى: {result.filled} · لسه من غير عربي: {result.untranslated}
+        </p>
+      )}
+      <button type="button" className="primary" disabled={busy} onClick={() => void run()}>
+        {busy ? 'بنملّي…' : 'املّي المعروف'}
+      </button>
+    </section>
   )
 }
 

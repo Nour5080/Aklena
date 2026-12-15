@@ -29,6 +29,10 @@ public class AdminIngredientsController(IngredientAdminService ingredients) : Co
         return CreatedAtAction(nameof(Get), new { id = ingredient.Id }, ingredient);
     }
 
+    /// <summary>Fills the ingredients nobody edited yet from the known list (D-66). Safe to repeat.</summary>
+    [HttpPost("known")]
+    public Task<FillKnownResultDto> FillKnown(CancellationToken ct) => ingredients.FillKnownAsync(ct);
+
     [HttpPut("{id:int}")]
     public async Task<IActionResult> Update(int id, UpsertIngredientRequest request, CancellationToken ct)
     {

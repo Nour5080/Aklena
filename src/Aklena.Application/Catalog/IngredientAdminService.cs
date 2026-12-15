@@ -61,6 +61,53 @@ public class IngredientAdminService(IAppDbContext db)
         await SaveAsync(ingredient, ct);
     }
 
+    /// <summary>
+    /// Fills names, staples and "counts as" from the known list (D-66), only for ingredients nobody edited yet.
+    /// Two at once can create the same main ingredient: the second repeats and finds it.
+    /// </summary>
+    public Task<FillKnownResultDto> FillKnownAsync(CancellationToken ct) => db.RepeatOnConflictAsync(async () =>
+    {
+        var names = KnownIngredients.All.Select(k => k.NameEn).ToList();
+        // The database compares without case, so the dictionary does too.
+        var stored = await db.Ingredients
+            .Where(i => i.NameEn != null && names.Contains(i.NameEn))
+            .ToDictionaryAsync(i => i.NameEn!, StringComparer.OrdinalIgnoreCase, ct);
+        var mainIds = await db.Ingredients
+            .Where(i => i.MainIngredientId != null)
+            .Select(i => i.MainIngredientId!.Value)
+            .ToHashSetAsync(ct);
+        var known = KnownIngredients.All.ToDictionary(k => k.NameEn);
+        var untouched = KnownIngredients.All
+            .Where(k => stored.TryGetValue(k.NameEn, out var i) && i is { NameAr: null, IsStaple: false, MainIngredientId: null })
+            .ToList();
+
+        var created = 0;
+        foreach (var item in untouched)
+        {
+            var ingredient = stored[item.NameEn];
+            ingredient.Rename(item.NameAr, ingredient.NameEn);
+            ingredient.IsStaple = item.IsStaple;
+
+            // One level only (D-54): skip the link when others already count as this one, or its main counts as another.
+            if (item.MainEn is null || mainIds.Contains(ingredient.Id))
+                continue;
+            if (!stored.TryGetValue(item.MainEn, out var main))
+            {
+                var missing = known[item.MainEn];
+                main = new Ingredient(missing.NameAr, missing.NameEn) { IsStaple = missing.IsStaple };
+                db.Ingredients.Add(main);
+                stored[item.MainEn] = main;
+                created++;
+            }
+            if (main.MainIngredientId is null)
+                ingredient.CountAs(main);
+        }
+
+        await db.SaveChangesAsync(ct);
+        var untranslated = await db.Ingredients.CountAsync(i => i.NameAr == null, ct);
+        return new FillKnownResultDto(untouched.Count + created, untranslated);
+    });
+
     public async Task<IReadOnlyList<AdminDishIngredientDto>> GetDishIngredientsAsync(Guid dishId, CancellationToken ct)
     {
         await EnsureDishExistsAsync(dishId, ct);

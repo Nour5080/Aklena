@@ -456,13 +456,13 @@ client/src/               party.ts (guest token per party code); pages/{NewParty
 - [x] Four filters in one row on wide screens, checked in the browser at 375, 1024 and 1280 px
 - [x] Commit: `fix(fridge): staples and saved ingredients match through the main one`
 
-### Task I.2: Known ingredients — In Progress
+### Task I.2: Known ingredients — Completed
 **Files:** `Catalog/{KnownIngredients,IngredientAdminService}.cs`, `AdminIngredientsController.cs`, `client/src/pages/admin/Ingredients.tsx`
-- [ ] Tests first (`KnownIngredientsTests`): `KnownList_NamesAreUniqueAndArabic`, `KnownList_MainsAreInTheListAndCountAsNothing`, `FillKnown_FillsUntouched`, `FillKnown_KeepsAdminEdits`, `FillKnown_CreatesMissingMain`, `FillKnown_MainCountsAsAnother_SkipsTheLink`, `FillKnown_Twice_ChangesNothing`, `FillKnown_NotAdmin_IsRefused`
-- [ ] Nour reviews the Arabic names
-- [ ] Commit: `feat(catalog): fill known ingredients`
+- [x] Tests first (`KnownIngredientsTests`): `KnownList_NamesAreUniqueAndArabic`, `KnownList_MainsAreInTheListAndCountAsNothing`, `FillKnown_FillsUntouched`, `FillKnown_KeepsAdminEdits`, `FillKnown_CreatesMissingMain`, `FillKnown_MainCountsAsAnother_SkipsTheLink`, `FillKnown_Twice_ChangesNothing`, `FillKnown_NotAdmin_IsRefused`; also `FillKnown_IgnoresCase`, `FillKnown_OthersCountAsIt_SkipsTheLink`, `FillKnown_SaysHowManyAreStillUntranslated`, `FillKnown_TwiceAtOnce_CreatesTheMainOnce`
+- [ ] Nour reviews the Arabic names (`KnownIngredients.cs`) before pressing the button
+- [x] Commit: `feat(catalog): fill known ingredients`
 
-### Task I.3: Missing ingredients on the card — Pending
+### Task I.3: Missing ingredients on the card — In Progress
 **Files:** `Catalog/Dtos/CatalogDtos.cs`, `Catalog/CatalogQueries.cs`, `client/src/api/types.ts`, `client/src/pages/Browse.tsx`
 - [ ] Tests first (`FilterTests`): `Fridge_ShowsMissing_InDishOrder`, `Fridge_Missing_AtMost3NamesAndFullCount`, `Fridge_Missing_LeavesOutStaples`, `Fridge_Missing_UsesMainNameOnce`, `Fridge_NothingMissing_IsEmpty`, `List_WithoutHave_HasNoMissing`
 - [ ] Commit: `feat(catalog): show what is missing for a dish`

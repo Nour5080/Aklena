@@ -81,6 +81,8 @@ export type Settings = { cooldownDays: number }
 
 export type ImportResult = { imported: number; skipped: number; failed: number; errors: string[] }
 
+export type FillKnownResult = { filled: number; untranslated: number }
+
 export type FillIngredientsResult = { filled: number; failed: number; errors: string[] }
 
 export type AdminIngredient = {
