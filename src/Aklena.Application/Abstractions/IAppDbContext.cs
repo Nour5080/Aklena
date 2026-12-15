@@ -3,6 +3,7 @@ using Aklena.Domain.Content;
 using Aklena.Domain.Parties;
 using Aklena.Domain.Taste;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
 
 namespace Aklena.Application.Abstractions;
 
@@ -21,6 +22,9 @@ public interface IAppDbContext
     DbSet<Party> Parties { get; }
     DbSet<PartyParticipant> PartyParticipants { get; }
     DbSet<PartyCartItem> PartyCartItems { get; }
+
+    /// <summary>Only to forget a failed change before repeating it on fresh data (PartyService).</summary>
+    ChangeTracker ChangeTracker { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

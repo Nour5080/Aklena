@@ -19,6 +19,15 @@
 
 ---
 
+## 2026-12-15 — Party rules under simultaneous requests (D-65)
+**Phase / Task:** Phase 4 / Task 4.7 — In Progress (waiting for Nour's demo)
+**Done:** `Party.Status` and `LastActivityUtc` are a concurrency token, so a save whose party changed since it was read fails. `PartyService` then reads the party again and repeats the change (up to 15 times, with a short random wait), so the normal rules answer: 20 people and 30 dishes at most, one decision, nobody joins or adds after it, and someone who joins during the decision gets the meal. This replaces the three specific catches of the previous entry. A guest name is also checked by the database before saving, because it sees "منى" and "منـى" as the same name and C# does not.
+**Files changed:** `src/Aklena.Application/Parties/PartyService.cs`, `src/Aklena.Application/Abstractions/IAppDbContext.cs` (exposes `ChangeTracker`), `src/Aklena.Infrastructure/Persistence/Configurations/PartyConfiguration.cs`, `tests/Aklena.Api.Tests/{PartyRaceTests,PartyJoinTests}.cs`, docs.
+**Tests:** 12 new cases. 6 red against the old code; 3 (19 parallel joins, two look-alike names) red against the first version of this change; the other 3 (different dishes at once, two viewers of an inactive party, starting while the old one closes) passed before the change and failed with the token alone, so they guard the repeat. First version (5 attempts, no wait) failed with 6 or more real parallel joins; now 60 runs of 19 parallel joins gave no error (slowest 375 ms). `dotnet test`: 467 passed (105 domain + 362 API), 0 warnings.
+**New decisions:** D-65 Approved by Nour. No migration: `dotnet ef migrations has-pending-model-changes` reports no changes.
+**Issues / Blocked:** still open: two "start party" calls at once can open two parties for one host (not tested; no existing row to check, it needs a unique index, so a migration); the same dish added twice at once to the personal cart (`CartService.AddAsync`, not tested, probably a 500); the 7-day user token in the hub's query string (before Phase 5).
+**Next:** Nour's demo → Phase 4 approval.
+
 ## 2026-12-15 — Party: simultaneous requests
 **Phase / Task:** Phase 4 / Task 4.7 — In Progress (D-65, then Nour's demo)
 **Done:** two requests at the same instant no longer give a 500; the second gets the answer it would get if it came later. Same guest name → 409; same user joining twice → the same participant; same person adding the same dish twice → 204 and one line; removing the same line twice → 404. Other database errors stay a 500, as in `ImportService`.

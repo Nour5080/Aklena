@@ -15,7 +15,11 @@ public class PartyConfiguration : IEntityTypeConfiguration<Party>
         builder.Property(p => p.Id).ValueGeneratedNever();
         builder.Property(p => p.Code).HasMaxLength(PartyCode.Length).IsUnicode(false);
         builder.HasIndex(p => p.Code).IsUnique();
-        builder.Property(p => p.Status).HasConversion<string>().HasMaxLength(20);
+
+        // Every change to a party changes one of these two. A save whose party changed since it was read fails
+        // instead of overwriting, and PartyService repeats it on the new data (D-65).
+        builder.Property(p => p.Status).HasConversion<string>().HasMaxLength(20).IsConcurrencyToken();
+        builder.Property(p => p.LastActivityUtc).IsConcurrencyToken();
 
         builder.HasOne<AppUser>().WithMany().HasForeignKey(p => p.HostUserId).OnDelete(DeleteBehavior.Cascade);
         builder.HasOne<Dish>().WithMany().HasForeignKey(p => p.DecidedDishId).OnDelete(DeleteBehavior.Restrict);

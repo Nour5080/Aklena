@@ -441,7 +441,7 @@ client/src/               party.ts (guest token per party code); pages/{NewParty
   - [x] Clicked on the test DB in one browser with direct API calls as the second person (Task 4.6 worklog).
   - [ ] The full run with three screens (two accounts + a private window) on the dev DB is the demo.
 - [x] Simultaneous requests no longer return 500 (2026-12-15), `PartyRaceTests`: `Join_SameGuestNameAtOnce_SecondReturns409`, `Join_SameUserAtOnce_BothGetTheSameParticipant`, `Add_SameDishAtOnce_IsOneLine`, `Remove_SameLineAtOnce_SecondReturns404`. All green: 455 (105 domain + 350 API), 0 warnings.
-- [ ] D-65 (**Needs Decision**): party limit and double decision under simultaneous requests.
+- [x] D-65 (2026-12-15): simultaneous changes follow the party rules, no migration. `PartyRaceTests`: `Join_LastPlaceAtOnce_SecondReturns409`, `Add_LastDishAtOnce_SecondReturns400`, `Decide_TwiceAtOnce_LogsTheFirstOnly`, `Join_WhileTheHostDecides_Returns409`, `Decide_WhileSomeoneJoins_LogsTheirMealToo`, `Add_WhileTheHostDecides_Returns409`, `Add_DifferentDishesAtOnce_SavesBoth`, `Join_NineteenGuestsAtOnce_AllGetIn`, `View_InactivePartyAtOnce_BothSeeItEnded`, `Start_WhileTheInactivePartyIsClosed_CreatesANewOne`; `PartyJoinTests`: `Party_Join_GuestNameSameForTheDatabase_Returns409`. All green: 467 (105 domain + 362 API), 0 warnings.
 - [ ] Update `04-worklog.md` + checkboxes → demo to Nour → wait for Phase 5 approval.
 
 # Phase 5: Deployment — Pending (D-63: its own phase; the host is chosen when it starts)
