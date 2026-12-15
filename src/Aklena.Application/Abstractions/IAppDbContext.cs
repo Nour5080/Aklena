@@ -26,5 +26,11 @@ public interface IAppDbContext
     /// <summary>Only to forget a failed change before repeating it on fresh data (ConflictRetry).</summary>
     ChangeTracker ChangeTracker { get; }
 
+    /// <summary>
+    /// Whether the save failed because someone else changed the same row or stored the same one first, so repeating
+    /// it on fresh data can work. Asked here because the error numbers belong to SQL Server.
+    /// </summary>
+    bool IsConflict(DbUpdateException exception);
+
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

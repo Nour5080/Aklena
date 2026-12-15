@@ -6,6 +6,7 @@ using Aklena.Domain.Taste;
 using Aklena.Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 
 namespace Aklena.Infrastructure.Persistence;
@@ -26,6 +27,10 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<Party> Parties => Set<Party>();
     public DbSet<PartyParticipant> PartyParticipants => Set<PartyParticipant>();
     public DbSet<PartyCartItem> PartyCartItems => Set<PartyCartItem>();
+
+    // 2601 and 2627: a duplicate in a unique index or key.
+    public bool IsConflict(DbUpdateException exception) =>
+        exception is DbUpdateConcurrencyException || exception.InnerException is SqlException { Number: 2601 or 2627 };
 
     public override int SaveChanges(bool acceptAllChangesOnSuccess)
     {

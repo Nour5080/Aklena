@@ -10,7 +10,7 @@ internal static class ConflictRetry
     /// <summary>
     /// When someone else changed the same data (or stored the same row) between our read and our save, nothing of
     /// ours was saved. Read again and repeat, so the normal rules answer on the new data: 409 party full or closed,
-    /// 204 already added (D-65). A different database problem fails every time and stays a 500.
+    /// 204 already added (D-65). A different database problem would fail every time, so it is not repeated (D-74).
     /// <paramref name="change"/> must read everything it needs itself, because it can run more than once.
     /// </summary>
     public static async Task<T> RepeatOnConflictAsync<T>(this IAppDbContext db, Func<Task<T>> change)
@@ -21,7 +21,7 @@ internal static class ConflictRetry
             {
                 return await change();
             }
-            catch (DbUpdateException) when (attempt < MaxAttempts)
+            catch (DbUpdateException e) when (attempt < MaxAttempts && db.IsConflict(e))
             {
                 db.ChangeTracker.Clear(); // forget the failed change and the old data
                 await Task.Delay(Random.Shared.Next(10 * attempt)); // so the same requests do not clash again
