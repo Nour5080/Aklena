@@ -462,12 +462,12 @@ client/src/               party.ts (guest token per party code); pages/{NewParty
 - [ ] Nour reviews the Arabic names (`KnownIngredients.cs`) before pressing the button
 - [x] Commit: `feat(catalog): fill known ingredients`
 
-### Task I.3: Missing ingredients on the card — In Progress
-**Files:** `Catalog/Dtos/CatalogDtos.cs`, `Catalog/CatalogQueries.cs`, `client/src/api/types.ts`, `client/src/pages/Browse.tsx`
-- [ ] Tests first (`FilterTests`): `Fridge_ShowsMissing_InDishOrder`, `Fridge_Missing_AtMost3NamesAndFullCount`, `Fridge_Missing_LeavesOutStaples`, `Fridge_Missing_UsesMainNameOnce`, `Fridge_NothingMissing_IsEmpty`, `List_WithoutHave_HasNoMissing`
-- [ ] Commit: `feat(catalog): show what is missing for a dish`
+### Task I.3: Missing ingredients on the card — Completed
+**Files:** `Catalog/Dtos/CatalogDtos.cs`, `Catalog/CatalogQueries.cs`, `client/src/api/types.ts`, `client/src/pages/Browse.tsx`, `client/src/styles.css`
+- [x] Tests first (`FilterTests`): `Fridge_ShowsMissing_InDishOrder`, `Fridge_Missing_AtMost3NamesAndFullCount`, `Fridge_Missing_LeavesOutStaples`, `Fridge_Missing_UsesMainNameOnce`, `Fridge_NothingMissing_IsEmpty`, `List_WithoutHave_HasNoMissing`
+- [x] Commit: `feat(catalog): show what is missing for a dish`
 
-### Task I.4: Close — Pending
+### Task I.4: Close — In Progress
 - [ ] `dotnet test` all green; `npm run build` + `npm run lint` clean; worklog
 - [ ] Nour presses the button on the dev DB, then tries: "بصل" is found, believable %, "ناقصك" on the cards
 

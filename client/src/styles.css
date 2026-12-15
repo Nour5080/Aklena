@@ -222,6 +222,7 @@ main:has(.undo-bar) { padding-bottom: 7rem; }
   display: inline-block; font-size: .8rem; background: #e4f3ea; color: #14562f;
   border-radius: 999px; padding: .1rem .6rem; margin-top: .25rem;
 }
+.dish-card .missing { font-size: .85rem; margin-top: .25rem; overflow-wrap: anywhere; }
 .badge {
   display: inline-block; font-size: .78rem; color: var(--ink-soft); border: 1px solid var(--line);
   border-radius: 999px; padding: 0 .5rem;

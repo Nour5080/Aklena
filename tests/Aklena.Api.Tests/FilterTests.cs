@@ -240,6 +240,101 @@ public class FilterTests(ApiFactory factory)
     }
 
     [Fact]
+    public async Task Fridge_ShowsMissing_InDishOrder()
+    {
+        var tag = NewTag();
+        var rice = await AddIngredientAsync(null, $"Rice {tag}");
+        var tomato = await AddIngredientAsync("طماطم", $"Tomato {tag}");
+        var bread = await AddIngredientAsync(null, $"Bread {tag}");
+        var dish = await factory.AddDishAsync(nameEn: tag);
+        await UseAsync(dish, tomato, rice, bread);
+
+        var only = await SingleWithFridgeAsync(tag, rice);
+
+        Assert.Equal([new(tomato, "طماطم", true), new(bread, $"Bread {tag}", false)], only.Missing!);
+        Assert.Equal(2, only.MissingCount);
+    }
+
+    [Fact]
+    public async Task Fridge_Missing_AtMost3NamesAndFullCount()
+    {
+        var tag = NewTag();
+        var ids = new List<int>();
+        for (var i = 1; i <= 6; i++)
+            ids.Add(await AddIngredientAsync(null, $"Item {i} {tag}"));
+        var dish = await factory.AddDishAsync(nameEn: tag);
+        await UseAsync(dish, ids.ToArray());
+
+        var only = await SingleWithFridgeAsync(tag, ids[0]);
+
+        Assert.Equal(ids[1..4], only.Missing!.Select(i => i.Id));
+        Assert.Equal(5, only.MissingCount);
+    }
+
+    [Fact]
+    public async Task Fridge_Missing_LeavesOutStaples()
+    {
+        var tag = NewTag();
+        var rice = await AddIngredientAsync(null, $"Rice {tag}");
+        var salt = await AddIngredientAsync(null, $"Salt {tag}", staple: true);
+        var kosherSalt = await AddIngredientAsync(null, $"Kosher Salt {tag}");
+        await CountAsAsync(kosherSalt, salt);
+        var tomato = await AddIngredientAsync(null, $"Tomato {tag}");
+        var dish = await factory.AddDishAsync(nameEn: tag);
+        await UseAsync(dish, salt, kosherSalt, rice, tomato);
+
+        var only = await SingleWithFridgeAsync(tag, rice);
+
+        Assert.Equal(tomato, Assert.Single(only.Missing!).Id);
+        Assert.Equal(1, only.MissingCount);
+    }
+
+    [Fact]
+    public async Task Fridge_Missing_UsesMainNameOnce()
+    {
+        var tag = NewTag();
+        var rice = await AddIngredientAsync(null, $"Rice {tag}");
+        var onion = await AddIngredientAsync("بصل", $"Onion {tag}");
+        var redOnions = await AddIngredientAsync("بصل أحمر", $"Red Onions {tag}");
+        await CountAsAsync(redOnions, onion);
+        var dish = await factory.AddDishAsync(nameEn: tag);
+        await UseAsync(dish, redOnions, onion, rice);
+
+        var only = await SingleWithFridgeAsync(tag, rice);
+
+        Assert.Equal([new(onion, "بصل", true)], only.Missing!);
+        Assert.Equal(1, only.MissingCount);
+    }
+
+    [Fact]
+    public async Task Fridge_NothingMissing_IsEmpty()
+    {
+        var tag = NewTag();
+        var rice = await AddIngredientAsync(null, $"Rice {tag}");
+        var dish = await factory.AddDishAsync(nameEn: tag);
+        await UseAsync(dish, rice);
+
+        var only = await SingleWithFridgeAsync(tag, rice);
+
+        Assert.Empty(only.Missing!);
+        Assert.Equal(0, only.MissingCount);
+    }
+
+    [Fact]
+    public async Task List_WithoutHave_HasNoMissing()
+    {
+        var tag = NewTag();
+        var rice = await AddIngredientAsync(null, $"Rice {tag}");
+        var dish = await factory.AddDishAsync(nameEn: tag);
+        await UseAsync(dish, rice);
+
+        var only = Assert.Single((await ListAsync(factory.CreateClient(), $"search={tag}")).Items);
+
+        Assert.Null(only.Missing);
+        Assert.Null(only.MissingCount);
+    }
+
+    [Fact]
     public async Task Pick_KeepsNewFilters()
     {
         var (_, client) = await factory.CreateUserClientAsync();
@@ -381,6 +476,9 @@ public class FilterTests(ApiFactory factory)
 
     private static async Task<List<Guid>> ListIdsAsync(HttpClient client, string query) =>
         (await ListAsync(client, query)).Items.Select(d => d.Id).ToList();
+
+    private async Task<DishSummaryDto> SingleWithFridgeAsync(string tag, params int[] have) =>
+        Assert.Single((await ListAsync(factory.CreateClient(), $"search={tag}&have={Have(have)}")).Items);
 
     private static async Task<DishSummaryDto> PickAsync(HttpClient client, string query)
     {

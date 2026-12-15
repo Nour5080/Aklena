@@ -15,6 +15,7 @@ public class CatalogQueries(IAppDbContext db, TasteSignals taste, TimeProvider t
 {
     private const int PickFromTop = 5;
     private const int MaxIngredientOptions = 20;
+    private const int MaxMissingNames = 3;
 
     /// <summary>D-53: "pick for me" avoids a dish eaten this recently, when any other dish matches.</summary>
     private static readonly TimeSpan PickSkipsEatenWithin = TimeSpan.FromHours(24);
@@ -53,9 +54,9 @@ public class CatalogQueries(IAppDbContext db, TasteSignals taste, TimeProvider t
             return ordered.ToPagedResult(page, pageSize);
 
         // D-49: by % of ingredients you have; equal % keeps the order above (stable sort).
-        var percents = await FridgePercentsAsync(dishes, filter.HaveIds, ct);
+        var matches = await FridgeMatchesAsync(dishes, filter.HaveIds, ct);
         return ordered
-            .Select(d => d with { MatchPercent = percents.GetValueOrDefault(d.Id) })
+            .Select(d => WithMatch(d, matches))
             .Where(d => d.MatchPercent > 0)
             .OrderByDescending(d => d.MatchPercent)
             .ToList()
@@ -75,9 +76,9 @@ public class CatalogQueries(IAppDbContext db, TasteSignals taste, TimeProvider t
 
         if (filter.HaveIds.Count > 0)
         {
-            var percents = await FridgePercentsAsync(dishes, filter.HaveIds, ct);
+            var matches = await FridgeMatchesAsync(dishes, filter.HaveIds, ct);
             candidates = candidates
-                .Select(r => r with { Dish = r.Dish with { MatchPercent = percents.GetValueOrDefault(r.Dish.Id) } })
+                .Select(r => r with { Dish = WithMatch(r.Dish, matches) })
                 .Where(r => r.Dish.MatchPercent > 0)
                 .OrderByDescending(r => r.Dish.MatchPercent)
                 .ToList();
@@ -200,8 +201,15 @@ public class CatalogQueries(IAppDbContext db, TasteSignals taste, TimeProvider t
         return dishes;
     }
 
-    /// <summary>% per dish (FridgeMatch); dishes without ingredient rows are missing from the result.</summary>
-    private async Task<Dictionary<Guid, int?>> FridgePercentsAsync(
+    private record Match(int? Percent, IReadOnlyList<IngredientOptionDto> Missing, int MissingCount);
+
+    private static DishSummaryDto WithMatch(DishSummaryDto dish, Dictionary<Guid, Match> matches) =>
+        matches.GetValueOrDefault(dish.Id) is { } match
+            ? dish with { MatchPercent = match.Percent, Missing = match.Missing, MissingCount = match.MissingCount }
+            : dish;
+
+    /// <summary>% (FridgeMatch) and what is missing (D-68) per dish; dishes without ingredient rows are not in the result.</summary>
+    private async Task<Dictionary<Guid, Match>> FridgeMatchesAsync(
         IQueryable<Dish> dishes, IReadOnlySet<int> haveIds, CancellationToken ct)
     {
         var have = await FridgeIds.ToMainIdsAsync(db, haveIds, ct);
@@ -210,7 +218,10 @@ public class CatalogQueries(IAppDbContext db, TasteSignals taste, TimeProvider t
             .Select(i => new
             {
                 i.DishId,
+                i.Position,
                 MainId = i.Ingredient!.MainIngredientId ?? i.IngredientId,
+                MainNameAr = i.Ingredient.MainIngredient == null ? i.Ingredient.NameAr : i.Ingredient.MainIngredient.NameAr,
+                MainNameEn = i.Ingredient.MainIngredient == null ? i.Ingredient.NameEn : i.Ingredient.MainIngredient.NameEn,
                 // D-67: a staple itself, or counting as one.
                 IsStaple = i.Ingredient.IsStaple
                     || (i.Ingredient.MainIngredient != null && i.Ingredient.MainIngredient.IsStaple)
@@ -219,7 +230,19 @@ public class CatalogQueries(IAppDbContext db, TasteSignals taste, TimeProvider t
 
         return rows
             .GroupBy(r => r.DishId)
-            .ToDictionary(g => g.Key, g => FridgeMatch.Percent(g.Select(r => (r.MainId, r.IsStaple)), have));
+            .ToDictionary(g => g.Key, g =>
+            {
+                var missing = g
+                    .Where(r => !r.IsStaple && !have.Contains(r.MainId))
+                    .OrderBy(r => r.Position)
+                    .DistinctBy(r => r.MainId)
+                    .Select(r => new IngredientOptionDto(r.MainId, r.MainNameAr ?? r.MainNameEn!, r.MainNameAr != null))
+                    .ToList();
+                return new Match(
+                    FridgeMatch.Percent(g.Select(r => (r.MainId, r.IsStaple)), have),
+                    missing.Take(MaxMissingNames).ToList(),
+                    missing.Count);
+            });
     }
 
     private static IQueryable<DishSummaryDto> ByName(IQueryable<Dish> dishes) =>

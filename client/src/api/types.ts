@@ -18,6 +18,9 @@ export type DishSummary = {
   effort: Effort | null
   /** Only with the fridge filter: % of the dish's non-staple ingredients you have. */
   matchPercent?: number | null
+  /** Only with the fridge filter: up to 3 missing ingredients, and how many are missing in all. */
+  missing?: IngredientOption[] | null
+  missingCount?: number | null
 }
 
 export type DishDetails = DishSummary & {

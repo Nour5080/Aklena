@@ -5,7 +5,7 @@ import type { Cuisine, DishSummary, Effort, PagedResult, Region } from '../api/t
 import { useApi } from '../api/useApi'
 import { useAuth } from '../auth/AuthContext'
 import { DishImage } from '../components/DishImage'
-import { Fridge } from '../components/FridgePicker'
+import { Fridge, IngredientLabel } from '../components/FridgePicker'
 import { ErrorMessage, Loading } from '../components/Message'
 import { Pager } from '../components/Pager'
 import { fromHave, loadFridge, saveFridge, toHave } from '../fridge'
@@ -135,8 +135,11 @@ export function Browse() {
                     {dish.prepMinutes && ` · ${minutesLabel(dish.prepMinutes)}`}
                   </p>
                   {typeof dish.matchPercent === 'number' && (
-                    <p className="match-badge">عندك {dish.matchPercent}٪ من المكونات</p>
+                    <p className="match-badge">
+                      {dish.missingCount === 0 ? 'عندك كل المكونات ✓' : `عندك ${dish.matchPercent}٪ من المكونات`}
+                    </p>
                   )}
+                  <Missing dish={dish} />
                 </Link>
               </li>
             ))}
@@ -145,6 +148,24 @@ export function Browse() {
         </>
       )}
     </>
+  )
+}
+
+/** "ناقصك: …": the first missing ingredients, and how many more. Only with the fridge filter on. */
+function Missing({ dish }: { dish: DishSummary }) {
+  if (!dish.missing || dish.missing.length === 0) return null
+  const more = (dish.missingCount ?? 0) - dish.missing.length
+  return (
+    <p className="missing">
+      ناقصك:{' '}
+      {dish.missing.map((i, index) => (
+        <span key={i.id}>
+          {index > 0 && '، '}
+          <IngredientLabel name={i.name} isArabic={i.nameIsArabic} />
+        </span>
+      ))}
+      {more > 0 && ` و${more} كمان`}
+    </p>
   )
 }
 
