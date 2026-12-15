@@ -3,6 +3,7 @@ using Aklena.Infrastructure.Identity;
 using Aklena.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
@@ -16,8 +17,14 @@ public static class AuthSetup
     /// <summary>The scheme for party guest tokens (D-58). Only the PartyMember policy uses it.</summary>
     public const string GuestScheme = "PartyGuest";
 
-    /// <summary>Party endpoints and the hub: a user token or a guest token (D-58).</summary>
+    /// <summary>The scheme for hub tokens (D-75). Only the PartyHub policy uses it.</summary>
+    public const string HubScheme = "PartyHub";
+
+    /// <summary>Party endpoints: a user token or a guest token (D-58).</summary>
     public const string PartyMemberPolicy = "PartyMember";
+
+    /// <summary>The hub: a hub token only, because it arrives in the URL (D-75).</summary>
+    public const string PartyHubPolicy = "PartyHub";
 
     public static IServiceCollection AddAuth(this IServiceCollection services, IConfiguration configuration)
     {
@@ -29,6 +36,7 @@ public static class AuthSetup
             .ValidateOnStart();
         services.AddSingleton<JwtTokenService>();
         services.AddSingleton<GuestTokenService>();
+        services.AddSingleton<HubTokenService>();
 
         services.Configure<AdminOptions>(configuration.GetSection(AdminOptions.Section));
         services.AddScoped<AdminSeeder>();
@@ -53,7 +61,8 @@ public static class AuthSetup
             .AddSignInManager();
 
         // The default scheme is the only one [Authorize] uses, so guest tokens never reach user endpoints.
-        services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer().AddJwtBearer(GuestScheme);
+        services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+            .AddJwtBearer().AddJwtBearer(GuestScheme).AddJwtBearer(HubScheme);
         services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)
             .Configure<IOptions<JwtOptions>>((bearer, jwt) =>
             {
@@ -68,7 +77,7 @@ public static class AuthSetup
                     NameClaimType = JwtRegisteredClaimNames.Sub,
                     RoleClaimType = JwtOptions.RoleClaim
                 };
-                bearer.Events = new JwtBearerEvents { OnMessageReceived = ReadHubTokenFromQuery };
+                bearer.Events = new JwtBearerEvents { OnTokenValidated = RejectCancelledTokenAsync };
             });
         services.AddOptions<JwtBearerOptions>(GuestScheme)
             .Configure<IOptions<JwtOptions>>((bearer, jwt) =>
@@ -83,20 +92,52 @@ public static class AuthSetup
                     // Guests have no "sub": User.Id() fails loudly for them instead of reading another claim.
                     NameClaimType = JwtRegisteredClaimNames.Sub
                 };
+            });
+        services.AddOptions<JwtBearerOptions>(HubScheme)
+            .Configure<IOptions<JwtOptions>>((bearer, jwt) =>
+            {
+                bearer.MapInboundClaims = false;
+                bearer.TokenValidationParameters = new TokenValidationParameters
+                {
+                    ValidIssuer = JwtOptions.Issuer,
+                    ValidAudience = HubTokenService.Audience,
+                    IssuerSigningKey = new SymmetricSecurityKey(jwt.Value.KeyBytes),
+                    ValidAlgorithms = [SecurityAlgorithms.HmacSha256],
+                    NameClaimType = JwtRegisteredClaimNames.Sub,
+                    ClockSkew = TimeSpan.Zero // the default adds 5 minutes to a token of one minute
+                };
                 bearer.Events = new JwtBearerEvents { OnMessageReceived = ReadHubTokenFromQuery };
             });
 
         services.AddAuthorizationBuilder()
             .AddPolicy(PartyMemberPolicy, policy => policy
                 .AddAuthenticationSchemes(JwtBearerDefaults.AuthenticationScheme, GuestScheme)
+                .RequireAuthenticatedUser())
+            .AddPolicy(PartyHubPolicy, policy => policy
+                .AddAuthenticationSchemes(HubScheme)
                 .RequireAuthenticatedUser());
 
         return services;
     }
 
     /// <summary>
-    /// Browsers cannot send headers on a WebSocket, so the party hub, and only the hub, reads the token from
-    /// the query string (D-62). Every other path ignores access_token: query strings end up in logs.
+    /// The signature and the date are right, but the user may have logged out of all devices since, or the account
+    /// may be gone (D-75). A database error is not caught: it is a 500, not a reason to log everyone out.
+    /// </summary>
+    private static async Task RejectCancelledTokenAsync(TokenValidatedContext context)
+    {
+        var userId = context.Principal!.Id();
+        var db = context.HttpContext.RequestServices.GetRequiredService<AppDbContext>();
+        var stamp = await db.Users.Where(u => u.Id == userId).Select(u => u.SecurityStamp)
+            .SingleOrDefaultAsync(context.HttpContext.RequestAborted);
+
+        if (stamp is null || context.Principal!.FindFirst(JwtTokenService.StampClaim)?.Value != JwtTokenService.HashOf(stamp))
+            context.Fail("The token was cancelled.");
+    }
+
+    /// <summary>
+    /// Browsers cannot send headers on a WebSocket, so the party hub, and only the hub, reads its token from
+    /// the query string (D-62, D-75). Every other path ignores access_token: query strings end up in logs.
     /// </summary>
     private static Task ReadHubTokenFromQuery(MessageReceivedContext context)
     {

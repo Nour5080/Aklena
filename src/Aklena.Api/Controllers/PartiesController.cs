@@ -13,7 +13,8 @@ namespace Aklena.Api.Controllers;
 /// <remarks>A party code is always 22 characters, so anything else is a 404 before any query.</remarks>
 [ApiController]
 [Route("api/parties")]
-public class PartiesController(PartyService parties, GuestTokenService guestTokens) : ControllerBase
+public class PartiesController(
+    PartyService parties, GuestTokenService guestTokens, HubTokenService hubTokens) : ControllerBase
 {
     /// <summary>201 with a new party, or 200 with the host's party that is still open.</summary>
     [HttpPost]
@@ -24,6 +25,11 @@ public class PartiesController(PartyService parties, GuestTokenService guestToke
         var dto = new PartyStartedDto(result.Code);
         return result.Created ? CreatedAtAction(nameof(Get), new { code = result.Code }, dto) : Ok(dto);
     }
+
+    /// <summary>A token to connect to the hub with, good for one minute. The hub checks the party itself.</summary>
+    [HttpPost("hub-token")]
+    [Authorize(Policy = AuthSetup.PartyMemberPolicy)]
+    public HubTokenDto HubToken() => new(hubTokens.Create(User.PartyCaller()).Value);
 
     [HttpGet("{code:length(22)}/preview")]
     public Task<PartyPreviewDto> Preview(string code, CancellationToken ct) => parties.PreviewAsync(code, ct);

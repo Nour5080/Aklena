@@ -19,6 +19,15 @@
 
 ---
 
+## 2026-12-15 — Tokens that can be cancelled
+**Phase / Task:** Improvements: tokens that can be cancelled — Completed.
+**Done:** a user's token carries a hash of the account's security stamp, and every request compares it with the database. "اخرج من كل الأجهزة" in the settings changes the stamp, so every older token stops at once; a deleted account's token stops too. Admin tokens last 2 hours. The party hub no longer accepts user or guest tokens: the page asks for a hub token (1 minute, opens nothing else) for every connection, because this token is written in the URL.
+**Files changed:** new `src/Aklena.Infrastructure/Identity/HubTokenService.cs`, `tests/Aklena.Api.Tests/TokenCancelTests.cs`; `src/Aklena.Infrastructure/Identity/JwtTokenService.cs`, `src/Aklena.Api/{Auth/AuthSetup,Controllers/AuthController,Controllers/PartiesController,Hubs/PartyHub}.cs`, `src/Aklena.Application/Parties/Dtos/PartyDtos.cs`, `tests/Aklena.Api.Tests/{PartyHubTests,ConflictRetryTests,Infrastructure/TestData,Infrastructure/ClientExtensions}.cs`, `client/src/{party.ts,pages/Settings.tsx}`, docs.
+**Tests:** 14 new cases, written first. Two were also checked by breaking the code: a wrong password counted at the same instant must not bring the old stamp back, and the hub token must not get the default 5 extra minutes. The hub tests now connect with a hub token. Test users are now real rows with a stamp. `dotnet test`: 543 passed. `npm run build` + `npm run lint` clean. Browser, test DB: live update after the party was open for more than a minute, and after the server restarted; the token from the log was refused; after "log out of all devices" a second token was refused and its page showed a visitor.
+**New decisions:** D-75 (Approved).
+**Issues / Blocked:** a hub connection that is already open stays open after its user logs out everywhere; it only receives "something changed", without data.
+**Next:** Nour reviews the numbers in D-72.
+
 ## 2026-12-15 — Photos for the last 7 home dishes, 20 dishes published
 **Phase / Task:** Improvements: Egyptian home dishes, E.3 — Completed.
 **Done:** all 30 home dishes have a photo now. For the last 7 there is no open-license photo of the Egyptian dish, so each shows the closest one that looks the same (list in D-76). On the dev DB, on Nour's request: the 20 home dishes that had a photo, ingredients and steps were published, and the 7 got their photo; Nour then approved them and they were published too, so all 30 are live there. This was done straight in the database (one transaction each, with the expected count checked), because nobody was logged in as admin there; they change the same columns as the admin page.

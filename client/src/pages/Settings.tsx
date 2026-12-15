@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { api, errorMessage } from '../api/client'
 import type { Settings as SettingsData } from '../api/types'
 import { useApi } from '../api/useApi'
+import { useAuth } from '../auth/AuthContext'
 import { ErrorMessage, Loading } from '../components/Message'
 
 const minDays = 1
@@ -14,7 +15,42 @@ export function Settings() {
   if (!settings.data) return <ErrorMessage onRetry={settings.reload}>{errorMessage(settings.error)}</ErrorMessage>
 
   // The form starts from the saved value; it is a separate component so its state begins with that value.
-  return <SettingsForm initial={settings.data.cooldownDays} />
+  return (
+    <>
+      <SettingsForm initial={settings.data.cooldownDays} />
+      <Devices />
+    </>
+  )
+}
+
+/** Cancels every token of this account on the server, so this device has to log in again too. */
+function Devices() {
+  const { logout } = useAuth()
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string>()
+
+  async function logoutEverywhere() {
+    setBusy(true)
+    setError(undefined)
+    try {
+      await api('/api/auth/logout-everywhere', { method: 'POST' })
+      logout() // this page needs a login, so the login page opens by itself
+    } catch (e) {
+      setError(errorMessage(e))
+      setBusy(false)
+    }
+  }
+
+  return (
+    <section className="panel">
+      <h2>الأجهزة</h2>
+      {error && <ErrorMessage>{error}</ErrorMessage>}
+      <p className="hint">لو نسيت حسابك مفتوح على جهاز تاني، اخرج من كل الأجهزة. هتسجّل دخولك من جديد هنا كمان.</p>
+      <button type="button" className="danger" disabled={busy} onClick={logoutEverywhere}>
+        {busy ? 'بنخرّجك…' : 'اخرج من كل الأجهزة'}
+      </button>
+    </section>
+  )
 }
 
 function SettingsForm({ initial }: { initial: number }) {

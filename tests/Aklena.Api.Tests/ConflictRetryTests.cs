@@ -12,14 +12,15 @@ namespace Aklena.Api.Tests;
 [Collection(ApiCollection.Name)]
 public class ConflictRetryTests(ApiFactory factory)
 {
-    /// <summary>The account is gone but its token still works: the party can never be saved.</summary>
+    /// <summary>The account is deleted just before the save: the party can never be saved.</summary>
     [Fact]
     public async Task Save_ThatCanNeverWork_IsTriedOnce()
     {
         var (userId, client) = await factory.CreateUserClientAsync();
-        await factory.QueryAsync(db => db.Users.Where(u => u.Id == userId).ExecuteDeleteAsync());
+        using var racing = factory.WithBeforeSave(_ =>
+            factory.QueryAsync(db => db.Users.Where(u => u.Id == userId).ExecuteDeleteAsync()));
         var failures = new SaveFailures();
-        using var api = factory.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
+        using var api = racing.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
             services.ConfigureDbContext<AppDbContext>(options => options.AddInterceptors(failures))));
 
         var response = await api.SameCaller(client).PostAsync("/api/parties", null);

@@ -8,9 +8,9 @@ namespace Aklena.Api.Hubs;
 
 /// <summary>
 /// Live party updates (D-62). A member calls Watch(code) and then gets "PartyChanged" after every change.
-/// Users and guests both connect; the token comes in the query string on this path only (AuthSetup).
+/// Users and guests both connect; with a hub token, which comes in the query string on this path only (D-75).
 /// </summary>
-[Authorize(Policy = AuthSetup.PartyMemberPolicy)]
+[Authorize(Policy = AuthSetup.PartyHubPolicy)]
 public class PartyHub(PartyService parties) : Hub
 {
     public const string Path = "/hubs/party";

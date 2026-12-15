@@ -1,6 +1,6 @@
 import { HubConnectionBuilder } from '@microsoft/signalr'
 import { useEffect, useRef } from 'react'
-import { baseUrl } from './api/client'
+import { api, baseUrl } from './api/client'
 import type { JoinResult } from './api/types'
 
 // A guest's token for each party, kept in this browser only. It is kept after the party closes,
@@ -59,8 +59,13 @@ export function usePartyHub(code: string, token: string | null, enabled: boolean
   useEffect(() => {
     if (!enabled || !token) return
 
+    // A WebSocket carries its token in the URL, and URLs end up in logs. So the hub has its own token that lives
+    // for one minute. SignalR calls this again for every (re)connect, so never keep the answer.
+    const hubToken = async () =>
+      (await api<{ token: string }>('/api/parties/hub-token', { method: 'POST', token })).token
+
     const connection = new HubConnectionBuilder()
-      .withUrl(`${baseUrl}/hubs/party`, { accessTokenFactory: () => token, withCredentials: false })
+      .withUrl(`${baseUrl}/hubs/party`, { accessTokenFactory: hubToken, withCredentials: false })
       .withAutomaticReconnect()
       .build()
 

@@ -529,6 +529,14 @@ client/src/               party.ts (guest token per party code); pages/{NewParty
 - [x] Cart (30) and methods waiting for review (3): counted and added while holding the user's row
 - [x] Tests first; `dotnet test`; worklog
 
+## Improvements: tokens that can be cancelled — Completed (D-75)
+**Decision:** D-75. No migration, no packages. Everyone logs in again once after it is deployed.
+- [x] Every request with a user token checks the account's stamp; a changed stamp or a deleted account is a 401
+- [x] "Log out of all devices" in the settings
+- [x] Admin tokens last 2 hours; user tokens stay 7 days
+- [x] The party hub accepts only its own one-minute token
+- [x] Tests first; `dotnet test`, build, lint; checked in the browser; worklog
+
 ---
 
 # Phase 5: Deployment — Pending (D-63: its own phase; the host is chosen when it starts)

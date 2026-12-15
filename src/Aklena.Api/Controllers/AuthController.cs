@@ -2,9 +2,11 @@ using Aklena.Api.Auth;
 using Aklena.Api.Limits;
 using Aklena.Infrastructure.Identity;
 using Aklena.Infrastructure.Persistence;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.EntityFrameworkCore;
 
 namespace Aklena.Api.Controllers;
 
@@ -53,8 +55,23 @@ public class AuthController(
         if (!passwordOk)
             return Problem(statusCode: StatusCodes.Status401Unauthorized, detail: "Wrong email or password.");
 
-        var token = tokens.Create(user!.Id, await users.GetRolesAsync(user));
+        var token = tokens.Create(user!, await users.GetRolesAsync(user!));
         return new LoginResponse(token.Value, token.ExpiresAtUtc);
+    }
+
+    /// <summary>Cancels every token of the caller, this one too (D-75).</summary>
+    [HttpPost("logout-everywhere")]
+    [Authorize]
+    public async Task<IActionResult> LogoutEverywhere(CancellationToken ct)
+    {
+        var userId = User.Id();
+        var (security, concurrency) = (Guid.NewGuid().ToString(), Guid.NewGuid().ToString());
+
+        // The second stamp makes a login that has read the account already fail to save the old one back.
+        await db.Users.Where(u => u.Id == userId).ExecuteUpdateAsync(set => set
+            .SetProperty(u => u.SecurityStamp, security)
+            .SetProperty(u => u.ConcurrencyStamp, concurrency), ct);
+        return NoContent();
     }
 
     private async Task<bool> CheckPasswordAsync(AppUser user, string password, CancellationToken ct)

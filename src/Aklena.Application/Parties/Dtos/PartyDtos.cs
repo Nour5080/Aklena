@@ -8,6 +8,8 @@ public record PartyStartResult(string Code, bool Created);
 
 public record PartyStartedDto(string Code);
 
+public record HubTokenDto(string Token);
+
 /// <summary>What anyone with the link sees before joining: no names except the host's display name.</summary>
 public record PartyPreviewDto(string HostName, PartyStatus Status, int ParticipantCount);
 

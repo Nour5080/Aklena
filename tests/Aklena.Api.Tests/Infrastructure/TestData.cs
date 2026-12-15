@@ -12,6 +12,16 @@ public static class TestData
 {
     public const int Egypt = 52; // from CuisineSeed
 
+    public static AppUser NewUser()
+    {
+        var id = Guid.NewGuid();
+        return new AppUser
+        {
+            Id = id, UserName = $"{id}@test.local", Email = $"{id}@test.local", DisplayName = "Test",
+            SecurityStamp = Guid.NewGuid().ToString() // UserManager sets it for real users
+        };
+    }
+
     /// <summary>
     /// A user that exists in the database, and a client logged in as them.
     /// Taste tables point at AspNetUsers, so a token for a random id is not enough.
@@ -19,21 +29,18 @@ public static class TestData
     public static async Task<(Guid UserId, HttpClient Client)> CreateUserClientAsync(
         this WebApplicationFactory<Program> api, string role = Roles.User)
     {
-        var userId = Guid.NewGuid();
+        var user = NewUser();
         using (var scope = api.Services.CreateScope())
         {
             var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-            db.Users.Add(new AppUser
-            {
-                Id = userId, UserName = $"{userId}@test.local", Email = $"{userId}@test.local", DisplayName = "Test"
-            });
+            db.Users.Add(user);
             await db.SaveChangesAsync();
         }
 
         var client = api.CreateClient();
-        var token = api.Services.GetRequiredService<JwtTokenService>().Create(userId, [role]);
+        var token = api.Services.GetRequiredService<JwtTokenService>().Create(user, [role]);
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token.Value);
-        return (userId, client);
+        return (user.Id, client);
     }
 
     public static async Task<Guid> AddDishAsync(

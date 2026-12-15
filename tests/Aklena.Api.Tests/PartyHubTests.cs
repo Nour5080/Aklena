@@ -2,9 +2,13 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using Aklena.Api.Tests.Infrastructure;
+using Aklena.Application.Parties;
+using Aklena.Infrastructure.Identity;
 using Microsoft.AspNetCore.Http.Connections;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.AspNetCore.SignalR.Client;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 
 namespace Aklena.Api.Tests;
 
@@ -12,6 +16,7 @@ namespace Aklena.Api.Tests;
 public class PartyHubTests(ApiFactory factory)
 {
     private const string PartiesUrl = "/api/parties";
+    private const string HubTokenUrl = $"{PartiesUrl}/hub-token";
     private const string UnknownCode = "ZZZZZZZZZZZZZZZZZZZZZZ";
 
     [Fact]
@@ -22,7 +27,7 @@ public class PartyHubTests(ApiFactory factory)
         var guestToken = await JoinGuestAsync(code);
         var dishId = await factory.AddDishAsync();
 
-        await using var connection = Connect(BearerOf(host));
+        await using var connection = ConnectAsMember(BearerOf(host));
         var changed = ListenForChange(connection);
         await connection.StartAsync();
         await connection.InvokeAsync("Watch", code);
@@ -39,7 +44,7 @@ public class PartyHubTests(ApiFactory factory)
         var code = await StartPartyAsync(host);
         var (_, user) = await factory.CreateUserClientAsync();
 
-        await using var connection = Connect(BearerOf(host));
+        await using var connection = ConnectAsMember(BearerOf(host));
         var changed = ListenForChange(connection);
         await connection.StartAsync();
         await connection.InvokeAsync("Watch", code);
@@ -58,7 +63,7 @@ public class PartyHubTests(ApiFactory factory)
         var dishId = await factory.AddDishAsync();
         Assert.Equal(HttpStatusCode.NoContent, (await guest.PutAsync(CartUrl(code, dishId), null)).StatusCode);
 
-        await using var connection = Connect(BearerOf(host));
+        await using var connection = ConnectAsMember(BearerOf(host));
         var changed = ListenForChange(connection);
         await connection.StartAsync();
         await connection.InvokeAsync("Watch", code);
@@ -76,7 +81,7 @@ public class PartyHubTests(ApiFactory factory)
         var dishId = await factory.AddDishAsync();
         Assert.Equal(HttpStatusCode.NoContent, (await host.PutAsync(CartUrl(code, dishId), null)).StatusCode);
 
-        await using var connection = Connect(guestToken);
+        await using var connection = ConnectAsMember(guestToken);
         var changed = ListenForChange(connection);
         await connection.StartAsync();
         await connection.InvokeAsync("Watch", code);
@@ -93,7 +98,7 @@ public class PartyHubTests(ApiFactory factory)
         var code = await StartPartyAsync(host);
         var guestToken = await JoinGuestAsync(code);
 
-        await using var connection = Connect(guestToken);
+        await using var connection = ConnectAsMember(guestToken);
         var changed = ListenForChange(connection);
         await connection.StartAsync();
         await connection.InvokeAsync("Watch", code);
@@ -108,7 +113,7 @@ public class PartyHubTests(ApiFactory factory)
         var (_, hostA) = await factory.CreateUserClientAsync();
         var codeA = await StartPartyAsync(hostA);
 
-        await using var connection = Connect(BearerOf(hostA));
+        await using var connection = ConnectAsMember(BearerOf(hostA));
         var changed = ListenForChange(connection);
         await connection.StartAsync();
         await connection.InvokeAsync("Watch", codeA);
@@ -134,7 +139,7 @@ public class PartyHubTests(ApiFactory factory)
         var (_, hostB) = await factory.CreateUserClientAsync();
         var codeB = await StartPartyAsync(hostB);
 
-        await using var connection = Connect(guestTokenA);
+        await using var connection = ConnectAsMember(guestTokenA);
         await connection.StartAsync();
         var error = await Assert.ThrowsAsync<HubException>(() => connection.InvokeAsync("Watch", codeB));
         Assert.Contains("Party not found", error.Message); // our message, not a hidden server error
@@ -147,7 +152,7 @@ public class PartyHubTests(ApiFactory factory)
         var code = await StartPartyAsync(host);
         var (_, stranger) = await factory.CreateUserClientAsync();
 
-        await using var connection = Connect(BearerOf(stranger));
+        await using var connection = ConnectAsMember(BearerOf(stranger));
         await connection.StartAsync();
         var error = await Assert.ThrowsAsync<HubException>(() => connection.InvokeAsync("Watch", code));
         Assert.Contains("Join the party first", error.Message);
@@ -158,7 +163,7 @@ public class PartyHubTests(ApiFactory factory)
     {
         var (_, user) = await factory.CreateUserClientAsync();
 
-        await using var connection = Connect(BearerOf(user));
+        await using var connection = ConnectAsMember(BearerOf(user));
         await connection.StartAsync();
         var error = await Assert.ThrowsAsync<HubException>(() => connection.InvokeAsync("Watch", UnknownCode));
         Assert.Contains("Party not found", error.Message);
@@ -167,7 +172,7 @@ public class PartyHubTests(ApiFactory factory)
     [Fact]
     public async Task Hub_NoToken_Fails()
     {
-        await using var connection = Connect(null);
+        await using var connection = Connect((string?)null);
         await Assert.ThrowsAnyAsync<Exception>(() => connection.StartAsync());
     }
 
@@ -179,7 +184,7 @@ public class PartyHubTests(ApiFactory factory)
         var guestToken = await JoinGuestAsync(code);
         var dishId = await factory.AddDishAsync();
 
-        await using var connection = Connect(guestToken);
+        await using var connection = ConnectAsMember(guestToken);
         var changed = ListenForChange(connection);
         await connection.StartAsync();
         await connection.InvokeAsync("Watch", code);
@@ -188,14 +193,15 @@ public class PartyHubTests(ApiFactory factory)
         await changed.Task.WaitAsync(TimeSpan.FromSeconds(10));
     }
 
+    /// <summary>What a browser does with a WebSocket.</summary>
     [Fact]
-    public async Task Hub_TokenInQueryString_Works()
+    public async Task Hub_HubTokenInQueryString_Works()
     {
         var (_, host) = await factory.CreateUserClientAsync();
         var code = await StartPartyAsync(host);
         var dishId = await factory.AddDishAsync();
 
-        await using var connection = Connect(BearerOf(host), tokenInQuery: true);
+        await using var connection = Connect(await HubTokenAsync(BearerOf(host)), tokenInQuery: true);
         var changed = ListenForChange(connection);
         await connection.StartAsync();
         await connection.InvokeAsync("Watch", code);
@@ -203,6 +209,53 @@ public class PartyHubTests(ApiFactory factory)
         Assert.Equal(HttpStatusCode.NoContent, (await host.PutAsync(CartUrl(code, dishId), null)).StatusCode);
         await changed.Task.WaitAsync(TimeSpan.FromSeconds(10));
     }
+
+    /// <summary>Those live for hours or days and open more than the hub, so they must never be in a URL (D-75).</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Hub_UserOrGuestToken_IsRefused(bool tokenInQuery)
+    {
+        var (_, host) = await factory.CreateUserClientAsync();
+        var code = await StartPartyAsync(host);
+
+        foreach (var token in new[] { BearerOf(host), await JoinGuestAsync(code) })
+        {
+            await using var connection = Connect(token, tokenInQuery);
+            var error = await Assert.ThrowsAsync<HttpRequestException>(() => connection.StartAsync());
+            Assert.Equal(HttpStatusCode.Unauthorized, error.StatusCode);
+        }
+    }
+
+    [Fact]
+    public async Task HubToken_OnApi_Returns401()
+    {
+        var (_, host) = await factory.CreateUserClientAsync();
+        var code = await StartPartyAsync(host);
+        var client = ClientWithToken(await HubTokenAsync(BearerOf(host)));
+
+        Assert.Equal(HttpStatusCode.Unauthorized, (await client.GetAsync($"{PartiesUrl}/{code}")).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await client.GetAsync("/api/cart")).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await client.PostAsync(HubTokenUrl, null)).StatusCode); // no renewing itself
+    }
+
+    [Fact]
+    public async Task HubToken_AfterAMinute_IsRefused()
+    {
+        var (userId, _) = await factory.CreateUserClientAsync();
+        var past = new TestClock();
+        past.Advance(TimeSpan.FromSeconds(-65));
+        var old = new HubTokenService(factory.Services.GetRequiredService<IOptions<JwtOptions>>(), past)
+            .Create(PartyCaller.User(userId)).Value;
+
+        await using var connection = Connect(old);
+        var error = await Assert.ThrowsAsync<HttpRequestException>(() => connection.StartAsync());
+        Assert.Equal(HttpStatusCode.Unauthorized, error.StatusCode);
+    }
+
+    [Fact]
+    public async Task HubToken_Visitor_Returns401() => Assert.Equal(
+        HttpStatusCode.Unauthorized, (await factory.CreateClient().PostAsync(HubTokenUrl, null)).StatusCode);
 
     [Fact]
     public async Task QueryStringToken_OnApi_Returns401()
@@ -216,18 +269,31 @@ public class PartyHubTests(ApiFactory factory)
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
 
-    private HubConnection Connect(string? token, bool tokenInQuery = false)
+    /// <summary>Like the web client: a new hub token whenever the connection asks for one.</summary>
+    private HubConnection ConnectAsMember(string token) => Connect(() => HubTokenAsync(token));
+
+    private HubConnection Connect(string? token, bool tokenInQuery = false) =>
+        tokenInQuery || token is null ? Connect(null, token) : Connect(() => Task.FromResult(token));
+
+    private HubConnection Connect(Func<Task<string>>? getToken, string? queryToken = null)
     {
-        var url = new Uri(factory.Server.BaseAddress, "hubs/party" + (tokenInQuery && token is not null ? $"?access_token={Uri.EscapeDataString(token)}" : ""));
+        var url = new Uri(factory.Server.BaseAddress, "hubs/party" + (queryToken is not null ? $"?access_token={Uri.EscapeDataString(queryToken)}" : ""));
         return new HubConnectionBuilder()
             .WithUrl(url, options =>
             {
                 options.HttpMessageHandlerFactory = _ => factory.Server.CreateHandler();
                 options.Transports = HttpTransportType.LongPolling; // the test server has no real sockets
-                if (token is not null && !tokenInQuery)
-                    options.AccessTokenProvider = () => Task.FromResult<string?>(token);
+                if (getToken is not null)
+                    options.AccessTokenProvider = async () => await getToken();
             })
             .Build();
+    }
+
+    private async Task<string> HubTokenAsync(string token)
+    {
+        var response = await ClientWithToken(token).PostAsync(HubTokenUrl, null);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        return (await response.Content.ReadFromJsonAsync<HubToken>())!.Token;
     }
 
     private static TaskCompletionSource ListenForChange(HubConnection connection)
@@ -272,6 +338,8 @@ public class PartyHubTests(ApiFactory factory)
     }
 
     private record StartedParty(string Code);
+
+    private record HubToken(string Token);
 
     private record JoinedParty(Guid ParticipantId, string? GuestToken, DateTime? GuestTokenExpiresAtUtc);
 }
