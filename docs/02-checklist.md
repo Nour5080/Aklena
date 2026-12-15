@@ -512,7 +512,15 @@ client/src/               party.ts (guest token per party code); pages/{NewParty
 - [ ] Press it again for the photos, read each recipe, publish
 - [ ] Photos for the 7 without one: حمام محشي، قلقاس، رقاق، رز معمر، لحمة بالبصل، سمك سنجاري، بصارة
 
+## Improvements: limits against abuse — Completed (D-72 needs Nour's review)
+**Decision:** D-72. No migration, no packages.
+- [x] Body at most 256 KB; a bigger one is a 413 (was about 30 MB)
+- [x] Rate limits: register + login, joining a party, everything else; 429 with `Retry-After`, Arabic message in the client
+- [x] Wrong passwords sent at once are all counted (D-36)
+- [x] Tests first: `AbuseLimitsTests` (10); `dotnet test`, build, lint; worklog
+
 ---
 
 # Phase 5: Deployment — Pending (D-63: its own phase; the host is chosen when it starts)
 - [ ] Choose a free host (D-63, D-64: no cost at all; check free tiers live first), then plan.
+- [ ] Turn on forwarded headers for the host's proxy only, and check that two visitors get separate counts: the limits of D-72 use the visitor's address. If the host runs on IIS, set the body limit there too.

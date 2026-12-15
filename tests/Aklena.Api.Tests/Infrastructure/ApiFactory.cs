@@ -24,6 +24,11 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("Jwt:Key", JwtKey);
         builder.UseSetting("Admin:Email", AdminEmail);
         builder.UseSetting("Admin:Password", AdminPassword);
+
+        // Every test comes from the same "address", so the real limits would stop them. AbuseLimitsTests sets its own.
+        builder.UseSetting("RateLimits:AuthPerMinute", "1000000");
+        builder.UseSetting("RateLimits:JoinPerMinute", "1000000");
+        builder.UseSetting("RateLimits:PerMinute", "1000000");
     }
 
     public async Task InitializeAsync()

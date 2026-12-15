@@ -30,6 +30,7 @@ public class ProblemDetailsExceptionHandler(
             ConflictException => StatusCodes.Status409Conflict,
             StateConflictException => StatusCodes.Status409Conflict,
             UpstreamUnavailableException => StatusCodes.Status502BadGateway,
+            BadHttpRequestException e => e.StatusCode, // from the server itself, e.g. 413: the body is too big (D-72)
             _ => null
         };
 

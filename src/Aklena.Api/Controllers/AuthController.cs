@@ -1,17 +1,21 @@
 using Aklena.Api.Auth;
+using Aklena.Api.Limits;
 using Aklena.Infrastructure.Identity;
 using Aklena.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace Aklena.Api.Controllers;
 
 [ApiController]
 [Route("api/auth")]
+[EnableRateLimiting(RateLimitSetup.AuthPolicy)]
 public class AuthController(
     UserManager<AppUser> users,
     SignInManager<AppUser> signIn,
     JwtTokenService tokens,
+    LoginGate gate,
     AppDbContext db) : ControllerBase
 {
     [HttpPost("register")]
@@ -40,11 +44,10 @@ public class AuthController(
     }
 
     [HttpPost("login")]
-    public async Task<ActionResult<LoginResponse>> Login(LoginRequest request)
+    public async Task<ActionResult<LoginResponse>> Login(LoginRequest request, CancellationToken ct)
     {
         var user = await users.FindByEmailAsync(request.Email);
-        var passwordOk = user is not null
-            && (await signIn.CheckPasswordSignInAsync(user, request.Password, lockoutOnFailure: true)).Succeeded;
+        var passwordOk = user is not null && await CheckPasswordAsync(user, request.Password, ct);
 
         // One answer for unknown email, wrong password and locked account, so it gives no hints.
         if (!passwordOk)
@@ -52,6 +55,17 @@ public class AuthController(
 
         var token = tokens.Create(user!.Id, await users.GetRolesAsync(user));
         return new LoginResponse(token.Value, token.ExpiresAtUtc);
+    }
+
+    private async Task<bool> CheckPasswordAsync(AppUser user, string password, CancellationToken ct)
+    {
+        using var turn = await gate.EnterAsync(user.Id, ct);
+        if (!turn.IsAcquired)
+            return false;
+
+        // Read again: the check before this one may have counted a wrong password or locked the account.
+        await db.Entry(user).ReloadAsync(ct);
+        return (await signIn.CheckPasswordSignInAsync(user, password, lockoutOnFailure: true)).Succeeded;
     }
 
     private ActionResult RegisterFailed(IdentityResult result)

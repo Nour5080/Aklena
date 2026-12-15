@@ -1,10 +1,12 @@
 using Aklena.Api.Auth;
+using Aklena.Api.Limits;
 using Aklena.Application.Parties;
 using Aklena.Application.Parties.Dtos;
 using Aklena.Infrastructure.Identity;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace Aklena.Api.Controllers;
 
@@ -28,6 +30,7 @@ public class PartiesController(PartyService parties, GuestTokenService guestToke
 
     /// <summary>Logged in: joins with the account (no body). Visitor: {guestName} → a guest token.</summary>
     [HttpPost("{code:length(22)}/join")]
+    [EnableRateLimiting(RateLimitSetup.JoinPolicy)]
     public async Task<JoinedPartyDto> Join(
         string code,
         [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] JoinPartyRequest? body,

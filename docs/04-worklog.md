@@ -19,6 +19,15 @@
 
 ---
 
+## 2026-12-15 — Limits against abuse
+**Phase / Task:** Improvements: limits against abuse — Completed.
+**Done:** a request body is at most 256 KB. Requests are limited per minute: 10 for register + login per address, 30 for joining a party per address, 300 for everything per person (user, guest, or address for visitors); `/health` is free. Over the limit is a 429 with `Retry-After`, and the client says it in Arabic. Password checks for one account run one at a time, so the 5 tries of D-36 are counted also when they arrive together.
+**Files changed:** new `src/Aklena.Api/Limits/{RateLimitOptions,RateLimitSetup,LoginGate}.cs`, `tests/Aklena.Api.Tests/AbuseLimitsTests.cs`; `src/Aklena.Api/{Program,Controllers/AuthController,Controllers/PartiesController,ErrorHandling/ProblemDetailsExceptionHandler}.cs`, `tests/Aklena.Api.Tests/Infrastructure/ApiFactory.cs`, `client/src/api/client.ts`, docs.
+**Tests:** 10 new; 9 failed first (the tenth checks that a normal body still passes), then all green, three times in a row. `dotnet test`: 519 passed. `npm run build` + `npm run lint` clean. The 429 message was not checked in a browser.
+**New decisions:** D-72 (needs Nour's review).
+**Issues / Blocked:** the counts are in memory, right for one server. Behind a proxy they need forwarded headers (added to Phase 5).
+**Next:** Nour reviews the numbers in D-72.
+
 ## 2026-12-15 — Photos of the home dishes
 **Phase / Task:** Improvements: Egyptian home dishes, E.2 — Completed; E.3 (Nour's content) — In Progress.
 **Done:** 23 of the 30 home dishes have a photo: links to open-license photos on Flickr and Wikimedia Commons, kept in `HomeDishPhotos` with photographer, license and source page. Each was looked at, and its license read from the source, not only from the search engine. "ضيف الأكل المصري" also fills the photo of a dish added before when it has none; it never replaces one. The dish page shows "الصورة: photographer، license (مقصوصة)" with both links, only while the dish has that photo.

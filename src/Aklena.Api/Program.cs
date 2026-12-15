@@ -2,6 +2,7 @@ using System.Text.Json.Serialization;
 using Aklena.Api.Auth;
 using Aklena.Api.ErrorHandling;
 using Aklena.Api.Hubs;
+using Aklena.Api.Limits;
 using Aklena.Application.Abstractions;
 using Aklena.Application.Catalog;
 using Aklena.Application.Content;
@@ -13,6 +14,10 @@ using Aklena.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// The whole body is read into memory before its fields are validated, and anyone can send one (D-72).
+// The default is about 30 MB; the biggest real one, a dish edited by the admin, is about 64 KB.
+builder.WebHost.ConfigureKestrel(kestrel => kestrel.Limits.MaxRequestBodySize = 256 * 1024);
 
 // Enums travel as names ("Quick"), not numbers.
 builder.Services.AddControllers().AddJsonOptions(options =>
@@ -56,6 +61,7 @@ builder.Services.AddSignalR();
 builder.Services.AddScoped<IUserDirectory, UserDirectory>();
 
 builder.Services.AddAuth(builder.Configuration);
+builder.Services.AddRateLimits(builder.Configuration);
 
 var app = builder.Build();
 
@@ -71,10 +77,11 @@ if (!app.Environment.IsDevelopment())
 app.UseCors();
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseRateLimiter(); // after the token is read: people are counted by who they are
 
 app.MapControllers();
 app.MapHub<PartyHub>(PartyHub.Path);
-app.MapHealthChecks("/health");
+app.MapHealthChecks("/health").DisableRateLimiting(); // the host asks often
 
 using (var scope = app.Services.CreateScope())
 {
