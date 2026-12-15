@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Aklena.Api.Tests;
@@ -124,7 +125,7 @@ public class AbuseLimitsTests(ApiFactory factory)
     }
 
     [Fact]
-    public async Task Login_FiveWrongPasswordsAtOnce_LockTheAccount()
+    public async Task Login_FiveWrongPasswordsAtOnce_AreAllCounted()
     {
         var client = factory.CreateClient();
         var email = NewEmail();
@@ -133,6 +134,66 @@ public class AbuseLimitsTests(ApiFactory factory)
         await Task.WhenAll(Enumerable.Range(0, 5).Select(i => LoginAsync(client, email, $"wrong-password-{i}")));
 
         Assert.Equal(HttpStatusCode.Unauthorized, (await LoginAsync(client, email, Password)).StatusCode);
+    }
+
+    [Fact] // D-73: otherwise anyone who knows an email could keep its owner out.
+    public async Task Login_WrongPasswordsFromOneAddress_BlockThatAddressOnly()
+    {
+        using var api = WithLimit("AuthPerMinute", 1_000_000);
+        var email = NewEmail();
+        await RegisterAsync(From(api, "10.0.0.1"), email);
+        var attacker = From(api, "10.0.0.66");
+        await WrongPasswordsAsync(attacker, email, 5);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, (await LoginAsync(attacker, email, Password)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await LoginAsync(From(api, "10.0.0.1"), email, Password)).StatusCode);
+    }
+
+    [Fact]
+    public async Task Login_FiftyWrongPasswordsFromManyAddresses_LockTheAccount()
+    {
+        using var api = WithLimit("AuthPerMinute", 1_000_000);
+        var email = NewEmail();
+        await RegisterAsync(From(api, "10.0.0.1"), email);
+        for (var i = 0; i < 9; i++)
+            await WrongPasswordsAsync(From(api, $"10.0.1.{i}"), email, 5);
+        await WrongPasswordsAsync(From(api, "10.0.2.1"), email, 4);
+        Assert.False(await IsLockedAsync(email)); // 49
+
+        await WrongPasswordsAsync(From(api, "10.0.2.1"), email, 1);
+
+        Assert.True(await IsLockedAsync(email));
+        Assert.Equal(HttpStatusCode.Unauthorized, (await LoginAsync(From(api, "10.0.0.1"), email, Password)).StatusCode);
+    }
+
+    [Fact]
+    public async Task Login_BlockedAddress_CanTryAgainAfterFiveMinutes()
+    {
+        var clock = new TestClock();
+        using var api = factory.WithClock(clock);
+        var client = api.CreateClient();
+        var email = NewEmail();
+        await RegisterAsync(client, email);
+        await WrongPasswordsAsync(client, email, 5);
+
+        clock.Advance(TimeSpan.FromMinutes(5) - TimeSpan.FromSeconds(1));
+        Assert.Equal(HttpStatusCode.Unauthorized, (await LoginAsync(client, email, Password)).StatusCode);
+
+        clock.Advance(TimeSpan.FromSeconds(1));
+        Assert.Equal(HttpStatusCode.OK, (await LoginAsync(client, email, Password)).StatusCode);
+    }
+
+    [Fact]
+    public async Task Login_RightPassword_ForgetsTheWrongOnes()
+    {
+        var client = factory.CreateClient();
+        var email = NewEmail();
+        await RegisterAsync(client, email);
+        await WrongPasswordsAsync(client, email, 4);
+        Assert.Equal(HttpStatusCode.OK, (await LoginAsync(client, email, Password)).StatusCode);
+        await WrongPasswordsAsync(client, email, 4);
+
+        Assert.Equal(HttpStatusCode.OK, (await LoginAsync(client, email, Password)).StatusCode);
     }
 
     [Theory] // The in-memory test server has no body limit, so this one runs on the real server (Kestrel).
@@ -185,6 +246,15 @@ public class AbuseLimitsTests(ApiFactory factory)
 
     private static Task<HttpResponseMessage> LoginAsync(HttpClient client, string email, string password) =>
         client.PostAsJsonAsync("/api/auth/login", new { email, password });
+
+    private static async Task WrongPasswordsAsync(HttpClient client, string email, int times)
+    {
+        for (var i = 0; i < times; i++)
+            Assert.Equal(HttpStatusCode.Unauthorized, (await LoginAsync(client, email, "wrong-password")).StatusCode);
+    }
+
+    private Task<bool> IsLockedAsync(string email) =>
+        factory.QueryAsync(db => db.Users.AnyAsync(u => u.Email == email && u.LockoutEnd > DateTimeOffset.UtcNow));
 
     private static Task<HttpResponseMessage> JoinAsync(HttpClient client, string code, string guestName) =>
         client.PostAsJsonAsync($"/api/parties/{code}/join", new { guestName });

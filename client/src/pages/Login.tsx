@@ -22,7 +22,7 @@ export function Login() {
       await login(email, password)
       navigate(from, { replace: true })
     } catch (e) {
-      setError(errorMessage(e, { 401: 'الإيميل أو الباسورد غلط. بعد 5 محاولات غلط الحساب بيقف 5 دقايق.' }))
+      setError(errorMessage(e, { 401: 'الإيميل أو الباسورد غلط. بعد 5 محاولات غلط لازم تستنى 5 دقايق.' }))
       setBusy(false)
     }
   }

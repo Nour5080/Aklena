@@ -1,6 +1,4 @@
 using System.Globalization;
-using System.Net;
-using System.Net.Sockets;
 using System.Threading.RateLimiting;
 using Aklena.Infrastructure.Identity;
 using Microsoft.Extensions.Options;
@@ -35,8 +33,8 @@ public static class RateLimitSetup
 
             limiter.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(context =>
                 PerMinute(Person(context), Options(context).PerMinute));
-            limiter.AddPolicy(AuthPolicy, context => PerMinute(Address(context), Options(context).AuthPerMinute));
-            limiter.AddPolicy(JoinPolicy, context => PerMinute(Address(context), Options(context).JoinPerMinute));
+            limiter.AddPolicy(AuthPolicy, context => PerMinute(ClientAddress.Of(context), Options(context).AuthPerMinute));
+            limiter.AddPolicy(JoinPolicy, context => PerMinute(ClientAddress.Of(context), Options(context).JoinPerMinute));
         });
     }
 
@@ -54,21 +52,5 @@ public static class RateLimitSetup
     private static string Person(HttpContext context) =>
         context.User.Identity?.Name is { } userId ? $"user:{userId}"
         : context.User.FindFirst(GuestTokenService.ParticipantClaim)?.Value is { } guestId ? $"guest:{guestId}"
-        : $"address:{Address(context)}";
-
-    private static string Address(HttpContext context)
-    {
-        var address = context.Connection.RemoteIpAddress;
-        if (address is null)
-            return "unknown";
-        if (address.IsIPv4MappedToIPv6)
-            address = address.MapToIPv4();
-        if (address.AddressFamily != AddressFamily.InterNetworkV6)
-            return address.ToString();
-
-        // One home or server gets a whole /64 (the first 8 bytes) and can use any address in it.
-        var network = address.GetAddressBytes();
-        Array.Clear(network, 8, 8);
-        return new IPAddress(network).ToString();
-    }
+        : $"address:{ClientAddress.Of(context)}";
 }

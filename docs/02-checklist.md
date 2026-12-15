@@ -518,6 +518,7 @@ client/src/               party.ts (guest token per party code); pages/{NewParty
 - [x] Rate limits: register + login, joining a party, everything else; 429 with `Retry-After`, Arabic message in the client
 - [x] Wrong passwords sent at once are all counted (D-36)
 - [x] Tests first: `AbuseLimitsTests` (10); `dotnet test`, build, lint; worklog
+- [x] 5 wrong passwords stop that address, not the account's owner; the account locks after 50 (D-73, tests first)
 
 ---
 

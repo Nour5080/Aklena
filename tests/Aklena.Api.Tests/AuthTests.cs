@@ -123,7 +123,7 @@ public class AuthTests(ApiFactory factory)
     }
 
     [Fact]
-    public async Task Login_AfterFiveWrongPasswords_LocksAccount()
+    public async Task Login_AfterFiveWrongPasswords_RefusesTheRightOne()
     {
         var email = NewEmail();
         await RegisterAsync(email);

@@ -44,7 +44,8 @@ public static class AuthSetup
                 options.Password.RequireUppercase = false;
                 options.Password.RequireNonAlphanumeric = false;
 
-                options.Lockout.MaxFailedAccessAttempts = 5;
+                // All addresses together. One address is stopped after 5 by LoginGate (D-73).
+                options.Lockout.MaxFailedAccessAttempts = 50;
                 options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
             })
             .AddRoles<IdentityRole<Guid>>()

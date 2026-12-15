@@ -19,6 +19,15 @@
 
 ---
 
+## 2026-12-15 — Wrong passwords stop the address, not the owner
+**Phase / Task:** Improvements: limits against abuse — Completed.
+**Done:** after 5 wrong passwords for an account, only the address that sent them waits 5 minutes; the owner logs in from their own. A right password forgets that address's wrong ones. The account itself locks for 5 minutes after 50 wrong ones from all addresses. The answer is the same 401 in every case; the login page now says "لازم تستنى 5 دقايق" instead of "the account stops".
+**Files changed:** `src/Aklena.Api/Limits/{LoginGate,RateLimitSetup}.cs`, new `Limits/ClientAddress.cs`, `src/Aklena.Api/{Controllers/AuthController,Auth/AuthSetup}.cs`, `tests/Aklena.Api.Tests/{AbuseLimitsTests,AuthTests}.cs`, `client/src/pages/Login.tsx`, docs.
+**Tests:** 4 new; 3 failed first; the fourth (a right password forgets the wrong ones) was checked by turning that line off and seeing it fail. `dotnet test`: 523 passed. `npm run build` + `npm run lint` clean. Browser, test DB: the wrong-password message, and the 429 message after 10 tries.
+**New decisions:** D-73 (Approved).
+**Issues / Blocked:** the count per address is in memory: a restart forgets it, the count per account stays in the database.
+**Next:** Nour reviews the numbers in D-72.
+
 ## 2026-12-15 — Limits against abuse
 **Phase / Task:** Improvements: limits against abuse — Completed.
 **Done:** a request body is at most 256 KB. Requests are limited per minute: 10 for register + login per address, 30 for joining a party per address, 300 for everything per person (user, guest, or address for visitors); `/health` is free. Over the limit is a 429 with `Retry-After`, and the client says it in Arabic. Password checks for one account run one at a time, so the 5 tries of D-36 are counted also when they arrive together.

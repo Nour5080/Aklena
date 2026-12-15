@@ -49,7 +49,7 @@ public class AuthController(
         var user = await users.FindByEmailAsync(request.Email);
         var passwordOk = user is not null && await CheckPasswordAsync(user, request.Password, ct);
 
-        // One answer for unknown email, wrong password and locked account, so it gives no hints.
+        // One answer for unknown email, wrong password, blocked address and locked account, so it gives no hints.
         if (!passwordOk)
             return Problem(statusCode: StatusCodes.Status401Unauthorized, detail: "Wrong email or password.");
 
@@ -60,12 +60,18 @@ public class AuthController(
     private async Task<bool> CheckPasswordAsync(AppUser user, string password, CancellationToken ct)
     {
         using var turn = await gate.EnterAsync(user.Id, ct);
-        if (!turn.IsAcquired)
+        var address = ClientAddress.Of(HttpContext);
+        if (!turn.IsAcquired || gate.IsBlocked(user.Id, address))
             return false;
 
         // Read again: the check before this one may have counted a wrong password or locked the account.
         await db.Entry(user).ReloadAsync(ct);
-        return (await signIn.CheckPasswordSignInAsync(user, password, lockoutOnFailure: true)).Succeeded;
+        var result = await signIn.CheckPasswordSignInAsync(user, password, lockoutOnFailure: true);
+        if (result.Succeeded)
+            gate.Forget(user.Id, address);
+        else
+            gate.CountWrong(user.Id, address);
+        return result.Succeeded;
     }
 
     private ActionResult RegisterFailed(IdentityResult result)
