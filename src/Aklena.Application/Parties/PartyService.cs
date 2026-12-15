@@ -59,7 +59,27 @@ public class PartyService(IAppDbContext db, IUserDirectory users, TimeProvider t
             ? party.JoinUser(id, Now)
             : party.JoinGuest(guestName ?? "", Now);
 
-        await db.SaveChangesAsync(ct);
+        try
+        {
+            await db.SaveChangesAsync(ct);
+        }
+        // The same user or guest name joined at the same instant and was saved first; the unique index stopped
+        // this one. Answer as if this request had come after it.
+        catch (DbUpdateException)
+        {
+            var stored = await db.PartyParticipants
+                .Where(p => p.PartyId == party.Id
+                    && (participant.IsGuest ? p.GuestName == participant.GuestName : p.UserId == participant.UserId))
+                .Select(p => (Guid?)p.Id)
+                .SingleOrDefaultAsync(ct);
+            if (stored is null)
+                throw; // a different database problem: stays a 500
+            if (participant.IsGuest)
+                throw new ConflictException("Someone in the party already uses this name.");
+
+            return new PartyJoinResult(party.Id, stored.Value, IsGuest: false);
+        }
+
         await notifier.PartyChangedAsync(party.Id, ct);
         return new PartyJoinResult(party.Id, participant.Id, participant.IsGuest);
     }
@@ -145,7 +165,18 @@ public class PartyService(IAppDbContext db, IUserDirectory users, TimeProvider t
         db.PartyCartItems.Add(new PartyCartItem { PartyId = party.Id, DishId = dishId, ParticipantId = me.Id, AddedAtUtc = now });
         if (me.UserId is { } userId)
             await InterestCounter.CountAsync(db, userId, dishId, now, ct);
-        await db.SaveChangesAsync(ct); // the line, the interest and the activity together
+        try
+        {
+            await db.SaveChangesAsync(ct); // the line, the interest and the activity together
+        }
+        // The same person added the same dish at the same instant (a double click) and that one was saved, with
+        // its interest. Nothing left to do.
+        catch (DbUpdateException)
+        {
+            if (!await lines.AnyAsync(c => c.ParticipantId == me.Id && c.DishId == dishId, ct))
+                throw; // a different database problem: stays a 500
+            return;
+        }
         await notifier.PartyChangedAsync(party.Id, ct);
     }
 
@@ -161,7 +192,15 @@ public class PartyService(IAppDbContext db, IUserDirectory users, TimeProvider t
             ?? throw new NotFoundException("You have not picked this dish.");
 
         db.PartyCartItems.Remove(line);
-        await db.SaveChangesAsync(ct);
+        try
+        {
+            await db.SaveChangesAsync(ct);
+        }
+        // Removed by the same person at the same instant (a double click): the line is already gone.
+        catch (DbUpdateConcurrencyException)
+        {
+            throw new NotFoundException("You have not picked this dish.");
+        }
         await notifier.PartyChangedAsync(party.Id, ct);
     }
 

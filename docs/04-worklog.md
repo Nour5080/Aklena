@@ -19,6 +19,18 @@
 
 ---
 
+## 2026-12-15 — Party: simultaneous requests
+**Phase / Task:** Phase 4 / Task 4.7 — In Progress (D-65, then Nour's demo)
+**Done:** two requests at the same instant no longer give a 500; the second gets the answer it would get if it came later. Same guest name → 409; same user joining twice → the same participant; same person adding the same dish twice → 204 and one line; removing the same line twice → 404. Other database errors stay a 500, as in `ImportService`.
+**Files changed:** `src/Aklena.Application/Parties/PartyService.cs`, `tests/Aklena.Api.Tests/{PartyRaceTests,IngredientImportTests}.cs`, `tests/Aklena.Api.Tests/Infrastructure/RacingSave.cs` (the "another request saves first" helper, moved out of `IngredientImportTests` to share it), docs.
+**Tests:** 4 new tests red first (500), then green. `dotnet test`: 455 passed (105 domain + 350 API), 0 warnings.
+**New decisions:** D-65 (Needs Decision).
+**Issues / Blocked:**
+- Correction to the 2026-12-12 entry: the 20th and 21st join at once do not give a 500, and the data does not stay correct. A temporary test gave 200 to both and 21 participants. The same kind of test showed two decisions at once logging two meals for one person, and a user joining while the host decides ending up in a closed party without the meal. Not fixed; D-65.
+- Not tested, same pattern in the code: the 30-dish limit, two "start party" calls at once, and adding the same dish twice to the personal cart (`CartService.AddAsync`, probably a 500).
+- Still open: the hub accepts a user token (7 days) from the query string. The request log is off in the current settings (`Microsoft.AspNetCore` = Warning), so decide before Phase 5.
+**Next:** Nour decides D-65 → demo → Phase 4 approval.
+
 ## 2026-12-12 — Task 4.7: Phase 4 ready for the demo
 **Phase / Task:** Phase 4 / Task 4.7 — In Progress (waiting for Nour's demo)
 **Done:** Tasks 4.1–4.6 Completed. Final run: `dotnet build` 0 warnings, `dotnet test` all green, client build and lint clean. The `Parties` migration is applied to the dev DB.

@@ -440,6 +440,8 @@ client/src/               party.ts (guest token per party code); pages/{NewParty
   - [x] Covered by API tests: B cannot remove A's line (`PartyCart_RemoveOthersLine_Returns404`), the guest token does not open `/api/cart` (`GuestToken_RejectedByUserEndpoints`), history shows Party for users and nothing for guests, personal carts unchanged (`Decide_*`), 3 h close (`Party_InactiveThreeHours_Closes`).
   - [x] Clicked on the test DB in one browser with direct API calls as the second person (Task 4.6 worklog).
   - [ ] The full run with three screens (two accounts + a private window) on the dev DB is the demo.
+- [x] Simultaneous requests no longer return 500 (2026-12-15), `PartyRaceTests`: `Join_SameGuestNameAtOnce_SecondReturns409`, `Join_SameUserAtOnce_BothGetTheSameParticipant`, `Add_SameDishAtOnce_IsOneLine`, `Remove_SameLineAtOnce_SecondReturns404`. All green: 455 (105 domain + 350 API), 0 warnings.
+- [ ] D-65 (**Needs Decision**): party limit and double decision under simultaneous requests.
 - [ ] Update `04-worklog.md` + checkboxes → demo to Nour → wait for Phase 5 approval.
 
 # Phase 5: Deployment — Pending (D-63: its own phase; the host is chosen when it starts)

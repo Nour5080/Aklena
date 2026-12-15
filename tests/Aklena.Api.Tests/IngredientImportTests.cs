@@ -9,7 +9,6 @@ using Aklena.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Aklena.Api.Tests;
@@ -99,7 +98,7 @@ public class IngredientImportTests : IDisposable
         var name = $"Cumin {_tag}";
         _source.Add(m => m with { Ingredients = [Item(name, "1 tbs")] });
         // Just before this import saves, another import saves the same new ingredient.
-        using var api = WithBeforeSave(api => QueryAsync(api, db =>
+        using var api = _api.WithBeforeSave(api => QueryAsync(api, db =>
         {
             db.Ingredients.Add(new Ingredient(null, name));
             return db.SaveChangesAsync();
@@ -185,7 +184,7 @@ public class IngredientImportTests : IDisposable
         var externalId = _source.Add(m => m with { Ingredients = [Item($"Beef {_tag}", "1lb")] });
         var dishId = await AddImportedDishAsync(externalId);
         var other = new Ingredient(null, $"Lamb {_tag}");
-        using var api = WithBeforeSave(api => QueryAsync(api, async db =>
+        using var api = _api.WithBeforeSave(api => QueryAsync(api, async db =>
         {
             (await db.Dishes.SingleAsync(d => d.Id == dishId)).Ingredients.Add(new DishIngredient { Position = 1, Ingredient = other });
             return await db.SaveChangesAsync();
@@ -261,29 +260,5 @@ public class IngredientImportTests : IDisposable
     {
         using var scope = api.Services.CreateScope();
         return await query(scope.ServiceProvider.GetRequiredService<AppDbContext>());
-    }
-
-    /// <summary>The API, with <paramref name="action"/> run once just before its next save: a request racing this one.</summary>
-    private WebApplicationFactory<Program> WithBeforeSave(Func<WebApplicationFactory<Program>, Task> action)
-    {
-        WebApplicationFactory<Program>? api = null;
-        var interceptor = new BeforeSave(() => action(api!));
-        api = _api.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
-            services.ConfigureDbContext<AppDbContext>(options => options.AddInterceptors(interceptor))));
-        return api;
-    }
-
-    private sealed class BeforeSave(Func<Task> action) : SaveChangesInterceptor
-    {
-        private Func<Task>? _action = action;
-
-        public override async ValueTask<InterceptionResult<int>> SavingChangesAsync(
-            DbContextEventData eventData, InterceptionResult<int> result, CancellationToken ct = default)
-        {
-            // Once only: the racing save itself goes through this interceptor too.
-            if (Interlocked.Exchange(ref _action, null) is { } run)
-                await run();
-            return result;
-        }
     }
 }
