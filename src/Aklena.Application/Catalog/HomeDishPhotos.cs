@@ -254,14 +254,14 @@ public static class HomeDishPhotos
             "https://live.staticflickr.com/4274/35009092210_7d84f433f0_b.jpg",
             "yoppy", "CC BY 2.0", "https://www.flickr.com/photos/spilt-milk/35009092210/"),
         ["home-alexandrian-sausage"] = new(
-            "https://live.staticflickr.com/2764/4451920002_56c7c389f5_b.jpg",
-            "Chuck Falzone", "CC BY 2.0", "https://www.flickr.com/photos/chuckfalzone/4451920002/"),
+            "https://live.staticflickr.com/65535/47047051044_d91c127168_b.jpg",
+            "Cayobo", "CC BY 2.0", "https://www.flickr.com/photos/cayobo/47047051044/"),
         ["home-sausage-in-tomato-sauce"] = new(
             "https://live.staticflickr.com/65535/55535574282_3a99fca9ec_b.jpg",
             "Choo Yut Shing", "Public domain", "https://www.flickr.com/photos/25802865@N08/55535574282/"),
         ["home-chicken-with-cream-and-mushrooms"] = new(
-            "https://live.staticflickr.com/65535/52411654301_2340f33979_b.jpg",
-            "CharmaineZoe's Marvelous Melange", "CC BY 2.0", "https://www.flickr.com/photos/charmainezoe/52411654301/"),
+            "https://live.staticflickr.com/5221/5622437909_4800fb54b0_b.jpg",
+            "jeffreyw", "CC BY 2.0", "https://www.flickr.com/photos/jeffreyww/5622437909/"),
         ["home-beef-liver-with-onions-and-peppers"] = new(
             "https://live.staticflickr.com/7277/7113635785_780dacb041_b.jpg",
             "Gloria Cabada-Leman", "CC BY 2.0", "https://www.flickr.com/photos/67238971@N04/7113635785/"),
@@ -314,11 +314,11 @@ public static class HomeDishPhotos
             "https://live.staticflickr.com/3934/33531192540_3816c7bc57_b.jpg",
             "goblinbox_(queen_of_ad_hoc_bento)", "CC BY 2.0", "https://www.flickr.com/photos/goblinbox/33531192540/"),
         ["home-potatoes-with-eggs"] = new(
-            "https://live.staticflickr.com/6205/6058830869_0ea3461f88_b.jpg",
-            "jeffreyw", "CC BY 2.0", "https://www.flickr.com/photos/jeffreyww/6058830869/"),
+            "https://live.staticflickr.com/65535/50870753176_132c6bf6a3_b.jpg",
+            "Vera Ferrón", "CC BY-SA 2.0", "https://www.flickr.com/photos/verafevi/50870753176/"),
         ["home-fried-cheese"] = new(
-            "https://live.staticflickr.com/65535/55336931673_4b0383f9a0_b.jpg",
-            "Ben Sutherland", "CC BY 4.0", "https://www.flickr.com/photos/bensutherland/55336931673/"),
+            "https://live.staticflickr.com/65535/52403565850_9df839af09_b.jpg",
+            "Sarah Stierch", "CC BY 2.0", "https://www.flickr.com/photos/sarahvain/52403565850/"),
         ["home-baladi-bread-with-cheese-and-tomato"] = new(
             "https://live.staticflickr.com/2140/2203387628_0050b67dbe_b.jpg",
             "Alpha", "CC BY-SA 2.0", "https://www.flickr.com/photos/avlxyz/2203387628/"),

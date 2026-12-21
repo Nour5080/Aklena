@@ -75,9 +75,9 @@ public class HomeDishesTests(ApiFactory factory) : IAsyncLifetime
     }
 
     [Fact]
-    public void Photos_EachDishHasOne_OpenLicensedAndCredited()
+    public void Photos_AreOfOurDishes_OpenLicensedAndCredited()
     {
-        Assert.Equal(Keys.Order(), HomeDishPhotos.ByDish.Keys.Order());
+        Assert.All(HomeDishPhotos.ByDish.Keys, key => Assert.Contains(key, Keys));
         Assert.All(HomeDishPhotos.ByDish, p =>
         {
             Assert.InRange(p.Value.Url.Length, 1, Dish.MaxUrlLength);

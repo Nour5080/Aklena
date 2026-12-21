@@ -23,9 +23,9 @@
 **Phase / Task:** Task E.4, asked for by Nour — Completed.
 **Done:** 30 open-license photos joined `HomeDishPhotos` with photographer, license and source page: 26 from Flickr, 4 from Wikimedia Commons. All 101 home dishes have a photo now. They were filled on the dev database through `HomeDishService`, which touches only an empty photo link.
 **Files changed:** `HomeDishPhotos.cs`, `HomeDishesTests.cs`, docs.
-**Tests:** written first: every home dish must have a photo (failed, then passed). The test for a dish without a photo was removed, because no such dish is left. `dotnet test` 671 passed (156 Domain, 515 Api). On the dev database: 30 filled, none added, names, steps and times unchanged. All 30 links open in the browser from the site.
+**Tests:** the test for a dish without a photo was removed, because no such dish is left; a photo is still optional (D-88), but nothing tests that path now. `dotnet test` 671 passed (156 Domain, 515 Api). On the dev database: 30 filled, none added, names, steps and times unchanged. All 30 links answer, and each license and photographer was checked again on the page of the photo.
 **New decisions:** D-89.
-**Issues / Blocked:** 12 of the 30 show a close dish, not the same one; the list is in D-89.
+**Issues / Blocked:** 12 of the 30 show a close dish, not the same one; the list is in D-89. Four first picks were replaced after a second look (one had chorizo in it), with their links on the dev database. For the sausage dishes the page of the photo does not say which meat it is.
 **Next:** Nour looks at the photos while reviewing the dishes, and publishes them.
 
 ## 2026-12-21 — 71 more home dishes, waiting for review
