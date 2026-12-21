@@ -7,6 +7,9 @@ import { Icon } from './Icon'
 
 /** What the page lies on: a cotton sheet, a checked tablecloth, the dish page's blue, or nothing. */
 function surfaceOf(path: string): 'cotton' | 'gingham' | 'cobalt' | 'plain' {
+  // The dish pages inside a party look like the ones outside. Check them before the rest of /party/.
+  if (/^\/party\/[^/]+\/dishes\/[^/]+/.test(path)) return 'cobalt'
+  if (/^\/party\/[^/]+\/dishes\/?$/.test(path)) return 'plain'
   if (path === '/cart' || path.startsWith('/party/')) return 'gingham'
   if (path.startsWith('/dishes/')) return 'cobalt'
   if (path === '/dishes' || path === '/fridge' || path.startsWith('/admin')) return 'plain'

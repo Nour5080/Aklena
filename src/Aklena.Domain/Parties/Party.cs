@@ -4,7 +4,7 @@ namespace Aklena.Domain.Parties;
 
 /// <summary>
 /// The household deciding together (FR-18..FR-23, D-56..D-61, D-77). The host is a participant from the start.
-/// Rules that depend on the state (full, closed, locked, name taken) throw <see cref="StateConflictException"/> (409);
+/// Rules that depend on the state (full, closed, name taken) throw <see cref="StateConflictException"/> (409);
 /// bad input throws <see cref="DomainException"/> (400).
 /// </summary>
 public class Party
@@ -24,9 +24,6 @@ public class Party
     public DateTime LastActivityUtc { get; private set; }
     public Guid? DecidedDishId { get; private set; }
     public DateTime? ClosedAtUtc { get; private set; }
-
-    /// <summary>Nobody new gets in; everyone inside stays (D-77).</summary>
-    public bool JoinLocked { get; private set; }
 
     public IReadOnlyList<PartyParticipant> Participants => _participants;
 
@@ -62,7 +59,7 @@ public class Party
         return true;
     }
 
-    /// <summary>A registered user joins. Joining again returns the same participant, also when joining is locked.</summary>
+    /// <summary>A registered user joins. Joining again returns the same participant.</summary>
     public PartyParticipant JoinUser(Guid userId, DateTime nowUtc)
     {
         EnsureOpen();
@@ -90,7 +87,7 @@ public class Party
 
     /// <summary>
     /// The host takes someone out; their picks go with them. False when they are not in the party. They still have
-    /// the link, so only a lock keeps them out (D-77).
+    /// the link, so they can come back with it (D-80).
     /// </summary>
     public bool Remove(Guid participantId, DateTime nowUtc)
     {
@@ -104,13 +101,7 @@ public class Party
         return _participants.Remove(participant);
     }
 
-    public void SetJoinLocked(bool locked, DateTime nowUtc)
-    {
-        Touch(nowUtc);
-        JoinLocked = locked;
-    }
-
-    /// <summary>Something happened (join, add, remove, lock): the 3 h start again. A closed party refuses changes.</summary>
+    /// <summary>Something happened (join, add, remove): the 3 h start again. A closed party refuses changes.</summary>
     public void Touch(DateTime nowUtc)
     {
         EnsureOpen();
@@ -136,9 +127,7 @@ public class Party
 
     private PartyParticipant Add(PartyParticipant participant, DateTime nowUtc)
     {
-        // The join page looks for the words "locked", "full", "closed" and "name" in these messages.
-        if (JoinLocked)
-            throw new StateConflictException("The host locked the party: nobody new can join.");
+        // The join page looks for the words "full", "closed" and "name" in these messages.
         if (_participants.Count >= MaxParticipants)
             throw new StateConflictException($"The party is full ({MaxParticipants} people).");
 

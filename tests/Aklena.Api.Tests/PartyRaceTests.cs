@@ -184,21 +184,7 @@ public class PartyRaceTests(ApiFactory factory)
         Assert.Equal(0, await factory.QueryAsync(db => db.PartyCartItems.CountAsync(c => c.DishId == late)));
     }
 
-    // ---- the host removes someone or locks joining (D-77) ----
-
-    [Fact]
-    public async Task Join_WhileTheHostLocks_Returns409()
-    {
-        var (_, host) = await factory.CreateUserClientAsync();
-        var code = await StartPartyAsync(host);
-        using var api = factory.WithBeforeSave(async _ => Assert.Equal(HttpStatusCode.NoContent,
-            (await host.PutAsync($"{PartiesUrl}/{code}/lock", null)).StatusCode));
-
-        var join = await api.CreateClient().PostAsJsonAsync(JoinUrl(code), new { guestName = "Mona" });
-
-        Assert.Equal(HttpStatusCode.Conflict, join.StatusCode);
-        Assert.Equal(1, await ParticipantCountAsync(code));
-    }
+    // ---- the host removes someone (D-77) ----
 
     [Fact]
     public async Task Add_WhileTheHostRemovesThem_Returns403()

@@ -49,7 +49,7 @@ public class PartyService(IAppDbContext db, IUserDirectory users, TimeProvider t
     {
         var party = await FindAsync(code, ct);
         var names = await users.DisplayNamesAsync([party.HostUserId], ct);
-        return new PartyPreviewDto(names.GetValueOrDefault(party.HostUserId, ""), party.Status, party.Participants.Count, party.JoinLocked);
+        return new PartyPreviewDto(names.GetValueOrDefault(party.HostUserId, ""), party.Status, party.Participants.Count);
     }
 
     /// <summary>A user joins with their account (again = same participant); a visitor needs a guest name.</summary>
@@ -118,7 +118,7 @@ public class PartyService(IAppDbContext db, IUserDirectory users, TimeProvider t
                 .SingleOrDefaultAsync(ct)
             : null;
 
-        return new PartyDto(party.Code, party.Status, party.JoinLocked, me.UserId == party.HostUserId, me.Id, participants, cart, decided);
+        return new PartyDto(party.Code, party.Status, me.UserId == party.HostUserId, me.Id, participants, cart, decided);
     }
 
     /// <summary>
@@ -239,15 +239,6 @@ public class PartyService(IAppDbContext db, IUserDirectory users, TimeProvider t
         await db.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
         await notifier.PartyChangedAsync(party.Id, ct); // also tells the removed person's open page
-    });
-
-    /// <summary>The host stops new people from joining, or lets them in again (D-77).</summary>
-    public Task SetJoinLockedAsync(string code, PartyCaller caller, bool locked, CancellationToken ct) => db.RepeatOnConflictAsync(async () =>
-    {
-        var party = await FindHostAsync(code, caller, ct);
-        party.SetJoinLocked(locked, Now);
-        await db.SaveChangesAsync(ct);
-        await notifier.PartyChangedAsync(party.Id, ct);
     });
 
     /// <summary>For the hub (D-62): the party id when the caller is a member; same errors as GetAsync.</summary>

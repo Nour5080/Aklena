@@ -114,6 +114,12 @@ button.wheel-arrow:hover:not(:disabled) { background: rgb(255 255 255 / .16); }
 .dish-card:hover .plate { rotate: 8deg; }
 .dish-card h2 { font-size: clamp(1.45rem, 1.2rem + .8vw, 1.85rem); overflow-wrap: anywhere; }
 .dish-card:hover h2 { color: var(--rim); }
+.dish-item { display: grid; grid-template-rows: 1fr auto; background: var(--enamel); border-radius: .9rem; } /* in a party: card + button */
+.dish-item .dish-card { height: auto; padding-bottom: .5rem; }
+.dish-pick { display: grid; gap: .15rem; align-content: end; padding: 0 .6rem .75rem; text-align: center; }
+.dish-pick .hint { font-weight: 600; color: var(--rim); }
+.dish-pick button { width: 100%; }
+.dish-pick .picked, .dish-pick .picked:hover:not(:disabled) { background: var(--sky); }
 .match { margin-top: .25rem; font-size: .95rem; font-weight: 600; color: var(--rim); }
 .missing { font-size: .95rem; line-height: 1.5; color: var(--tomato-dark); overflow-wrap: anywhere; }
 
@@ -162,6 +168,10 @@ button.wheel-arrow:hover:not(:disabled) { background: rgb(255 255 255 / .16); }
 .photo-credit a { color: inherit; text-underline-offset: .3em; }
 .taste { display: grid; gap: .5rem; }
 .taste-actions { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+.party-pick { display: grid; gap: .35rem; }
+.party-pick button { min-height: 3.25rem; }
+.party-pick .picked, .party-pick .picked:hover:not(:disabled) { background: var(--rim); color: #fff; }
+.party-pick .hint { font-weight: 600; color: inherit; }
 .taste-actions .cart-button { grid-column: 1 / -1; min-height: 3.25rem; }
 .taste-actions [aria-pressed='true'], .taste-actions [aria-pressed='true']:hover:not(:disabled) { background: var(--rim); color: #fff; }
 
@@ -230,6 +240,7 @@ button.video.video-cover, button.video.video-cover:hover { position: relative; b
   .taste-actions [aria-pressed='true'], .taste-actions [aria-pressed='true']:hover:not(:disabled) { background: #fff; border-color: #fff; color: var(--rim); }
   .dish-about :is(a, .taste-error, .taste-note):not(.button) { color: inherit; }
   .taste-actions .cart-button:not(.hot) { border-color: #fff; }
+  .party-pick .picked, .party-pick .picked:hover:not(:disabled) { background: #fff; border-color: #fff; color: var(--rim); }
   .dish-about :focus-visible { outline-color: #fff; }
 
   .dish-body { grid-template-columns: minmax(0, 1fr) 26rem; gap: 4rem; padding-block: 3.25rem; align-items: start; }

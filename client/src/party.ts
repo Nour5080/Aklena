@@ -86,3 +86,22 @@ export function usePartyHub(code: string, token: string | null, enabled: boolean
     }
   }, [code, token, enabled])
 }
+
+/** What a person sees when the server does not know them in this party. */
+export const notInPartyText = 'مش قادرين نتأكد إنك في اللمّة. حدّث الصفحة.'
+
+/** Texts for a failed write to the party cart (the same for the room and the dish pages). */
+export const cartErrors: Record<number, string> = {
+  400: 'سلة اللمّة وصلت 30 طبق.',
+  401: notInPartyText,
+  403: 'مش مسموح لك بده.',
+  404: 'الطبق ده مش موجود.',
+  409: 'اللمّة خلصت.',
+}
+
+/** Removing your own pick: a 404 means it was already gone. */
+export const removeMineErrors: Record<number, string> = { ...cartErrors, 404: 'اختيارك ده اتشال قبل كده.' }
+
+/** Adds the dish to the party cart (PUT) or removes the caller's own pick (DELETE). */
+export const writeCart = (code: string, token: string, method: 'PUT' | 'DELETE', dishId: string) =>
+  api(`/api/parties/${code}/cart/${dishId}`, { method, token })

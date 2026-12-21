@@ -90,23 +90,6 @@ public class PartiesController(
         return NoContent();
     }
 
-    /// <summary>The host lets nobody new in; everyone inside stays (D-77).</summary>
-    [HttpPut("{code:length(22)}/lock")]
-    [Authorize(Policy = AuthSetup.PartyMemberPolicy)]
-    public async Task<IActionResult> Lock(string code, CancellationToken ct)
-    {
-        await parties.SetJoinLockedAsync(code, User.PartyCaller(), true, ct);
-        return NoContent();
-    }
-
-    [HttpDelete("{code:length(22)}/lock")]
-    [Authorize(Policy = AuthSetup.PartyMemberPolicy)]
-    public async Task<IActionResult> Unlock(string code, CancellationToken ct)
-    {
-        await parties.SetJoinLockedAsync(code, User.PartyCaller(), false, ct);
-        return NoContent();
-    }
-
     /// <summary>Removes the caller's own pick; someone else's pick is a 404.</summary>
     [HttpDelete("{code:length(22)}/cart/{dishId:guid}")]
     [Authorize(Policy = AuthSetup.PartyMemberPolicy)]

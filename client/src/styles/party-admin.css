@@ -46,11 +46,27 @@
 .party-people li > span:first-child { min-width: 0; overflow-wrap: anywhere; font-weight: 600; }
 .party-people li > button { flex: none; margin-inline-start: auto; }
 .party-actions { display: flex; flex-wrap: wrap; gap: .6rem; }
-.party-actions > button { flex: 1 1 9rem; min-height: 3.1rem; }
-.add-results { display: grid; gap: .75rem; }
-.add-results li { display: flex; align-items: center; gap: .9rem; }
-.add-results .plate { width: 4.5rem; }
-.add-results .item-name { flex: 1; min-width: 0; }
+.party-actions > :is(button, .button) { flex: 1 1 9rem; min-height: 3.1rem; }
+.party-actions .button.quiet { background: var(--paper); border-color: var(--paper); }
+.party-actions .button.quiet:hover { background: var(--sky); border-color: var(--sky); }
+
+/* The bar over the dish pages inside a party: it stays in view while the page scrolls. */
+.party-bar { position: sticky; top: 0; z-index: 6; background: var(--rim); color: #fff; box-shadow: 0 4px 10px rgb(20 35 61 / .25); }
+.party-bar-row { display: flex; align-items: center; gap: .5rem .9rem; width: min(100%, 73rem); margin-inline: auto; padding: .5rem 1.25rem; }
+.party-bar-text { flex: 1; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
+.party-bar-count { flex: none; font-weight: 600; white-space: nowrap; }
+.party-bar .button { flex: none; min-height: 2.75rem; padding-inline: 1rem; background: #fff; color: var(--rim); border-color: #fff; }
+.party-bar .button:hover { background: var(--sky); }
+.party-bar :focus-visible { outline-color: #fff; }
+.party-bar-error { padding: .4rem 1.25rem .6rem; background: var(--tomato-pale); color: var(--tomato-dark); font-weight: 600; }
+/* Room between the bar and the title of the dish list. */
+.on-plain .party-bar { margin-bottom: 1rem; }
+/* On the dish page the header lies over the blue, so here it takes its own row above the bar. */
+.on-cobalt:has(.party-bar) .site-header { position: relative; background: var(--rim); }
+.on-cobalt:has(.party-bar) .dish-name { padding-top: .25rem; }
+@media (min-width: 64rem) {
+  .on-cobalt:has(.party-bar) .dish-hero:not(.dish-hero-empty) { padding-top: .5rem; }
+}
 
 @media (min-width: 64rem) {
   /* The first column is on the right in Arabic. */

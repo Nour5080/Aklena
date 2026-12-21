@@ -2,6 +2,7 @@ import { Link, useParams } from 'react-router-dom'
 import { ApiError, errorMessage } from '../api/client'
 import type { DishDetails as Dish } from '../api/types'
 import { useApi } from '../api/useApi'
+import { useAuth } from '../auth/AuthContext'
 import { DishImage } from '../components/DishImage'
 import { EmptyState } from '../components/EmptyState'
 import { Garnish } from '../components/Garnish'
@@ -9,6 +10,7 @@ import { IngredientLabel } from '../components/IngredientLabel'
 import { IngredientRing } from '../components/IngredientRing'
 import { ErrorMessage, Loading } from '../components/Message'
 import { MoreDishes } from '../components/MoreDishes'
+import { PartyPickButton } from '../components/PartyPickButton'
 import { PreparationMethods } from '../components/PreparationMethods'
 import { Steps } from '../components/Steps'
 import { TasteButtons } from '../components/TasteButtons'
@@ -17,9 +19,12 @@ import { Video } from '../components/Video'
 import { nameFit } from '../fit'
 import { loadFridge, needsOf } from '../fridge'
 import { effortLabels, minutesLabel, needsLine } from '../labels'
+import { usePartyPick } from '../partyPick'
 
 export function DishDetails() {
   const { id = '' } = useParams()
+  const party = usePartyPick()
+  const base = party ? `/party/${party.code}/dishes` : '/dishes'
   const { data: dish, error, loading, reload } = useApi<Dish>(`/api/dishes/${id}`)
 
   if (loading) return <div className="dish-hero dish-hero-empty"><Loading /></div>
@@ -29,7 +34,7 @@ export function DishDetails() {
       <div className="dish-hero dish-hero-empty">
         {notFound ? (
           <EmptyState title="الطبق ده مش موجود أو مابقاش منشور.">
-            <Link to="/dishes" className="button primary">ارجع للأطباق</Link>
+            <Link to={base} className="button primary">ارجع للأطباق</Link>
           </EmptyState>
         ) : <div className="wrap"><ErrorMessage onRetry={reload}>{errorMessage(error)}</ErrorMessage></div>}
       </div>
@@ -41,6 +46,10 @@ export function DishDetails() {
 }
 
 function DishPage({ dish }: { dish: Dish }) {
+  const { role } = useAuth()
+  const party = usePartyPick() // null outside a party
+  const base = party ? `/party/${party.code}/dishes` : '/dishes'
+  const guestInParty = party !== null && role === null // no account buttons, and no lines asking to log in
   const fridge = loadFridge() // small, so reading it on each render is fine
   const fridgeIsEmpty = fridge.length === 0
   const needs = needsOf(dish.ingredients, fridge)
@@ -55,16 +64,17 @@ function DishPage({ dish }: { dish: Dish }) {
         </div>
         <div className="dish-about">
           <p className="dish-name-en" lang="en" dir="ltr">{dish.nameEn}</p>
-          <TasteLine dishId={dish.id} liked={dish.myLiked} />
+          {!guestInParty && <TasteLine dishId={dish.id} liked={dish.myLiked} />}
           <dl className="facts">
             <div>
               <dt>المطبخ</dt>
-              <dd><Link to={`/dishes?cuisineId=${dish.cuisineId}`}>{dish.cuisineNameAr}</Link></dd>
+              <dd><Link to={`${base}?cuisineId=${dish.cuisineId}`}>{dish.cuisineNameAr}</Link></dd>
             </div>
             {dish.prepMinutes && <div><dt>الوقت</dt><dd>{minutesLabel(dish.prepMinutes)}</dd></div>}
             {dish.effort && <div><dt>المجهود</dt><dd>{effortLabels[dish.effort]}</dd></div>}
           </dl>
-          <TasteButtons dishId={dish.id} myLiked={dish.myLiked} inCart={dish.inCart} />
+          {!guestInParty && <TasteButtons dishId={dish.id} myLiked={dish.myLiked} inCart={dish.inCart} />}
+          <PartyPickButton dishId={dish.id} nameAr={dish.nameAr} className="party-pick" addClass="hot" />
           {dish.photoCredit && (
             <p className="photo-credit">
               الصورة: <a href={dish.photoCredit.sourceUrl} target="_blank" rel="noreferrer"><bdi>{dish.photoCredit.creator}</bdi></a>،{' '}

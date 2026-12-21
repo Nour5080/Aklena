@@ -155,7 +155,7 @@ export type AdminMethod = {
 
 export type PartyStatus = 'Open' | 'Decided' | 'Ended'
 
-export type PartyPreview = { hostName: string; status: PartyStatus; participantCount: number; joinLocked: boolean }
+export type PartyPreview = { hostName: string; status: PartyStatus; participantCount: number }
 
 /** The guest token is null when a logged-in user joins. */
 export type JoinResult = { participantId: string; guestToken: string | null; guestTokenExpiresAtUtc: string | null }
@@ -175,8 +175,6 @@ export type PartyCartItem = {
 export type Party = {
   code: string
   status: PartyStatus
-  /** Nobody new can join; everyone inside stays. */
-  joinLocked: boolean
   isHost: boolean
   myParticipantId: string
   participants: PartyParticipant[]

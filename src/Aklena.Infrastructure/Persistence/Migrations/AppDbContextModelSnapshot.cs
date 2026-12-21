@@ -1839,9 +1839,6 @@ namespace Aklena.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("HostUserId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<bool>("JoinLocked")
-                        .HasColumnType("bit");
-
                     b.Property<DateTime>("LastActivityUtc")
                         .IsConcurrencyToken()
                         .HasColumnType("datetime2");

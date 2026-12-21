@@ -19,6 +19,16 @@
 
 ---
 
+## 2026-12-21 — Browse inside the party, no lock
+**Phase / Task:** Phase 4 / 4.7, changes from Nour's demo — Completed; the demo goes on.
+**Done:** The host no longer locks joining: the link is the invitation. Everyone in the party, guests too, opens the dish list and the dish page inside the party (`/party/{code}/dishes`), with every filter, and adds dishes or takes their pick back from both. A bar on top leads back to the party. The old search dialog is gone.
+**Know this:** someone the host removes still has the link and can come back with it (D-80).
+**Files changed:** migration `DropPartyJoinLock`; `src/Aklena.Domain/Parties/Party.cs`, `src/Aklena.Application/Parties/{PartyService,Dtos/PartyDtos}.cs`, `src/Aklena.Api/Controllers/PartiesController.cs`; new `client/src/{usePartyState.ts,partyPick.ts,PartyPickProvider.tsx,pages/PartyDishes.tsx,components/PartyPickButton.tsx}`; `client/src/{App.tsx,party.ts,api/types.ts,pages/PartyRoom,pages/JoinParty,pages/Browse,pages/DishDetails,components/Layout,components/MoreDishes}.tsx`, `client/src/styles/{food,party-admin}.css`; party tests, docs.
+**Tests:** the lock's 8 cases are deleted with it, 1 new case for coming back after being removed. `dotnet test`: 639 passed (138 Domain, 501 Api), with the fridge cases of the next entry. `npm run build` + `npm run lint` clean. Browser, test DB: a guest and a user add and take back from the list and the dish page, removed while browsing, party ended while browsing.
+**New decisions:** D-80, D-81 (asked for by Nour).
+**Issues / Blocked:** none.
+**Next:** the fridge per person (D-82), then Nour repeats the demo.
+
 ## 2026-12-16 — Refused passwords
 **Phase / Task:** Improvements: refused passwords — Completed.
 **Done:** A refused login now takes about the same time with and without an account: `LoginGate` counts by email, with or without an account, and a password is hashed also when there is no account or it is locked. Every refused password, at login or when changing it, writes one warning in the log with the reason, the address and the account's id, never the password or the typed email.

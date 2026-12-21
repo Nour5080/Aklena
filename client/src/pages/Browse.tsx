@@ -11,14 +11,18 @@ import { Icon } from '../components/Icon'
 import { IngredientLabel } from '../components/IngredientLabel'
 import { ErrorMessage, Loading } from '../components/Message'
 import { Pager } from '../components/Pager'
+import { PartyPickButton } from '../components/PartyPickButton'
 import { fromHave, loadFridge, toHave } from '../fridge'
 import { effortLabels, minutesLabel, regionLabels } from '../labels'
+import { usePartyPick } from '../partyPick'
 
 const timeOptions = [15, 30, 60, 120]
 
 export function Browse() {
   // The filters live in the address, so Back and shared links keep them.
   const { role } = useAuth()
+  const party = usePartyPick() // null outside a party
+  const base = party ? `/party/${party.code}/dishes` : '/dishes'
   const [params, setParams] = useSearchParams()
   const region = params.get('region') ?? ''
   const cuisineId = params.get('cuisineId') ?? ''
@@ -88,7 +92,7 @@ export function Browse() {
         <h1>كل الأطباق</h1>
         <p className="hint">
           {filterOn ? 'مترتبة باللي عندك: الأقرب فوق.'
-            : role === null ? 'مترتبة بالاسم. سجّل دخول عشان تترتب على ذوقك.'
+            : role === null ? (party ? 'مترتبة بالاسم.' : 'مترتبة بالاسم. سجّل دخول عشان تترتب على ذوقك.')
             : 'مترتبة على ذوقك: اللي بتحبه فوق، واللي أكلته قريب تحت.'}
         </p>
       </header>
@@ -103,19 +107,24 @@ export function Browse() {
 
       <aside className="browse-side">
         <div className="browse-filters">{filters}</div>
-        <Link to="/fridge" className="button primary fridge-link">
-          عندي إيه في التلاجة؟ ({(filterOn ? fromHave(have) : saved).length}) <Icon name="fridge" size={24} />
-        </Link>
-        <label className="check-label">
-          <input
-            type="checkbox"
-            checked={filterOn}
-            disabled={!filterOn && saved.length === 0}
-            onChange={(e) => setFilters({ have: e.target.checked ? toHave(saved) : '' })}
-          />
-          وريني اللي أقدر أعمله باللي عندي
-        </label>
-        {role !== null && <PickForMe params={params} />}
+        {/* The fridge page is outside the party, so inside one there is no link to it. */}
+        {!party && (
+          <Link to="/fridge" className="button primary fridge-link">
+            عندي إيه في التلاجة؟ ({(filterOn ? fromHave(have) : saved).length}) <Icon name="fridge" size={24} />
+          </Link>
+        )}
+        {(!party || filterOn || saved.length > 0) && (
+          <label className="check-label">
+            <input
+              type="checkbox"
+              checked={filterOn}
+              disabled={!filterOn && saved.length === 0}
+              onChange={(e) => setFilters({ have: e.target.checked ? toHave(saved) : '' })}
+            />
+            وريني اللي أقدر أعمله باللي عندي
+          </label>
+        )}
+        {role !== null && <PickForMe params={params} base={base} />}
       </aside>
 
       {sheetOpen && (
@@ -143,7 +152,7 @@ export function Browse() {
             title={filterOn ? 'مفيش طبق فيه حاجة من اللي عندك.'
               : params.size > 0 ? 'مفيش أطباق بالاختيارات دي.' : 'لسه مفيش أطباق منشورة.'}
           >
-            {filterOn && <Link to="/fridge" className="button">زوّد مكونات</Link>}
+            {filterOn && !party && <Link to="/fridge" className="button">زوّد مكونات</Link>}
             {params.size > 0 && <button type="button" className="primary" onClick={() => setParams({})}>شيل الفلاتر</button>}
           </EmptyState>
         )}
@@ -151,8 +160,8 @@ export function Browse() {
           <>
             <ul className="dish-grid">
               {dishes.data.items.map((dish) => (
-                <li key={dish.id}>
-                  <Link to={`/dishes/${dish.id}`} className="dish-card">
+                <li key={dish.id} className={party ? 'dish-item' : undefined}>
+                  <Link to={`${base}/${dish.id}`} className="dish-card">
                     <DishImage url={dish.imageUrl} name={dish.nameAr} />
                     <h2>{dish.nameAr}</h2>
                     <p className="hint">
@@ -166,6 +175,7 @@ export function Browse() {
                     )}
                     <Missing dish={dish} />
                   </Link>
+                  {party && <PartyPickButton dishId={dish.id} nameAr={dish.nameAr} className="dish-pick" addClass="primary" />}
                 </li>
               ))}
             </ul>
@@ -233,7 +243,7 @@ function Missing({ dish }: { dish: DishSummary }) {
 }
 
 /** "اختارلي": the server picks among the user's top 5 for the current filters, then we open it. */
-function PickForMe({ params }: { params: URLSearchParams }) {
+function PickForMe({ params, base }: { params: URLSearchParams; base: string }) {
   const navigate = useNavigate()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string>()
@@ -247,7 +257,7 @@ function PickForMe({ params }: { params: URLSearchParams }) {
     query.delete('page')
     try {
       const dish = await api<DishSummary>(`/api/dishes/pick?${query}`)
-      navigate(`/dishes/${dish.id}`)
+      navigate(`${base}/${dish.id}`)
     } catch (e) {
       setError(errorMessage(e, { 404: 'مفيش طبق يناسب الاختيارات دي (أو كلها مش بتحبها).' }))
       setBusy(false)

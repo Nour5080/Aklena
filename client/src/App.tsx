@@ -17,6 +17,7 @@ import { History } from './pages/History'
 import { Home } from './pages/Home'
 import { Login } from './pages/Login'
 import { NewParty } from './pages/NewParty'
+import { PartyDishes } from './pages/PartyDishes'
 import { PartyRoom } from './pages/PartyRoom'
 import { Register } from './pages/Register'
 import { Settings } from './pages/Settings'
@@ -32,6 +33,10 @@ export function App() {
         <Route path="login" element={<Login />} />
         <Route path="register" element={<Register />} />
         <Route path="party/:code" element={<PartyRoom />} />
+        <Route path="party/:code/dishes" element={<PartyDishes />}>
+          <Route index element={<Browse />} />
+          <Route path=":id" element={<DishDetails />} />
+        </Route>
         <Route element={<RequireLogin />}>
           <Route path="cart" element={<Cart />} />
           <Route path="history" element={<History />} />

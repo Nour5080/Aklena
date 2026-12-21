@@ -540,7 +540,7 @@ client/src/               party.ts (guest token per party code); pages/{NewParty
 ## Improvements: the host keeps the party in order — Completed (D-77)
 **Decision:** D-77. Migration `PartyJoinLock` (one column), applied to the dev database. No packages.
 - [x] The host removes someone, with their picks; their open page goes back to the join page
-- [x] The host locks joining and unlocks it; everyone inside stays
+- [x] The host locks joining and unlocks it; everyone inside stays (removed later, D-80)
 - [x] "مين في اللمّة" on the party page; guests are marked "ضيف" wherever a name is shown
 - [x] A guest cannot take the name of anyone in the party; names with invisible characters are refused
 - [x] Removing while others add or remove picks gives no deadlock
@@ -569,6 +569,15 @@ No new decision, migration or package: the answer is the same.
 - [x] A refused login takes about the same time with and without an account
 - [x] One warning in the log for every refused password: the reason, the address, the account's id
 - [x] Tests first; measured before and after; `dotnet test`; worklog
+
+---
+
+## Improvements: browse inside the party, no lock — Completed (D-80, D-81)
+From Nour's demo. Migration `DropPartyJoinLock` (one column). No packages.
+- [x] Locking is gone: buttons, endpoints, column. A removed person can come back with the link (`Remove_TheyCanComeBackWithTheLink`)
+- [x] Everyone in the party, guests too, opens the dishes with every filter, adds from the list or from the dish page, and takes their pick back
+- [x] Someone removed while browsing goes to the join page and reads why; a closed party shows its result
+- [x] `dotnet test`, build, lint; checked in the browser at 360 px and laptop size; worklog
 
 ---
 

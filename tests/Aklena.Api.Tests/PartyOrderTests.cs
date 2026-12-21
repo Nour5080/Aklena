@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Aklena.Api.Tests;
 
-/// <summary>The host removes people and locks joining; nobody takes someone else's name (D-77).</summary>
+/// <summary>The host removes people; nobody takes someone else's name (D-77).</summary>
 [Collection(ApiCollection.Name)]
 public class PartyOrderTests(ApiFactory factory)
 {
@@ -101,7 +101,7 @@ public class PartyOrderTests(ApiFactory factory)
     }
 
     [Fact]
-    public async Task RemoveAndLock_ClosedParty_Returns409()
+    public async Task Remove_ClosedParty_Returns409()
     {
         var (_, host) = await factory.CreateUserClientAsync();
         var code = await StartPartyAsync(host);
@@ -109,75 +109,21 @@ public class PartyOrderTests(ApiFactory factory)
         Assert.Equal(HttpStatusCode.NoContent, (await host.PostAsync($"{PartyUrl(code)}/end", null)).StatusCode);
 
         Assert.Equal(HttpStatusCode.Conflict, (await host.DeleteAsync(PersonUrl(code, guest.Id))).StatusCode);
-        Assert.Equal(HttpStatusCode.Conflict, (await host.PutAsync(LockUrl(code), null)).StatusCode);
     }
 
-    // ---- lock ----
-
     [Fact]
-    public async Task Lock_NobodyNewGetsIn_EveryoneInsideStays()
+    public async Task Remove_TheyCanComeBackWithTheLink()
     {
         var (_, host) = await factory.CreateUserClientAsync();
         var code = await StartPartyAsync(host);
         var guest = await JoinGuestAsync(code, "Mona");
         var (_, user) = await factory.CreateUserClientAsync();
         var participantId = await JoinUserAsync(user, code);
-        Assert.False((await GetPreviewAsync(code)).JoinLocked);
-
-        Assert.Equal(HttpStatusCode.NoContent, (await host.PutAsync(LockUrl(code), null)).StatusCode);
-
-        Assert.True((await GetPreviewAsync(code)).JoinLocked);
-        Assert.True((await GetPartyAsync(guest.Client, code)).JoinLocked);
-        Assert.Equal(participantId, await JoinUserAsync(user, code)); // already in: the same person comes back
-
-        var (_, late) = await factory.CreateUserClientAsync();
-        Assert.Equal(HttpStatusCode.Conflict, (await late.PostAsync(JoinUrl(code), null)).StatusCode);
-        var refused = await factory.CreateClient().PostAsJsonAsync(JoinUrl(code), new { guestName = "Ali" });
-        Assert.Equal(HttpStatusCode.Conflict, refused.StatusCode);
-        Assert.Contains("locked", await refused.Content.ReadAsStringAsync()); // the join page looks for this word
-    }
-
-    [Fact]
-    public async Task Unlock_LetsPeopleInAgain()
-    {
-        var (_, host) = await factory.CreateUserClientAsync();
-        var code = await StartPartyAsync(host);
-        Assert.Equal(HttpStatusCode.NoContent, (await host.PutAsync(LockUrl(code), null)).StatusCode);
-
-        Assert.Equal(HttpStatusCode.NoContent, (await host.DeleteAsync(LockUrl(code))).StatusCode);
-
-        await JoinGuestAsync(code, "Mona");
-        Assert.False((await GetPartyAsync(host, code)).JoinLocked);
-    }
-
-    [Fact]
-    public async Task Lock_ByAMember_Returns403()
-    {
-        var (_, host) = await factory.CreateUserClientAsync();
-        var code = await StartPartyAsync(host);
-        var guest = await JoinGuestAsync(code, "Mona");
-        var (_, user) = await factory.CreateUserClientAsync();
-        await JoinUserAsync(user, code);
-
-        foreach (var client in new[] { guest.Client, user })
-        {
-            Assert.Equal(HttpStatusCode.Forbidden, (await client.PutAsync(LockUrl(code), null)).StatusCode);
-            Assert.Equal(HttpStatusCode.Forbidden, (await client.DeleteAsync(LockUrl(code))).StatusCode);
-        }
-        Assert.False((await GetPreviewAsync(code)).JoinLocked);
-    }
-
-    [Fact] // the two together are what keeps someone out
-    public async Task RemoveThenLock_TheyCannotComeBack()
-    {
-        var (_, host) = await factory.CreateUserClientAsync();
-        var code = await StartPartyAsync(host);
-        var (_, user) = await factory.CreateUserClientAsync();
-        var participantId = await JoinUserAsync(user, code);
+        Assert.Equal(HttpStatusCode.NoContent, (await host.DeleteAsync(PersonUrl(code, guest.Id))).StatusCode);
         Assert.Equal(HttpStatusCode.NoContent, (await host.DeleteAsync(PersonUrl(code, participantId))).StatusCode);
-        Assert.Equal(HttpStatusCode.NoContent, (await host.PutAsync(LockUrl(code), null)).StatusCode);
 
-        Assert.Equal(HttpStatusCode.Conflict, (await user.PostAsync(JoinUrl(code), null)).StatusCode);
+        await JoinUserAsync(user, code); // the join helpers check for 200
+        await JoinGuestAsync(code, "Mona");
     }
 
     // ---- names ----
@@ -258,8 +204,6 @@ public class PartyOrderTests(ApiFactory factory)
 
     private static string JoinUrl(string code) => $"{PartyUrl(code)}/join";
 
-    private static string LockUrl(string code) => $"{PartyUrl(code)}/lock";
-
     private static string PersonUrl(string code, Guid participantId) => $"{PartyUrl(code)}/participants/{participantId}";
 
     private static string CartUrl(string code, Guid dishId) => $"{PartyUrl(code)}/cart/{dishId}";
@@ -294,9 +238,6 @@ public class PartyOrderTests(ApiFactory factory)
     private static async Task<PartyView> GetPartyAsync(HttpClient client, string code) =>
         (await client.GetFromJsonAsync<PartyView>(PartyUrl(code)))!;
 
-    private async Task<PreviewView> GetPreviewAsync(string code) =>
-        (await factory.CreateClient().GetFromJsonAsync<PreviewView>($"{PartyUrl(code)}/preview"))!;
-
     private Task<int> RenameAsync(Guid userId, string name) => factory.QueryAsync(db => db.Users
         .Where(u => u.Id == userId).ExecuteUpdateAsync(set => set.SetProperty(u => u.DisplayName, name)));
 
@@ -304,9 +245,7 @@ public class PartyOrderTests(ApiFactory factory)
 
     private record JoinedParty(Guid ParticipantId, string? GuestToken);
 
-    private record PreviewView(bool JoinLocked);
-
-    private record PartyView(Guid MyParticipantId, bool JoinLocked, List<PersonView> Participants, List<LineView> Cart);
+    private record PartyView(Guid MyParticipantId, List<PersonView> Participants, List<LineView> Cart);
 
     private record PersonView(Guid Id);
 

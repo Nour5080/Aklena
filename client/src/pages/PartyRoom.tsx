@@ -1,9 +1,7 @@
-import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { useState } from 'react'
+import { Link, useLocation, useParams } from 'react-router-dom'
 import { ApiError, api, errorMessage } from '../api/client'
-import type { DishSummary, PagedResult, Party, PartyCartItem, PartyParticipant } from '../api/types'
-import { useAuth } from '../auth/AuthContext'
-import { getToken } from '../auth/session'
+import type { Party, PartyCartItem, PartyParticipant } from '../api/types'
 import { Dialog } from '../components/Dialog'
 import { DishImage } from '../components/DishImage'
 import { EmptyState } from '../components/EmptyState'
@@ -11,68 +9,34 @@ import { Icon } from '../components/Icon'
 import { ErrorMessage, Loading } from '../components/Message'
 import { PartyTray } from '../components/PartyTray'
 import { nameFit } from '../fit'
-import { forgetGuestToken, partyToken, usePartyHub } from '../party'
+import { cartErrors, notInPartyText, removeMineErrors, writeCart } from '../party'
+import { usePartyState } from '../usePartyState'
 import { JoinParty } from './JoinParty'
-
-type State = { key: string; party?: Party; error?: unknown; removedFrom?: string }
 
 export function PartyRoom() {
   const { code = '' } = useParams()
-  const { role } = useAuth()
-  const loggedIn = role !== null
-  const token = partyToken(code, loggedIn ? getToken() : null)
+  // Set when the host took them out while they were looking at the dishes.
+  const removedWhileBrowsing = (useLocation().state as { removed?: boolean } | null)?.removed === true
+  const { loggedIn, token, party, error, removed, reload, rejoin } = usePartyState(code)
 
-  // `attempt` changes after joining; `version` changes to reload the same party (live update, after a write).
-  const [attempt, setAttempt] = useState(0)
-  const [version, setVersion] = useState(0)
-  const [state, setState] = useState<State>({ key: '' })
-  const key = `${code}|${token ?? ''}|${attempt}`
-  const reload = () => setVersion((v) => v + 1)
-
-  // Loads the party. An answer for an older key does not count (same idea as useApi).
-  useEffect(() => {
-    if (!token) return
-    const controller = new AbortController()
-    api<Party>(`/api/parties/${code}`, { token, signal: controller.signal })
-      .then((party) => setState({ key, party }))
-      .catch((error) => {
-        if (controller.signal.aborted) return
-        const status = error instanceof ApiError ? error.status : -1
-        // A guest whose token the server rejects is not in this party (anymore).
-        if (!loggedIn && (status === 401 || status === 404)) forgetGuestToken(code)
-        // A failed reload keeps the room on screen, unless we were thrown out.
-        const lost = status === 401 || status === 403 || status === 404
-        setState((old) => {
-          const inside = old.key === key && old.party !== undefined
-          if (inside && !lost) return old
-          // We were inside and now we are not a member: the host took us out.
-          return { key, error, removedFrom: inside && status !== 401 ? code : old.removedFrom }
-        })
-      })
-    return () => controller.abort()
-  }, [code, token, key, loggedIn, version])
-
-  const current = state.key === key ? state : { key }
-  usePartyHub(code, token, current.party !== undefined, reload)
-
-  const status = current.error instanceof ApiError ? current.error.status : -1
+  const status = error instanceof ApiError ? error.status : -1
   const needsJoin = !token || (loggedIn && status === 403)
   if (needsJoin) {
-    return <JoinParty code={code} removed={state.removedFrom === code} onJoined={() => setAttempt((a) => a + 1)} />
+    return <JoinParty code={code} removed={removed || removedWhileBrowsing} onJoined={rejoin} />
   }
-  if (current.party) return <Room party={current.party} token={token} reload={reload} />
-  if (current.error === undefined) return <Loading />
+  if (party) return <Room party={party} token={token} reload={reload} />
+  if (error === undefined) return <Loading />
   if (loggedIn && status === 404) {
     return <EmptyState title="اللمّة دي مش موجودة."><Link to="/" className="button primary">ارجع للرئيسية</Link></EmptyState>
   }
-  return <ErrorMessage onRetry={reload}>{errorMessage(current.error, { 401: 'مش قادرين نتأكد إنك في اللمّة. سجّل دخولك تاني.' })}</ErrorMessage>
+  return <ErrorMessage onRetry={reload}>{errorMessage(error, { 401: 'مش قادرين نتأكد إنك في اللمّة. سجّل دخولك تاني.' })}</ErrorMessage>
 }
 
 /** A name in a sentence. A guest can write any name, so it always says that they are a guest. */
 const nameOf = (p: PartyParticipant) => (p.isGuest ? `${p.name} (ضيف)` : p.name)
 
 type RoomProps = { party: Party; token: string; reload: () => void }
-type Ask = 'decide' | 'end' | 'add'
+type Ask = 'decide' | 'end'
 
 function Room({ party, token, reload }: RoomProps) {
   const [busy, setBusy] = useState(false)
@@ -97,24 +61,15 @@ function Room({ party, token, reload }: RoomProps) {
     try {
       await request()
     } catch (e) {
-      setError(errorMessage(e, { 401: 'مش قادرين نتأكد إنك في اللمّة. حدّث الصفحة.', ...special }))
+      setError(errorMessage(e, { 401: notInPartyText, ...special }))
     } finally {
       setBusy(false)
       reload()
     }
   }
 
-  const write = (method: 'PUT' | 'DELETE', dishId: string, special: Record<number, string> = {}) =>
-    run(async () => { await api(`/api/parties/${party.code}/cart/${dishId}`, { method, token }) }, {
-      400: 'سلة اللمّة وصلت 30 طبق.',
-      403: 'مش مسموح لك بده.',
-      404: 'الطبق ده مش موجود.',
-      409: 'اللمّة خلصت.',
-      ...special,
-    })
-
-  const add = (dishId: string) => write('PUT', dishId)
-  const removeMine = (dishId: string) => write('DELETE', dishId, { 404: 'اختيارك ده اتشال قبل كده.' })
+  const add = (dishId: string) => run(async () => { await writeCart(party.code, token, 'PUT', dishId) }, cartErrors)
+  const removeMine = (dishId: string) => run(async () => { await writeCart(party.code, token, 'DELETE', dishId) }, removeMineErrors)
 
   const decide = (item: PartyCartItem) =>
     run(async () => {
@@ -132,11 +87,6 @@ function Room({ party, token, reload }: RoomProps) {
     run(async () => {
       await api(`/api/parties/${party.code}/participants/${person.id}`, { method: 'DELETE', token })
     }, { ...hostOnly, 404: 'الشخص ده مش في اللمّة خلاص.' })
-
-  const setLocked = (locked: boolean) =>
-    run(async () => {
-      await api(`/api/parties/${party.code}/lock`, { method: locked ? 'PUT' : 'DELETE', token })
-    }, hostOnly)
 
   async function copy() {
     try {
@@ -197,7 +147,7 @@ function Room({ party, token, reload }: RoomProps) {
                 {selected.count} من {party.participants.length} عايزين الطبق ده:{' '}
                 {selected.addedBy.map((id) => (id === party.myParticipantId ? 'إنت' : names.get(id) ?? '؟')).join('، ')}
               </p>
-              <Link to={`/dishes/${selected.dishId}`} className="text-link">المكونات والطريقة</Link>
+              <Link to={`/party/${party.code}/dishes/${selected.dishId}`} className="text-link">المكونات والطريقة</Link>
             </div>
             <div className="party-actions">
               {selected.addedByMe ? (
@@ -214,7 +164,6 @@ function Room({ party, token, reload }: RoomProps) {
 
         <section className="party-people">
           <h2>مين في اللمّة</h2>
-          {party.joinLocked && <p className="hint">الباب مقفول: محدش جديد يقدر يدخل.</p>}
           <ul>
             {party.participants.map((p) => (
               <li key={p.id}>
@@ -228,30 +177,17 @@ function Room({ party, token, reload }: RoomProps) {
               </li>
             ))}
           </ul>
-          {party.isHost && (
-            <button type="button" disabled={busy} onClick={() => void setLocked(!party.joinLocked)}>
-              {party.joinLocked ? 'افتح الباب' : 'اقفل الباب'}
-            </button>
-          )}
         </section>
 
         <div className="party-actions">
-          <button type="button" className={selected ? 'quiet' : 'primary'} onClick={() => setAsk('add')}><Icon name="plus" /> ضيف طبق</button>
+          <Link to={`/party/${party.code}/dishes`} className={selected ? 'button quiet' : 'button primary'}>
+            <Icon name="plus" /> اتصفّح الأطباق وضيف
+          </Link>
           {party.isHost && <button type="button" className="danger" disabled={busy} onClick={() => setAsk('end')}>خلّص اللمّة</button>}
         </div>
         {!party.isHost && <p className="hint">صاحب اللمّة هو اللي بيقرر. لما يختار، هيظهر هنا.</p>}
       </section>
 
-      {ask === 'add' && (
-        <Dialog label="ضيف طبق" onClose={closeDialog}>
-          <AddDish
-            cart={party.cart} busy={busy}
-            // The dialog closes first, so an error from the server is not hidden behind it.
-            onAdd={(dishId) => { closeDialog(); setSelectedId(dishId); void add(dishId) }}
-          />
-          <button type="button" onClick={closeDialog}>ارجع للّمة</button>
-        </Dialog>
-      )}
       {ask === 'decide' && selected && (
         <Dialog label="متأكد؟" onClose={closeDialog}>
           <h2>متأكد؟</h2>
@@ -265,7 +201,7 @@ function Room({ party, token, reload }: RoomProps) {
         <Dialog label={`تشيل ${leaving.name}؟`} onClose={() => setLeaving(undefined)}>
           <h2>تشيل {leaving.name}؟</h2>
           <p>الاسم ده هيخرج من اللمّة، واختياراته هتتشال.</p>
-          {!party.joinLocked && <p className="hint">اللينك لسه شغال. عشان تمنع الرجوع، اقفل الباب كمان.</p>}
+          <p className="hint">اللينك لسه معاه، فيقدر يرجع بيه.</p>
           <button type="button" className="primary" onClick={() => setLeaving(undefined)}>لأ، ارجع</button>
           <button type="button" className="danger" onClick={() => { setLeaving(undefined); void remove(leaving) }}>شيل من اللمّة</button>
         </Dialog>
@@ -303,64 +239,5 @@ function Decided({ party }: { party: Party }) {
         {dish && <Link to={`/dishes/${dish.dishId}`} className="button on-blue">افتح الطريقة</Link>}
       </div>
     </section>
-  )
-}
-
-type Results = { text: string; items?: DishSummary[]; error?: string }
-
-/** A search box for dishes. It waits 300 ms after typing stops before asking the server. */
-function AddDish({ cart, busy, onAdd }: { cart: PartyCartItem[]; busy: boolean; onAdd: (dishId: string) => void }) {
-  const [text, setText] = useState('')
-  const [results, setResults] = useState<Results>()
-  const search = text.trim()
-
-  // Each keystroke restarts the timer and cancels the previous request.
-  useEffect(() => {
-    if (!search) return
-    const controller = new AbortController()
-    const timer = setTimeout(() => {
-      api<PagedResult<DishSummary>>(`/api/dishes?search=${encodeURIComponent(search)}&pageSize=8`, { signal: controller.signal })
-        .then((page) => setResults({ text: search, items: page.items }))
-        .catch((e) => {
-          if (!controller.signal.aborted) setResults({ text: search, error: errorMessage(e) })
-        })
-    }, 300)
-    return () => {
-      clearTimeout(timer)
-      controller.abort()
-    }
-  }, [search])
-
-  // Results of an older search do not show.
-  const shown = search && results?.text === search ? results : undefined
-  const mine = new Set(cart.filter((i) => i.addedByMe).map((i) => i.dishId))
-
-  return (
-    <>
-      <h2>ضيف طبق</h2>
-      <input
-        type="search"
-        aria-label="دوّر على طبق تضيفه"
-        placeholder="دوّر على طبق: كشري، pasta…"
-        maxLength={200}
-        value={text}
-        onChange={(e) => setText(e.target.value)}
-      />
-      {shown?.error && <ErrorMessage>{shown.error}</ErrorMessage>}
-      {shown?.items?.length === 0 && <p className="hint">مفيش أطباق بالاسم ده.</p>}
-      {shown?.items && shown.items.length > 0 && (
-        <ul className="add-results">
-          {shown.items.map((dish) => (
-            <li key={dish.id}>
-              <DishImage url={dish.imageUrl} name={dish.nameAr} />
-              <span className="item-name">{dish.nameAr}</span>
-              <button type="button" className="primary" disabled={busy || mine.has(dish.id)} onClick={() => onAdd(dish.id)}>
-                {mine.has(dish.id) ? 'مضاف' : 'ضيف'}
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-    </>
   )
 }
