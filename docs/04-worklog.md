@@ -19,6 +19,15 @@
 
 ---
 
+## 2026-12-21 — Filter by meal: breakfast, lunch, dinner
+**Phase / Task:** change from Nour's demo — Completed in code; the migration still has to reach the dev database.
+**Done:** The dish list (also inside a party) filters by meal, and so does "pick for me" from the list. A dish can have several meals; the admin sets them in the dish form. The migration `DishMeals` adds the column and sets the meals of the 42 published dishes that are a meal, plus فول مدمس and شكشوكة.
+**Files changed:** `MealTimes`, `Dish`, `DishFilter`, `CatalogQueries`, `DishAdminService`, `AdminDishDtos`, `HomeDishes`, `HomeDishService`, `DishesController`, migration `DishMeals`; client `Browse.tsx`, `EditDish.tsx`, `labels.ts`, `types.ts`; tests.
+**Tests:** `dotnet test` 670 passed (156 Domain, 514 Api); client build and lint clean. In the browser on the test database: the admin set breakfast + dinner on a dish, and it came up under both and not under lunch.
+**New decisions:** D-87.
+**Issues / Blocked:** the new code needs the column, so the API must not run on the dev database before `dotnet ef database update`. The two published desserts have no meal and show only under "أي وجبة". Newly imported dishes start with no meal: set it while reviewing.
+**Next:** Nour checks which meal each dish got, reviews فول مدمس and شكشوكة, and repeats the demo.
+
 ## 2026-12-21 — Two finished buttons leave the import page
 **Phase / Task:** change from Nour's demo — Completed.
 **Done:** Removed the home dishes card and the old-dishes ingredients card from the admin import page. The endpoints stay.

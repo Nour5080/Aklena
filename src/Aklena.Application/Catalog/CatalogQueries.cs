@@ -218,6 +218,8 @@ public class CatalogQueries(IAppDbContext db, TasteSignals taste, TimeProvider t
             dishes = dishes.Where(d => d.PrepMinutes != null && d.PrepMinutes <= filter.MaxMinutes);
         if (filter.Effort is not null)
             dishes = dishes.Where(d => d.Effort == filter.Effort);
+        if (filter.Meal is not null)
+            dishes = dishes.Where(d => (d.Meals & filter.Meal) != 0);
 
         var text = ArabicNormalizer.Normalize(filter.Search);
         if (text != "")

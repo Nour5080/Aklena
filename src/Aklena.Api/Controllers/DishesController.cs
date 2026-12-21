@@ -22,13 +22,14 @@ public class DishesController(CatalogQueries catalog) : ControllerBase
         [MaxLength(200)] string? search,
         [Range(1, 1440)] int? maxMinutes,
         Effort? effort,
+        MealTimes? meal,
         [MaxLength(600)] string? have,
         int page = 1,
         int pageSize = Paging.DefaultPageSize,
         CancellationToken ct = default) =>
         catalog.ListDishesAsync(
             User.IdOrNull(),
-            new DishFilter(region, cuisineId, search, maxMinutes, effort, DishFilter.ParseIds(have)),
+            new DishFilter(region, cuisineId, search, maxMinutes, effort, DishFilter.ParseIds(have), meal),
             page, pageSize, ct);
 
     /// <summary>"اختارلي" (D-45, D-50, D-53, D-85): the same filters as the list, except search.</summary>
@@ -36,11 +37,11 @@ public class DishesController(CatalogQueries catalog) : ControllerBase
     [HttpGet("pick")]
     [Authorize]
     public Task<DishSummaryDto> Pick(
-        Region? region, int? cuisineId, [Range(1, 1440)] int? maxMinutes, Effort? effort, [MaxLength(600)] string? have,
-        [FromQuery, MaxLength(10)] Guid[]? skip, CancellationToken ct) =>
+        Region? region, int? cuisineId, [Range(1, 1440)] int? maxMinutes, Effort? effort, MealTimes? meal,
+        [MaxLength(600)] string? have, [FromQuery, MaxLength(10)] Guid[]? skip, CancellationToken ct) =>
         catalog.PickAsync(
             User.Id(),
-            new DishFilter(region, cuisineId, null, maxMinutes, effort, DishFilter.ParseIds(have)),
+            new DishFilter(region, cuisineId, null, maxMinutes, effort, DishFilter.ParseIds(have), meal),
             skip ?? [], ct);
 
     [HttpGet("{id:guid}")]

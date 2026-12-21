@@ -50,6 +50,7 @@ public class HomeDishesTests(ApiFactory factory) : IAsyncLifetime
             Assert.InRange(d.NameEn.Length, 2, Dish.MaxNameLength);
             Assert.InRange(d.PrepMinutes, 5, 300);
             Assert.NotEmpty(d.Steps);
+            Assert.NotEqual(MealTimes.None, d.Meals);
             Assert.All(d.Steps, s => Assert.DoesNotContain('\n', s));
         });
     }
@@ -96,7 +97,7 @@ public class HomeDishesTests(ApiFactory factory) : IAsyncLifetime
         var dish = await GetAsync(Koronb);
         Assert.Equal((DishStatus.PendingReview, DishSource.Admin), (dish.Status, dish.Source));
         Assert.Equal((expected.NameAr, expected.NameEn, expected.DescriptionAr), (dish.NameAr, dish.NameEn, dish.DescriptionAr));
-        Assert.Equal((expected.PrepMinutes, expected.Effort), (dish.PrepMinutes, dish.Effort));
+        Assert.Equal((expected.PrepMinutes, expected.Effort, expected.Meals), (dish.PrepMinutes, dish.Effort, dish.Meals));
         Assert.Equal("Egypt", dish.Cuisine!.NameEn);
         Assert.Equal(expected.Steps, dish.InstructionsAr!.Split('\n'));
         Assert.Contains("محشي", dish.SearchText);

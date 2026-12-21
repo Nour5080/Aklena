@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { errorMessage } from '../api/client'
-import type { Cuisine, DishSummary, Effort, Region } from '../api/types'
+import type { Cuisine, DishSummary, Effort, MealTime, Region } from '../api/types'
 import { useApi } from '../api/useApi'
 import { useAuth } from '../auth/AuthContext'
 import { Dialog } from '../components/Dialog'
@@ -14,7 +14,7 @@ import { ErrorMessage, Loading } from '../components/Message'
 import { PartyPickButton } from '../components/PartyPickButton'
 import { toHave } from '../fridge'
 import { useFridge } from '../fridgeContext'
-import { effortLabels, minutesLabel, regionLabels } from '../labels'
+import { effortLabels, mealLabels, minutesLabel, regionLabels } from '../labels'
 import { usePartyPick } from '../partyPick'
 import { pickDish } from '../pickDish'
 import { useDishPages } from '../useDishPages'
@@ -39,6 +39,7 @@ function DishBrowser() {
   const search = params.get('search') ?? ''
   const maxMinutes = params.get('maxMinutes') ?? ''
   const effort = params.get('effort') ?? ''
+  const meal = params.get('meal') ?? ''
   // The address only says that the filter is on (`fridge=1`), never what is in the fridge: after a logout, Back or
   // the address itself would show it to whoever comes next (D-83). The ids come from the fridge of who is here now.
   const { ids: saved, ready: fridgeReady } = useFridge()
@@ -71,6 +72,11 @@ function DishBrowser() {
   const filters = (
     <>
       <Choices
+        label="الوجبة" all="أي وجبة" value={meal}
+        options={(Object.keys(mealLabels) as MealTime[]).map((m) => [m, mealLabels[m]])}
+        onChange={(value) => setFilters({ meal: value })}
+      />
+      <Choices
         label="المنطقة" all="كل المناطق" value={region}
         options={regions.map((r) => [r, regionLabels[r]])}
         onChange={(value) => setFilters({ region: value, cuisineId: '' })}
@@ -92,7 +98,7 @@ function DishBrowser() {
       />
     </>
   )
-  const active = [region, cuisineId, maxMinutes, effort].filter(Boolean).length
+  const active = [meal, region, cuisineId, maxMinutes, effort].filter(Boolean).length
 
   return (
     <div className="browse">

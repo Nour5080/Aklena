@@ -24,6 +24,7 @@ public class DishAdminService(IAppDbContext db, TimeProvider time)
         d.ImageUrl,
         d.PrepMinutes,
         d.Effort == null ? null : d.Effort.ToString(),
+        MealsText(d.Meals),
         d.Status.ToString(),
         d.Source.ToString(),
         d.CreatedAtUtc,
@@ -98,12 +99,16 @@ public class DishAdminService(IAppDbContext db, TimeProvider time)
         dish.ImageUrl = imageUrl;
         dish.PrepMinutes = request.PrepMinutes;
         dish.Effort = request.Effort;
+        dish.Meals = request.Meals;
     }
 
     private async Task<Dish> FindAsync(Guid id, CancellationToken ct) =>
         await db.Dishes.SingleOrDefaultAsync(d => d.Id == id, ct) ?? throw DishNotFound();
 
     private static NotFoundException DishNotFound() => new("Dish not found.");
+
+    // Not ToString() inside the query: SQL would turn a pair of meals into its number.
+    private static string MealsText(MealTimes meals) => meals.ToString();
 
     // Forms send "" for an empty field; store it as "no value".
     private static string? NullIfBlank(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();

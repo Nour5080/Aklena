@@ -37,6 +37,21 @@ public class AdminDishesTests(ApiFactory factory)
         Assert.NotNull(dish.PublishedAtUtc);
     }
 
+    [Theory]
+    [InlineData("Breakfast, Dinner")]
+    [InlineData("Lunch")]
+    [InlineData("None")]
+    public async Task Meals_AreSavedAndReturned(string meals)
+    {
+        var id = await PendingDishAsync("كشري");
+
+        var response = await _admin.PutAsJsonAsync($"{Url}/{id}", Valid() with { Meals = meals });
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.Equal(meals, (await GetAsync(id)).Meals);
+        Assert.Contains((await ListAsync("?pageSize=50")).Items, d => d.Id == id && d.Meals == meals);
+    }
+
     [Fact]
     public async Task Dates_AreReturnedAsUtc()
     {
@@ -62,7 +77,9 @@ public class AdminDishesTests(ApiFactory factory)
         Valid() with { ImageUrl = "javascript:alert(1)" },
         Valid() with { PrepMinutes = 0 },
         Valid() with { PrepMinutes = 1441 },
-        Valid() with { Effort = "Impossible" }
+        Valid() with { Effort = "Impossible" },
+        Valid() with { Meals = "Brunch" },
+        Valid() with { Meals = "8" }
     };
 
     [Theory]
@@ -203,7 +220,7 @@ public class AdminDishesTests(ApiFactory factory)
     /// <summary>What a client sends as JSON. Effort is plain text, so invalid values can be tested too.</summary>
     private record DishBody(
         string? NameAr, string NameEn, string? InstructionsAr, int CuisineId,
-        string? VideoUrl, string? ImageUrl, int? PrepMinutes, string? Effort);
+        string? VideoUrl, string? ImageUrl, int? PrepMinutes, string? Effort, string Meals = "None");
 
     // 52 is Egypt in CuisineSeed.
     private static DishBody Valid() => new("كشري", "Koshari", null, 52, null, null, null, null);

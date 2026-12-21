@@ -31,6 +31,26 @@ public class FilterTests(ApiFactory factory)
         Assert.Equal(new[] { quick, slow }.Order(), (await ListIdsAsync(client, $"search={tag}&maxMinutes=60")).Order());
     }
 
+    [Theory]
+    [InlineData("Breakfast", true, false)]
+    [InlineData("Lunch", false, true)]
+    [InlineData("Dinner", true, true)]
+    public async Task Filter_Meal(string meal, bool findsFul, bool findsKoshari)
+    {
+        var client = factory.CreateClient();
+        var tag = NewTag();
+        var ful = await factory.AddDishAsync(nameEn: tag);
+        var koshari = await factory.AddDishAsync(nameEn: tag);
+        await factory.AddDishAsync(nameEn: tag); // no meal set: never found
+        await SetMealsAsync(ful, MealTimes.Breakfast | MealTimes.Dinner);
+        await SetMealsAsync(koshari, MealTimes.Lunch | MealTimes.Dinner);
+
+        var found = await ListIdsAsync(client, $"search={tag}&meal={meal}");
+
+        Assert.Equal((findsFul, findsKoshari), (found.Contains(ful), found.Contains(koshari)));
+        Assert.Equal((findsFul ? 1 : 0) + (findsKoshari ? 1 : 0), found.Count);
+    }
+
     [Fact]
     public async Task Filter_Effort()
     {
@@ -357,7 +377,19 @@ public class FilterTests(ApiFactory factory)
         for (var i = 0; i < 10; i++)
             Assert.Equal(HttpStatusCode.NotFound,
                 (await client.GetAsync($"/api/dishes/pick?have={Have(rice)}&maxMinutes=30")).StatusCode);
+
+        await SetMealsAsync(a, MealTimes.Lunch);
+        Assert.Equal(a, (await PickAsync(client, $"have={Have(rice)}&meal=Lunch")).Id);
+        Assert.Equal(HttpStatusCode.NotFound,
+            (await client.GetAsync($"/api/dishes/pick?have={Have(rice)}&meal=Breakfast")).StatusCode);
     }
+
+    [Theory]
+    [InlineData("Brunch")]
+    [InlineData("8")]
+    public async Task Filter_UnknownMeal_Returns400(string meal) =>
+        Assert.Equal(HttpStatusCode.BadRequest,
+            (await factory.CreateClient().GetAsync($"/api/dishes?meal={meal}")).StatusCode);
 
     [Fact]
     public async Task Pick_SkipsDishEatenToday()
@@ -538,6 +570,12 @@ public class FilterTests(ApiFactory factory)
         for (var i = 0; i < ingredientIds.Length; i++)
             db.DishIngredients.Add(new DishIngredient { DishId = dishId, Position = i + 1, IngredientId = ingredientIds[i] });
         return db.SaveChangesAsync();
+    });
+
+    private Task SetMealsAsync(Guid dishId, MealTimes meals) => factory.QueryAsync(async db =>
+    {
+        (await db.Dishes.SingleAsync(d => d.Id == dishId)).Meals = meals;
+        return await db.SaveChangesAsync();
     });
 
     private Task SetTimeAsync(Guid dishId, int? prepMinutes, Effort? effort = null) => factory.QueryAsync(async db =>

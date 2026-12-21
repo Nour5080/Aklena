@@ -1656,6 +1656,9 @@ namespace Aklena.Infrastructure.Persistence.Migrations
                     b.Property<string>("InstructionsEn")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int>("Meals")
+                        .HasColumnType("int");
+
                     b.Property<string>("NameAr")
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");

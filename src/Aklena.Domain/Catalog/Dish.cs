@@ -20,6 +20,7 @@ public class Dish
     public string? ImageUrl { get; set; }
     public int? PrepMinutes { get; set; }
     public Effort? Effort { get; set; }
+    public MealTimes Meals { get; set; }
     public DishStatus Status { get; private set; } = DishStatus.PendingReview;
     public DishSource Source { get; set; }
 

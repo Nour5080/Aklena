@@ -1,12 +1,12 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { api, errorMessage } from '../../api/client'
-import type { AdminDish, AdminDishIngredient, AdminIngredient, Cuisine, Effort } from '../../api/types'
+import type { AdminDish, AdminDishIngredient, AdminIngredient, Cuisine, Effort, MealTime } from '../../api/types'
 import { useApi } from '../../api/useApi'
 import { IngredientName, IngredientSearch } from '../../components/IngredientSearch'
 import { Icon } from '../../components/Icon'
 import { ErrorMessage, Loading } from '../../components/Message'
-import { effortLabels, statusLabels } from '../../labels'
+import { effortLabels, mealLabels, statusLabels } from '../../labels'
 
 /** Loads what the form needs, then shows it. */
 export function EditDish() {
@@ -29,6 +29,8 @@ export function NewDish() {
   return <DishForm cuisines={cuisines.data} />
 }
 
+const mealTimes = Object.keys(mealLabels) as MealTime[]
+
 type Action = 'save' | 'publish' | 'reject' | 'return-to-review'
 
 function DishForm({ dish, cuisines }: { dish?: AdminDish; cuisines: Cuisine[] }) {
@@ -43,6 +45,7 @@ function DishForm({ dish, cuisines }: { dish?: AdminDish; cuisines: Cuisine[] })
     cuisineId: dish ? String(dish.cuisineId) : '',
     prepMinutes: dish?.prepMinutes ? String(dish.prepMinutes) : '',
     effort: dish?.effort ?? '',
+    meals: dish?.meals ?? 'None',
     descriptionAr: dish?.descriptionAr ?? '',
     descriptionEn: dish?.descriptionEn ?? '',
     instructionsAr: dish?.instructionsAr ?? '',
@@ -58,6 +61,13 @@ function DishForm({ dish, cuisines }: { dish?: AdminDish; cuisines: Cuisine[] })
       value: form[name],
       onChange: (e: { target: { value: string } }) => setForm({ ...form, [name]: e.target.value }),
     }
+  }
+
+  /** The API holds the meals as one text: "Breakfast, Dinner", or "None". */
+  function toggleMeal(meal: MealTime) {
+    const chosen = form.meals.split(', ')
+    const next = mealTimes.filter((m) => (m === meal ? !chosen.includes(m) : chosen.includes(m)))
+    setForm({ ...form, meals: next.join(', ') || 'None' })
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -126,6 +136,17 @@ function DishForm({ dish, cuisines }: { dish?: AdminDish; cuisines: Cuisine[] })
             {(Object.keys(effortLabels) as Effort[]).map((e) => <option key={e} value={e}>{effortLabels[e]}</option>)}
           </select>
         </label>
+        <div className="choices" role="group" aria-label="الوجبة">
+          <p className="label">الوجبة (ممكن أكتر من واحدة)</p>
+          {mealTimes.map((m) => (
+            <button
+              key={m} type="button" className="chip chip-choice"
+              aria-pressed={form.meals.split(', ').includes(m)} onClick={() => toggleMeal(m)}
+            >
+              {mealLabels[m]}
+            </button>
+          ))}
+        </div>
         <label>لينك الفيديو (YouTube)<input type="url" dir="ltr" maxLength={2048} {...field('videoUrl')} /></label>
         <label>لينك الصورة<input type="url" dir="ltr" maxLength={2048} {...field('imageUrl')} /></label>
       </div>

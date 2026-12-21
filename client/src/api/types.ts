@@ -2,6 +2,8 @@
 
 export type Region = 'MiddleEastern' | 'Asian' | 'European' | 'African' | 'American' | 'LatinAmerican' | 'Other'
 export type Effort = 'Quick' | 'Normal' | 'Feast'
+
+export type MealTime = 'Breakfast' | 'Lunch' | 'Dinner'
 export type DishStatus = 'PendingReview' | 'Published' | 'Rejected'
 
 export type PagedResult<T> = { items: T[]; page: number; pageSize: number; totalCount: number }
@@ -70,6 +72,8 @@ export type AdminDish = {
   imageUrl: string | null
   prepMinutes: number | null
   effort: Effort | null
+  /** "Breakfast, Dinner", or "None". */
+  meals: string
   status: DishStatus
   source: 'TheMealDb' | 'Admin'
   createdAtUtc: string

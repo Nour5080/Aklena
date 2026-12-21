@@ -14,6 +14,7 @@ public record HomeDish(
     string DescriptionAr,
     int PrepMinutes,
     Effort Effort,
+    MealTimes Meals,
     (string NameEn, string QuantityAr)[] Ingredients,
     string[] Steps);
 
@@ -26,7 +27,7 @@ public static class HomeDishes
     [
         // ---- stuffed ----
         new("home-mahshi-cabbage", "محشي كرنب", "Stuffed Cabbage (Mahshi)",
-            "ورق كرنب ملفوف على رز بالخضرة والصلصة. يكفي 6.", 120, Effort.Feast,
+            "ورق كرنب ملفوف على رز بالخضرة والصلصة. يكفي 6.", 120, Effort.Feast, MealTimes.Lunch,
             [
                 ("Cabbage", "1 كبيرة"), ("Rice", "3 كوباية"), ("Onion", "2 مفرومين"), ("Tomatoes", "3 مبشورين"),
                 ("Tomato Puree", "2 معلقة كبيرة"), ("Dill", "نص ربطة"), ("Parsley", "نص ربطة"),
@@ -44,7 +45,7 @@ public static class HomeDishes
                 "سيبه يرتاح 10 دقايق قبل ما تقلبه في الطبق.",
             ]),
         new("home-grape-leaves", "ورق عنب", "Stuffed Grape Leaves",
-            "ورق عنب محشي رز بالخضرة والليمون. يكفي 6.", 120, Effort.Feast,
+            "ورق عنب محشي رز بالخضرة والليمون. يكفي 6.", 120, Effort.Feast, MealTimes.Lunch,
             [
                 ("Grape Leaves", "نص كيلو"), ("Rice", "2 كوباية"), ("Onion", "2 مفرومين"), ("Tomatoes", "2 مبشورين"),
                 ("Tomato Puree", "معلقة كبيرة"), ("Parsley", "نص ربطة"), ("Dill", "نص ربطة"),
@@ -62,7 +63,7 @@ public static class HomeDishes
                 "زوّد باقي الليمون وسيبه يرتاح 10 دقايق.",
             ]),
         new("home-mahshi-mixed", "محشي مشكّل", "Stuffed Vegetables (Mahshi)",
-            "كوسة وباذنجان وفلفل محشيين رز بالخضرة. يكفي 6.", 110, Effort.Feast,
+            "كوسة وباذنجان وفلفل محشيين رز بالخضرة. يكفي 6.", 110, Effort.Feast, MealTimes.Lunch,
             [
                 ("Courgettes", "نص كيلو"), ("Egg Plants", "نص كيلو عروس"), ("Green Pepper", "6 حبات"),
                 ("Rice", "2 كوباية ونص"), ("Onion", "2 مفرومين"), ("Tomatoes", "4 مبشورين"),
@@ -79,7 +80,7 @@ public static class HomeDishes
                 "سيبه يغلي، وبعدها على نار هادية 40 دقيقة لحد ما الرز والخضار يستووا.",
             ]),
         new("home-stuffed-pigeon", "حمام محشي", "Stuffed Pigeon (Hamam Mahshi)",
-            "حمام محشي فريك ومحمّر في السمنة. يكفي 4.", 110, Effort.Feast,
+            "حمام محشي فريك ومحمّر في السمنة. يكفي 4.", 110, Effort.Feast, MealTimes.Lunch,
             [
                 ("Pigeon", "4 منضفين"), ("Freekeh", "كوباية ونص"), ("Onion", "2"), ("Ghee", "4 معلقة كبيرة"),
                 ("Baharat", "معلقة صغيرة"), ("Ground Cinnamon", "ربع معلقة صغيرة"), ("Bay Leaves", "2 ورقة"),
@@ -96,7 +97,7 @@ public static class HomeDishes
                 "صفّي الحمام، وحمّره في باقي السمنة أو في الفرن لحد ما ياخد لون.",
             ]),
         new("home-mombar", "ممبار", "Stuffed Beef Casings (Mombar)",
-            "ممبار محشي رز بالخضرة، مسلوق ومحمّر. يكفي 6.", 150, Effort.Feast,
+            "ممبار محشي رز بالخضرة، مسلوق ومحمّر. يكفي 6.", 150, Effort.Feast, MealTimes.Lunch,
             [
                 ("Beef Casings", "1 كيلو"), ("Rice", "3 كوباية"), ("Onion", "3 مفرومين"), ("Tomato Puree", "3 معلقة كبيرة"),
                 ("Parsley", "نص ربطة"), ("Dill", "نص ربطة"), ("Cilantro", "نص ربطة"), ("Vinegar", "نص كوباية للتنضيف"),
@@ -115,7 +116,7 @@ public static class HomeDishes
 
         // ---- stews ----
         new("home-bamia", "بامية باللحمة", "Okra Stew with Beef (Bamia)",
-            "بامية بصلصة الطماطم والتوم، جنب رز بشعرية. يكفي 4.", 90, Effort.Normal,
+            "بامية بصلصة الطماطم والتوم، جنب رز بشعرية. يكفي 4.", 90, Effort.Normal, MealTimes.Lunch,
             [
                 ("Okra", "نص كيلو"), ("Beef", "نص كيلو مكعبات"), ("Onion", "1 مفرومة"), ("Garlic", "5 فصوص"),
                 ("Tomatoes", "4 معصورين"), ("Tomato Puree", "معلقة كبيرة"), ("Ghee", "2 معلقة كبيرة"),
@@ -131,7 +132,7 @@ public static class HomeDishes
                 "سيبها 5 دقايق وقدّمها مع الرز.",
             ]),
         new("home-peas-carrots", "بسلة بالجزر", "Peas and Carrots Stew",
-            "بسلة وجزر بصلصة الطماطم، من غير لحمة. يكفي 4.", 45, Effort.Quick,
+            "بسلة وجزر بصلصة الطماطم، من غير لحمة. يكفي 4.", 45, Effort.Quick, MealTimes.Lunch,
             [
                 ("Peas", "نص كيلو"), ("Carrots", "2 مكعبات"), ("Potatoes", "1 مكعبات"), ("Onion", "1 مفرومة"),
                 ("Garlic", "3 فصوص"), ("Tomatoes", "4 معصورين"), ("Tomato Puree", "معلقة كبيرة"),
@@ -146,7 +147,7 @@ public static class HomeDishes
                 "لو الصلصة خفيفة، شيل الغطا آخر 5 دقايق.",
             ]),
         new("home-white-beans", "فاصوليا بيضا باللحمة", "White Bean Stew with Beef (Fasolia)",
-            "فاصوليا بصلصة حمرا تقيلة. انقعها من بالليل. يكفي 4.", 100, Effort.Normal,
+            "فاصوليا بصلصة حمرا تقيلة. انقعها من بالليل. يكفي 4.", 100, Effort.Normal, MealTimes.Lunch,
             [
                 ("Haricot Beans", "2 كوباية منقوعين من بالليل"), ("Beef", "نص كيلو مكعبات"), ("Onion", "1 مفرومة"),
                 ("Garlic", "4 فصوص"), ("Tomatoes", "4 معصورين"), ("Tomato Puree", "2 معلقة كبيرة"),
@@ -162,7 +163,7 @@ public static class HomeDishes
                 "سيبها 15 دقيقة لحد ما الصلصة تتقل. الفاصوليا لازم تبقى طرية خالص.",
             ]),
         new("home-black-eyed-peas", "لوبيا", "Black-Eyed Pea Stew (Lobia)",
-            "لوبيا بصلصة الطماطم والكزبرة الناشفة. يكفي 4.", 70, Effort.Normal,
+            "لوبيا بصلصة الطماطم والكزبرة الناشفة. يكفي 4.", 70, Effort.Normal, MealTimes.Lunch,
             [
                 ("Black-Eyed Peas", "2 كوباية منقوعين ساعتين"), ("Onion", "1 مفرومة"), ("Garlic", "4 فصوص"),
                 ("Tomatoes", "4 معصورين"), ("Tomato Puree", "معلقة كبيرة"), ("Oil", "3 معلقة كبيرة"),
@@ -176,7 +177,7 @@ public static class HomeDishes
                 "زوّد اللوبيا وكوباية مية السلق، وسيبها على نار هادية 20 دقيقة لحد ما تستوي.",
             ]),
         new("home-spinach", "سبانخ باللحمة المفرومة", "Spinach Stew with Minced Beef",
-            "سبانخ حمرا باللحمة المفرومة والحمص. يكفي 4.", 50, Effort.Normal,
+            "سبانخ حمرا باللحمة المفرومة والحمص. يكفي 4.", 50, Effort.Normal, MealTimes.Lunch,
             [
                 ("Spinach", "1 كيلو مفرومة"), ("Minced Beef", "ربع كيلو"), ("Chickpeas", "كوباية مسلوقة"),
                 ("Onion", "1 مفرومة"), ("Garlic", "4 فصوص"), ("Cilantro", "نص ربطة"), ("Tomatoes", "3 معصورين"),
@@ -192,7 +193,7 @@ public static class HomeDishes
                 "زوّد الليمون وقدّمها مع الرز.",
             ]),
         new("home-taro", "قلقاس بالسلق", "Taro Stew with Chard (Qolqas)",
-            "قلقاس باللحمة والخضرة. يكفي 4.", 100, Effort.Normal,
+            "قلقاس باللحمة والخضرة. يكفي 4.", 100, Effort.Normal, MealTimes.Lunch,
             [
                 ("Taro", "1 كيلو مكعبات"), ("Beef", "نص كيلو مكعبات"), ("Onion", "1"), ("Swiss Chard", "ربطة"),
                 ("Cilantro", "ربطة"), ("Garlic", "6 فصوص"), ("Ghee", "2 معلقة كبيرة"), ("Lemon Juice", "ربع كوباية"),
@@ -207,7 +208,7 @@ public static class HomeDishes
                 "زوّد الخضرة واللحمة على القلقاس وسيبه 5 دقايق، وآخر حاجة الليمون.",
             ]),
         new("home-moussaka", "مسقعة باللحمة", "Egyptian Moussaka",
-            "باذنجان محمّر بصلصة اللحمة المفرومة. يكفي 4.", 75, Effort.Normal,
+            "باذنجان محمّر بصلصة اللحمة المفرومة. يكفي 4.", 75, Effort.Normal, MealTimes.Lunch,
             [
                 ("Egg Plants", "3 رومي"), ("Minced Beef", "ربع كيلو"), ("Onion", "1 مفرومة"), ("Garlic", "5 فصوص"),
                 ("Green Pepper", "2"), ("Tomatoes", "5 معصورين"), ("Tomato Puree", "2 معلقة كبيرة"),
@@ -225,7 +226,7 @@ public static class HomeDishes
 
         // ---- oven ----
         new("home-bechamel-pasta", "مكرونة بالبشاميل", "Macaroni Bechamel",
-            "طبقات مكرونة ولحمة مفرومة وبشاميل. يكفي 6.", 90, Effort.Feast,
+            "طبقات مكرونة ولحمة مفرومة وبشاميل. يكفي 6.", 90, Effort.Feast, MealTimes.Lunch | MealTimes.Dinner,
             [
                 ("Macaroni", "نص كيلو قلم"), ("Minced Beef", "نص كيلو"), ("Onion", "1 مفرومة"),
                 ("Tomato Puree", "2 معلقة كبيرة"), ("Milk", "5 كوباية"), ("Flour", "5 معلقة كبيرة"),
@@ -242,7 +243,7 @@ public static class HomeDishes
                 "حطها في فرن 180 درجة 35 دقيقة لحد ما الوش يحمر. سيبها ترتاح 15 دقيقة قبل التقطيع.",
             ]),
         new("home-potato-chicken-tray", "صينية بطاطس بالفراخ", "Baked Potatoes with Chicken",
-            "كل حاجة في صينية واحدة. تكفي 4.", 90, Effort.Normal,
+            "كل حاجة في صينية واحدة. تكفي 4.", 90, Effort.Normal, MealTimes.Lunch,
             [
                 ("Chicken", "1 مقطعة"), ("Potatoes", "1 كيلو حلقات"), ("Onion", "2 حلقات"), ("Tomatoes", "4 معصورين"),
                 ("Tomato Puree", "2 معلقة كبيرة"), ("Garlic", "4 فصوص"), ("Green Pepper", "2 حلقات"),
@@ -258,7 +259,7 @@ public static class HomeDishes
                 "شيل الفويل وسيبها 20 دقيقة لحد ما الفراخ تحمر وتستوي لحد العضم.",
             ]),
         new("home-roqaq", "رقاق باللحمة المفرومة", "Roqaq (Crisp Flatbread Pie)",
-            "رقاق مسقي مرقة ومحشي لحمة مفرومة. يكفي 6.", 60, Effort.Normal,
+            "رقاق مسقي مرقة ومحشي لحمة مفرومة. يكفي 6.", 60, Effort.Normal, MealTimes.Lunch,
             [
                 ("Roqaq Bread", "نص كيلو ناشف"), ("Minced Beef", "نص كيلو"), ("Onion", "2 مفرومين"),
                 ("Beef Stock", "3 كوباية"), ("Ghee", "4 معلقة كبيرة سايحة"), ("Milk", "ربع كوباية"), ("Egg", "1"),
@@ -273,7 +274,7 @@ public static class HomeDishes
                 "حطها في فرن 200 درجة 30 دقيقة لحد ما الوش يحمر ويقرمش.",
             ]),
         new("home-hawawshi", "حواوشي", "Hawawshi",
-            "عيش بلدي محشي لحمة مفرومة ومقرمش في الفرن. يكفي 5.", 45, Effort.Quick,
+            "عيش بلدي محشي لحمة مفرومة ومقرمش في الفرن. يكفي 5.", 45, Effort.Quick, MealTimes.Lunch | MealTimes.Dinner,
             [
                 ("Baladi Bread", "5 أرغفة"), ("Minced Beef", "نص كيلو"), ("Onion", "2 مفرومين ومعصورين"),
                 ("Green Pepper", "1 مفرومة"), ("Chilli", "1 مفروم"), ("Parsley", "ربع ربطة"),
@@ -289,7 +290,7 @@ public static class HomeDishes
                 "افتح الورق آخر 5 دقايق عشان يقرمش. اتأكد إن اللحمة استوت ومفيش لون أحمر.",
             ]),
         new("home-roz-meammar", "رز معمر", "Baked Creamy Rice (Roz Meammar)",
-            "رز باللبن والقشطة في الفرن، حادق. يكفي 6.", 80, Effort.Normal,
+            "رز باللبن والقشطة في الفرن، حادق. يكفي 6.", 80, Effort.Normal, MealTimes.Lunch,
             [
                 ("Rice", "2 كوباية"), ("Milk", "4 كوباية"), ("Malai", "كوباية"), ("Chicken Stock", "كوباية"),
                 ("Butter", "3 معلقة كبيرة"), ("Salt", "معلقة صغيرة"),
@@ -305,7 +306,7 @@ public static class HomeDishes
 
         // ---- meat and chicken ----
         new("home-grilled-kofta", "كفتة مشوية", "Grilled Kofta",
-            "صوابع كفتة على الفحم أو في الفرن. يكفي 4.", 45, Effort.Normal,
+            "صوابع كفتة على الفحم أو في الفرن. يكفي 4.", 45, Effort.Normal, MealTimes.Lunch | MealTimes.Dinner,
             [
                 ("Minced Beef", "1 كيلو فيها دهن"), ("Onion", "2 مبشورين ومعصورين"), ("Parsley", "نص ربطة"),
                 ("Breadcrumbs", "3 معلقة كبيرة"), ("Baharat", "معلقة صغيرة"), ("Salt", "معلقة صغيرة ونص"),
@@ -320,7 +321,7 @@ public static class HomeDishes
                 "اتأكد إنها استوت من جوه ومفيش لون أحمر. قدّمها مع عيش وطحينة.",
             ]),
         new("home-rice-kofta", "كفتة الرز", "Rice Kofta in Tomato Sauce",
-            "كفتة بدقيق الرز والخضرة في صلصة حمرا. تكفي 5.", 75, Effort.Normal,
+            "كفتة بدقيق الرز والخضرة في صلصة حمرا. تكفي 5.", 75, Effort.Normal, MealTimes.Lunch,
             [
                 ("Minced Beef", "نص كيلو"), ("Rice Flour", "نص كوباية"), ("Onion", "2"), ("Parsley", "ربع ربطة"),
                 ("Dill", "ربع ربطة"), ("Cilantro", "ربع ربطة"), ("Garlic", "3 فصوص"), ("Tomatoes", "5 معصورين"),
@@ -335,7 +336,7 @@ public static class HomeDishes
                 "نزّل الكفتة في الصلصة على نار هادية 25 دقيقة لحد ما تستوي من جوه.",
             ]),
         new("home-alexandrian-liver", "كبدة إسكندراني", "Alexandrian Liver",
-            "كبدة بالتوم والفلفل الحامي في عيش. تكفي 4.", 30, Effort.Quick,
+            "كبدة بالتوم والفلفل الحامي في عيش. تكفي 4.", 30, Effort.Quick, MealTimes.Lunch | MealTimes.Dinner,
             [
                 ("Beef Liver", "نص كيلو شرايح رفيعة"), ("Garlic", "6 فصوص"), ("Green Pepper", "2 شرايح"),
                 ("Chilli", "2"), ("Cumin", "معلقة صغيرة"), ("Lemon Juice", "3 معلقة كبيرة"),
@@ -350,7 +351,7 @@ public static class HomeDishes
                 "اطفي النار، وزوّد الملح والليمون، وقدّمها في العيش.",
             ]),
         new("home-chicken-pane", "فراخ بانيه", "Chicken Pané",
-            "صدور فراخ مقرمشة بالبقسماط. تكفي 4.", 45, Effort.Quick,
+            "صدور فراخ مقرمشة بالبقسماط. تكفي 4.", 45, Effort.Quick, MealTimes.Lunch | MealTimes.Dinner,
             [
                 ("Chicken Breast", "4 شرايح رفيعة"), ("Onion", "1 معصورة"), ("Lemon Juice", "2 معلقة كبيرة"),
                 ("Garlic Powder", "نص معلقة صغيرة"), ("Flour", "نص كوباية"), ("Egg", "2"),
@@ -365,7 +366,7 @@ public static class HomeDishes
                 "حطها على ورق مطبخ. اغسل إيدك والأدوات بعد الفراخ النية.",
             ]),
         new("home-oxtail", "عكاوي بالصلصة", "Oxtail in Tomato Sauce (Akkawi)",
-            "عكاوي على نار هادية لحد ما اللحم يسيب العضم. تكفي 4.", 200, Effort.Feast,
+            "عكاوي على نار هادية لحد ما اللحم يسيب العضم. تكفي 4.", 200, Effort.Feast, MealTimes.Lunch,
             [
                 ("Oxtail", "كيلو ونص"), ("Onion", "3 شرايح"), ("Garlic", "5 فصوص"), ("Tomatoes", "4 معصورين"),
                 ("Tomato Puree", "2 معلقة كبيرة"), ("Ghee", "2 معلقة كبيرة"), ("Bay Leaves", "3 ورقات"),
@@ -381,7 +382,7 @@ public static class HomeDishes
                 "سيبها 30 دقيقة من غير غطا لحد ما الصلصة تتقل.",
             ]),
         new("home-beef-onions", "لحمة بالبصل", "Beef with Onions",
-            "مكعبات لحمة مسبّكة في بصل كتير. تكفي 4.", 120, Effort.Normal,
+            "مكعبات لحمة مسبّكة في بصل كتير. تكفي 4.", 120, Effort.Normal, MealTimes.Lunch,
             [
                 ("Beef", "1 كيلو مكعبات"), ("Onion", "6 شرايح"), ("Ghee", "3 معلقة كبيرة"), ("Vinegar", "معلقة كبيرة"),
                 ("Bay Leaves", "2 ورقة"), ("Baharat", "معلقة صغيرة"), ("Salt", "حسب الذوق"),
@@ -398,7 +399,7 @@ public static class HomeDishes
 
         // ---- fish ----
         new("home-sayadeya", "صيادية سمك", "Fish with Brown Rice (Sayadeya)",
-            "سمك مع رز بالبصل المحمّر. تكفي 4.", 80, Effort.Normal,
+            "سمك مع رز بالبصل المحمّر. تكفي 4.", 80, Effort.Normal, MealTimes.Lunch,
             [
                 ("White Fish", "1 كيلو فيليه أو شرايح"), ("Rice", "2 كوباية"), ("Onion", "4 شرايح"),
                 ("Tomato Puree", "2 معلقة كبيرة"), ("Garlic", "4 فصوص"), ("Lemon Juice", "ربع كوباية"),
@@ -415,7 +416,7 @@ public static class HomeDishes
                 "حط السمك فوق الرز، ورشّ البصل المحمّر.",
             ]),
         new("home-singari", "سمك سنجاري", "Singari Fish",
-            "سمك مفتوح من الضهر بالخضار في الفرن. يكفي 4.", 50, Effort.Normal,
+            "سمك مفتوح من الضهر بالخضار في الفرن. يكفي 4.", 50, Effort.Normal, MealTimes.Lunch,
             [
                 ("Sea Bass", "2 كبار مفتوحين من الضهر"), ("Tomatoes", "3 شرايح"), ("Onion", "2 شرايح"),
                 ("Green Pepper", "2 شرايح"), ("Chilli", "1"), ("Garlic", "6 فصوص"), ("Lemon Juice", "ربع كوباية"),
@@ -433,7 +434,7 @@ public static class HomeDishes
 
         // ---- light ----
         new("home-lentil-soup", "شوربة عدس", "Lentil Soup",
-            "عدس أصفر بالكمون والليمون. تكفي 4.", 45, Effort.Quick,
+            "عدس أصفر بالكمون والليمون. تكفي 4.", 45, Effort.Quick, MealTimes.Lunch | MealTimes.Dinner,
             [
                 ("Red Lentils", "2 كوباية"), ("Onion", "1"), ("Carrots", "1"), ("Potatoes", "1"), ("Tomatoes", "2"),
                 ("Garlic", "4 فصوص"), ("Cumin", "معلقة كبيرة"), ("Lemon Juice", "3 معلقة كبيرة"),
@@ -448,7 +449,7 @@ public static class HomeDishes
                 "قدّمها مع الليمون والعيش المحمّص.",
             ]),
         new("home-bissara", "بصارة", "Bissara (Broad Bean Dip)",
-            "فول مدشوش بالخضرة، وعلى الوش بصل محمّر. تكفي 5.", 70, Effort.Normal,
+            "فول مدشوش بالخضرة، وعلى الوش بصل محمّر. تكفي 5.", 70, Effort.Normal, MealTimes.Breakfast | MealTimes.Dinner,
             [
                 ("Split Broad Beans", "2 كوباية منقوعين 4 ساعات"), ("Onion", "3"), ("Garlic", "6 فصوص"),
                 ("Cilantro", "ربطة"), ("Parsley", "نص ربطة"), ("Dill", "نص ربطة"), ("Dried Mint", "معلقة صغيرة"),
@@ -464,7 +465,7 @@ public static class HomeDishes
                 "حمّر باقي البصل شرايح لحد ما يبقى بني، وحطه على الوش. بتتاكل دافية أو باردة.",
             ]),
         new("home-eggs-basterma", "بيض بالبسطرمة", "Eggs with Basterma",
-            "فطار أو عشا في 10 دقايق. يكفي 2.", 10, Effort.Quick,
+            "فطار أو عشا في 10 دقايق. يكفي 2.", 10, Effort.Quick, MealTimes.Breakfast | MealTimes.Dinner,
             [
                 ("Basterma", "150 جرام شرايح"), ("Egg", "4"), ("Butter", "معلقة كبيرة"), ("Black Pepper", "رشة"),
                 ("Baladi Bread", "2 رغيف"),
@@ -476,7 +477,7 @@ public static class HomeDishes
                 "رشّ الفلفل من غير ملح، لأن البسطرمة حادقة. قدّمها مع العيش.",
             ]),
         new("home-eggah", "عجة بالخضرة", "Egyptian Omelette (Eggah)",
-            "بيض بالبصل والخضرة في الفرن أو الطاسة. تكفي 4.", 30, Effort.Quick,
+            "بيض بالبصل والخضرة في الفرن أو الطاسة. تكفي 4.", 30, Effort.Quick, MealTimes.Breakfast | MealTimes.Dinner,
             [
                 ("Egg", "6"), ("Onion", "1 مفرومة"), ("Spring Onions", "3"), ("Parsley", "نص ربطة"),
                 ("Dill", "ربع ربطة"), ("Flour", "2 معلقة كبيرة"), ("Milk", "ربع كوباية"),
@@ -491,7 +492,7 @@ public static class HomeDishes
                 "حطها في الفرن 18 دقيقة لحد ما تنفش وتتماسك في النص.",
             ]),
         new("home-orzo-soup", "شوربة لسان عصفور", "Orzo Soup",
-            "لسان عصفور محمّر في مرقة فراخ. تكفي 4.", 25, Effort.Quick,
+            "لسان عصفور محمّر في مرقة فراخ. تكفي 4.", 25, Effort.Quick, MealTimes.Lunch | MealTimes.Dinner,
             [
                 ("Orzo", "كوباية"), ("Chicken Stock", "6 كوباية"), ("Butter", "معلقة كبيرة"),
                 ("Lemon Juice", "معلقة كبيرة"), ("Salt", "حسب الذوق"), ("Black Pepper", "ربع معلقة صغيرة"),

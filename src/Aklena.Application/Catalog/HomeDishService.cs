@@ -74,6 +74,7 @@ public class HomeDishService(IAppDbContext db, IngredientAdminService ingredient
             ImageUrl = HomeDishPhotos.ByDish.GetValueOrDefault(home.Key)?.Url,
             PrepMinutes = home.PrepMinutes,
             Effort = home.Effort,
+            Meals = home.Meals,
             Source = DishSource.Admin,
             ExternalId = home.Key,
             CreatedAtUtc = time.GetUtcNow().UtcDateTime

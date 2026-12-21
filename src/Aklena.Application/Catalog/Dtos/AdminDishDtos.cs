@@ -3,6 +3,7 @@ using Aklena.Domain.Catalog;
 
 namespace Aklena.Application.Catalog.Dtos;
 
+/// <param name="Meals">"Breakfast, Dinner", or "None".</param>
 public record AdminDishDto(
     Guid Id,
     string? NameAr,
@@ -17,6 +18,7 @@ public record AdminDishDto(
     string? ImageUrl,
     int? PrepMinutes,
     string? Effort,
+    string Meals,
     string Status,
     string Source,
     DateTime CreatedAtUtc,
@@ -33,7 +35,8 @@ public record UpsertDishRequest(
     [MaxLength(Dish.MaxUrlLength)] string? VideoUrl,
     [MaxLength(Dish.MaxUrlLength)] string? ImageUrl,
     [Range(1, 1440)] int? PrepMinutes,
-    Effort? Effort)
+    Effort? Effort,
+    MealTimes Meals = MealTimes.None)
 {
     public const int MaxTextLength = 8000;
 }

@@ -1,4 +1,4 @@
-import type { DishStatus, Effort, MealLogSource, MethodStatus, Region } from './api/types'
+import type { DishStatus, Effort, MealLogSource, MealTime, MethodStatus, Region } from './api/types'
 
 export const regionLabels: Record<Region, string> = {
   MiddleEastern: 'شرق أوسطي',
@@ -8,6 +8,12 @@ export const regionLabels: Record<Region, string> = {
   American: 'أمريكي',
   LatinAmerican: 'لاتيني',
   Other: 'مناطق تانية',
+}
+
+export const mealLabels: Record<MealTime, string> = {
+  Breakfast: 'فطار',
+  Lunch: 'غدا',
+  Dinner: 'عشا',
 }
 
 export const effortLabels: Record<Effort, string> = {

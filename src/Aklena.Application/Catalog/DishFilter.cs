@@ -5,6 +5,7 @@ namespace Aklena.Application.Catalog;
 
 /// <summary>Filters for the dish list and "pick for me" (FR-08, FR-15, FR-16).</summary>
 /// <param name="MaxMinutes">Only dishes with a known prep time up to this (D-50).</param>
+/// <param name="Meal">Only dishes for this meal; a dish with no meal set is left out (D-87).</param>
 /// <param name="Have">Main ingredient ids the user has; empty = no fridge filter (D-49).</param>
 public record DishFilter(
     Region? Region = null,
@@ -12,7 +13,8 @@ public record DishFilter(
     string? Search = null,
     int? MaxMinutes = null,
     Effort? Effort = null,
-    IReadOnlySet<int>? Have = null)
+    IReadOnlySet<int>? Have = null,
+    MealTimes? Meal = null)
 {
     public const int MaxHave = 50;
 
