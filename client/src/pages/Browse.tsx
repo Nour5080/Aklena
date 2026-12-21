@@ -172,7 +172,7 @@ function DishBrowser() {
             {dishes.items.map((dish) => (
               <li key={dish.id} className={party ? 'dish-item' : undefined}>
                 <Link to={`${base}/${dish.id}`} className="dish-card">
-                  <DishImage url={dish.imageUrl} name={dish.nameAr} />
+                  <DishImage url={dish.imageUrl} name={dish.nameAr} size="card" />
                   <h2>{dish.nameAr}</h2>
                   <p className="hint">
                     {dish.cuisineNameAr}

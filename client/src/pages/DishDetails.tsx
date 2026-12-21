@@ -61,7 +61,7 @@ function DishPage({ dish }: { dish: Dish }) {
         <h1 className="dish-name" style={nameFit(dish.nameAr)}><span>{dish.nameAr}</span></h1>
         <div className="dish-plate">
           <Garnish ingredients={dish.ingredients} />
-          <DishImage url={dish.imageUrl} name={dish.nameAr} />
+          <DishImage url={dish.imageUrl} name={dish.nameAr} first />
         </div>
         <div className="dish-about">
           <p className="dish-name-en" lang="en" dir="ltr">{dish.nameEn}</p>

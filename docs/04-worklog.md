@@ -19,6 +19,17 @@
 
 ---
 
+## 2026-12-21 — Smaller photos in the lists (D-92)
+**Phase / Task:** improvement, from Nour's question about caching — Completed.
+**Done:** in the small places (the dish list, "more dishes", the cart, the history, the party list, the account tray, the party tray) the client now asks the photo host for a small copy: Flickr `_w` (400 px), Wikimedia `330px-`, TheMealDB `/medium` (350 px). A card shows 143 px of food; it used to get a 960–1024 px photo. Each rule was first checked live on every photo link: all 42 Flickr links, the TheMealDB sample and both Wikimedia originals work; Wikimedia answered with timeouts and `429` while being checked so often, so not every one of its 68 links was confirmed, and a small copy that fails falls back to the full photo, then the letter. All photos: `decoding="async"`. The dish page photo loads first (`fetchpriority="high"`, not lazy). The dish page, the home wheel, the decided party plate and the video keep the full photo. Phase 5 got the cache headers for our own built files.
+**Files changed:** `client/src/photoSize.ts` (new), `client/src/components/DishImage.tsx`, the 8 places that use it, docs.
+**Tests:** `npm run build` and `npm run lint` pass. Browser: the dish list shows 9 small copies (400, 330 and 350 px wide, all loaded, 26–46 KB each where the size can be read, against about 160 KB before); a missing photo tries the small copy, then the full one, then shows the letter; the dish page shows the 960 px photo, loaded first. The client has no unit tests, so `cardPhoto` was checked in the browser on one link of each kind.
+**New decisions:** D-92.
+**Issues / Blocked:** the cache headers wait for Phase 5 (the host). The dev server missed some of the edited files until they were touched again; it was not the code.
+**Next:** Nour checks the lists in the demo.
+
+---
+
 ## 2026-12-21 — A full README
 **Phase / Task:** docs, asked for by Nour — Completed.
 **Done:** `README.md` rewritten for someone who opens the repo for the first time: status per phase, features with their decision numbers, the ranking formula and the pick rule, an architecture diagram, run steps, tests, configuration, an API table and the repo layout. Two gaps of the old README are closed: a new database has no dishes, so the README now shows how to add the first ones (import a country, or call `POST /api/admin/imports/home-dishes`, whose button left the UI in D-86); and the API tests need LocalDB itself. Every route, number, path and link in it was checked against the code.

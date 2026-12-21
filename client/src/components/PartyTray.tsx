@@ -58,7 +58,7 @@ export function PartyTray({ dishes, selected, participants, myId, onSelect }: Pr
             aria-label={`${dish.nameAr}، ${dish.count} عايزينه`}
             onClick={() => onSelect(dish.dishId)}
           >
-            <DishImage url={dish.imageUrl} name={dish.nameAr} />
+            <DishImage url={dish.imageUrl} name={dish.nameAr} size="card" />
             <span className="party-votes">{dish.count}</span>
           </button>
         )

@@ -84,7 +84,7 @@ export function Cart() {
           <ul className="cart-items">
             {cart.data.map((item) => (
               <li key={item.dishId}>
-                <DishImage url={item.imageUrl} name={item.nameAr} />
+                <DishImage url={item.imageUrl} name={item.nameAr} size="card" />
                 <Link to={`/dishes/${item.dishId}`} className="item-name">{item.nameAr}</Link>
                 <div className="item-actions">
                   <button type="button" className="hot" disabled={busy} onClick={() => eat(item)}>هناكله</button>

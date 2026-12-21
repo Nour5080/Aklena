@@ -626,7 +626,17 @@ From Nour's demo. No migration, no packages.
 
 ---
 
+## Improvements: smaller photos in the lists — Completed (D-92)
+From Nour's question about caching. Client only. No packages.
+- [x] `photoSize.ts`: the small copy of a Flickr, Wikimedia or TheMealDB link; any other link stays
+- [x] `DishImage` takes `size="card"` in the small places; a failed small copy falls back to the full photo, then the letter
+- [x] `decoding="async"` everywhere; the dish page photo loads first (`fetchpriority="high"`, not lazy)
+- [x] Build, lint, browser; worklog
+
+---
+
 # Phase 5: Deployment — Pending (D-63: its own phase; the host is chosen when it starts)
 - [ ] Choose a free host (D-63, D-64: no cost at all; check free tiers live first), then plan.
 - [ ] Turn on forwarded headers for the host's proxy only, and check that two visitors get separate counts: the limits of D-72 use the visitor's address. If the host runs on IIS, set the body limit there too.
 - [ ] Check where the host keeps the log and for how long: refused passwords are written there, with the address they came from (D-79).
+- [ ] Cache headers for our own files (D-92): `Cache-Control: public, max-age=31536000, immutable` for the built files in `assets/` (their names carry a hash), `no-cache` for `index.html`, so a new version shows at once.

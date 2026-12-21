@@ -19,7 +19,7 @@ export function MoreDishes({ exceptId }: { exceptId: string }) {
         {others.map((dish) => (
           <li key={dish.id}>
             <Link to={`${base}/${dish.id}`}>
-              <DishImage url={dish.imageUrl} name={dish.nameAr} />
+              <DishImage url={dish.imageUrl} name={dish.nameAr} size="card" />
               <span className="item-name">{dish.nameAr}</span>
             </Link>
           </li>

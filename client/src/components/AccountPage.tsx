@@ -13,7 +13,7 @@ export function AccountPage({ children }: { children: ReactNode }) {
       {children}
       <div className="account-tray" aria-hidden="true">
         <img src={tray} alt="" />
-        {dishes.data?.items.map((dish) => <DishImage key={dish.id} url={dish.imageUrl} name={dish.nameAr} />)}
+        {dishes.data?.items.map((dish) => <DishImage key={dish.id} url={dish.imageUrl} name={dish.nameAr} size="card" />)}
       </div>
     </div>
   )

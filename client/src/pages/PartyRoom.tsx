@@ -134,7 +134,7 @@ function Room({ party, token, reload }: RoomProps) {
               {dishes.map((item) => (
                 <li key={item.dishId}>
                   <button type="button" className="bare" aria-pressed={item === selected} onClick={() => setSelectedId(item.dishId)}>
-                    <DishImage url={item.imageUrl} name={item.nameAr} />
+                    <DishImage url={item.imageUrl} name={item.nameAr} size="card" />
                     <span className="item-name">{item.nameAr}</span>
                     <span className="party-count" aria-label={`${item.count} عايزينه`}>{item.count}</span>
                   </button>

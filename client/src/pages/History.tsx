@@ -35,7 +35,7 @@ export function History() {
             {meals.data.items.map((meal) => (
               <li key={meal.id}>
                 <Link to={`/dishes/${meal.dishId}`}>
-                  <DishImage url={meal.imageUrl} name={meal.dishNameAr} />
+                  <DishImage url={meal.imageUrl} name={meal.dishNameAr} size="card" />
                   <span className="item-name">{meal.dishNameAr}</span>
                   <span className="hint">
                     <time dateTime={meal.eatenAtUtc}>{dateTimeLabel(meal.eatenAtUtc)}</time>، {mealSourceLabels[meal.source]}
