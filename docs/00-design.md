@@ -48,7 +48,7 @@ recencyFactor ≈ 0 on the day eaten → 1 after cooldown
 New dish for the user (no reaction, never eaten) = neutral score. Logic lives in `Domain`, unit-tested. Weights tuned in phase 2.
 
 ### 4.4 Browse & filters
-Region/country · "what's in my fridge" (ingredients → makeable dishes, ranked by % available) · time/effort · "pick for me" (random among top 5).
+Region/country · "what's in my fridge" (ingredients → makeable dishes, ranked by % available) · time/effort · "pick for me" (random: 50% fridge, 30% liked, 20% new; D-85).
 
 ### 4.5 Shopping list
 Dish ingredients; only missing ones if user entered what they have.

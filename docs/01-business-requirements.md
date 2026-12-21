@@ -25,7 +25,7 @@ Web app: dish catalog ranked per user (taste + time since last eaten), a cart to
 
 ## 5. Core workflows
 1. **Solo:** open app → personal ranked list → filter → dish page → add to cart → "we'll eat it" → history updated, dish drops temporarily.
-2. **Pick for me:** one button → random dish among top 5.
+2. **Pick for me:** one button → a random dish: 50% from what the fridge has most of, 30% liked, 20% never tried (D-85).
 3. **Party:** host opens → shares link → participants add to shared cart, live counts → host presses "we'll eat it" → logged for each registered participant → party closes.
 4. **Catalog (admin):** import by area → `PendingReview` → add Arabic name/edit → publish/reject; add missing dishes directly.
 5. **Preparation method:** user submits under a dish → pending → admin approves → visible to all with author name.
@@ -45,7 +45,7 @@ Web app: dish catalog ranked per user (taste + time since last eaten), a cart to
 - FR-09 Personal rank = preference (like, times eaten, interest) × recency factor.
 - FR-10 Cooldown default 7 days, user-adjustable.
 - FR-11 Unknown dish for the user = neutral score.
-- FR-12 "Pick for me" = random among top 5.
+- FR-12 "Pick for me" = random: 50% from dishes the fridge has most of, 30% liked, 20% never tried (D-85).
 - FR-13 History page: what was eaten, when.
 
 **Content & filters**

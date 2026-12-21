@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { api, errorMessage } from '../api/client'
+import { errorMessage } from '../api/client'
 import type { Cuisine, DishSummary, Effort, Region } from '../api/types'
 import { useApi } from '../api/useApi'
 import { useAuth } from '../auth/AuthContext'
@@ -16,6 +16,7 @@ import { toHave } from '../fridge'
 import { useFridge } from '../fridgeContext'
 import { effortLabels, minutesLabel, regionLabels } from '../labels'
 import { usePartyPick } from '../partyPick'
+import { pickDish } from '../pickDish'
 import { useDishPages } from '../useDishPages'
 
 const timeOptions = [15, 30, 60, 120]
@@ -247,9 +248,10 @@ function Missing({ dish }: { dish: DishSummary }) {
   )
 }
 
-/** "اختارلي": the server picks among the user's top 5 for the current filters, then we open it. */
+/** "اختارلي": the server picks a dish that fits the current filters, then we open it. */
 function PickForMe({ params, base }: { params: URLSearchParams; base: string }) {
   const navigate = useNavigate()
+  const { userId } = useAuth()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string>()
 
@@ -260,7 +262,7 @@ function PickForMe({ params, base }: { params: URLSearchParams; base: string }) 
     const query = new URLSearchParams(params)
     query.delete('search')
     try {
-      const dish = await api<DishSummary>(`/api/dishes/pick?${query}`)
+      const dish = await pickDish(userId, query)
       navigate(`${base}/${dish.id}`)
     } catch (e) {
       setError(errorMessage(e, { 404: 'مفيش طبق يناسب الاختيارات دي (أو كلها مش بتحبها).' }))

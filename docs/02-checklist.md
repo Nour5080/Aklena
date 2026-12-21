@@ -600,6 +600,16 @@ From Nour's demo. Client only. No packages.
 
 ---
 
+## Improvements: a better "pick for me" — Completed (D-85)
+From Nour's demo. No migration, no packages.
+- [x] Tests first: `PickCalculatorTests` (18 cases), 4 new API tests; `Pick_ReturnsOneOfTop5` replaced, its rule is gone
+- [x] 50% from what the fridge has most of, 30% liked, 20% never tried; an empty group gives its share to the others
+- [x] The fridge saved in the account counts, also from the home page
+- [x] Pressing again gives another dish
+- [x] `dotnet test`, build, lint, browser; worklog
+
+---
+
 # Phase 5: Deployment — Pending (D-63: its own phase; the host is chosen when it starts)
 - [ ] Choose a free host (D-63, D-64: no cost at all; check free tiers live first), then plan.
 - [ ] Turn on forwarded headers for the host's proxy only, and check that two visitors get separate counts: the limits of D-72 use the visitor's address. If the host runs on IIS, set the body limit there too.

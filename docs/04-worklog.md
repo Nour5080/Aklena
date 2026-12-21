@@ -19,6 +19,15 @@
 
 ---
 
+## 2026-12-21 — A better "pick for me"
+**Phase / Task:** change from Nour's demo — Completed; the demo goes on.
+**Done:** The pick was one of the top 5, so a new user got the first five dishes by name again and again. Now it draws a group first (50% fridge, 30% liked, 20% never tried), then a dish inside it, and it does not repeat the last 5 picks. The rule is in `PickCalculator` (Domain) and gets its random numbers from the caller, so the tests know the answer.
+**Files changed:** new `src/Aklena.Domain/Taste/PickCalculator.cs`, `tests/Aklena.Domain.Tests/Taste/PickCalculatorTests.cs`, `client/src/pickDish.ts`; `RankingCalculator`, `CatalogQueries`, `DishesController`, `RankedCatalogTests`, `client/src/pages/{Home,Browse}.tsx`, docs (FR-12 too).
+**Tests:** `dotnet test`: 660 passed (156 Domain, 504 Api). `npm run build` + `npm run lint` clean. Browser, test DB: five presses on the home page and one on the dish list, no repeats. Dev DB, read only: with the 5 most used ingredients 10 of 44 dishes reach the 50% match, with 8 of them 15.
+**New decisions:** D-85 (the 50/30/20 is Nour's; replaces D-15).
+**Issues / Blocked:** none.
+**Next:** Nour repeats the demo: the party (Task 4.7), the fridge (Task I.4), the look (Task U.4).
+
 ## 2026-12-21 — The dish list loads while scrolling
 **Phase / Task:** change from Nour's demo (Task U.4) — Completed; the demo goes on.
 **Done:** The dish list shows 9 dishes and loads the next 9 by itself when the scroll gets within 300 px of the end. Back from a dish returns to the same place. Also fixed: a page opened from the middle of a long page started in its middle; now it starts at the top.

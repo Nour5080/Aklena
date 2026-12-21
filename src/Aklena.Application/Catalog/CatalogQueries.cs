@@ -13,7 +13,6 @@ namespace Aklena.Application.Catalog;
 /// <summary>What any visitor can read. Every dish query here starts from PublishedDishes (FR-04).</summary>
 public class CatalogQueries(IAppDbContext db, TasteSignals taste, TimeProvider time)
 {
-    private const int PickFromTop = 5;
     /// <summary>The browser hides what is already in the fridge, so a full fridge must still leave 20 to offer.</summary>
     private const int MaxIngredientOptions = DishFilter.MaxHave + 20;
 
@@ -66,33 +65,54 @@ public class CatalogQueries(IAppDbContext db, TasteSignals taste, TimeProvider t
     }
 
     /// <summary>
-    /// "اختارلي": a random dish among the user's top 5 after the filters, never a disliked one (D-45, D-50).
+    /// "اختارلي": a random dish by the rule of <see cref="PickCalculator"/> (D-85), never a disliked one (D-45).
     /// Dishes eaten in the last 24 hours are skipped while any other dish matches (D-53).
     /// </summary>
-    public async Task<DishSummaryDto> PickAsync(Guid userId, DishFilter filter, CancellationToken ct)
+    /// <param name="skip">What it picked before, newest first, so pressing again gives another dish.</param>
+    public async Task<DishSummaryDto> PickAsync(
+        Guid userId, DishFilter filter, IReadOnlyList<Guid> skip, CancellationToken ct)
     {
         var dishes = Filter(filter with { Search = null });
         var candidates = (await RankWithSignalsAsync(userId, ByName(dishes), ct))
             .Where(r => r.Signals.Liked != false)
             .ToList();
 
-        if (filter.HaveIds.Count > 0)
+        // The fridge filter sends its own ids; without it, the fridge saved in the account counts.
+        var fridgeFilter = filter.HaveIds.Count > 0;
+        var have = fridgeFilter
+            ? filter.HaveIds
+            : await db.FridgeItems.Where(f => f.UserId == userId).Select(f => f.IngredientId).ToHashSetAsync(ct);
+        var matches = have.Count > 0 ? await FridgeMatchesAsync(dishes, have, ct) : [];
+
+        if (fridgeFilter)
         {
-            var matches = await FridgeMatchesAsync(dishes, filter.HaveIds, ct);
             candidates = candidates
                 .Select(r => r with { Dish = WithMatch(r.Dish, matches) })
                 .Where(r => r.Dish.MatchPercent > 0)
-                .OrderByDescending(r => r.Dish.MatchPercent)
                 .ToList();
         }
 
         var recently = time.GetUtcNow().UtcDateTime - PickSkipsEatenWithin;
-        var notEatenRecently = candidates.Where(r => !(r.Signals.LastEatenAtUtc > recently)).ToList();
-        var top = (notEatenRecently.Count > 0 ? notEatenRecently : candidates).Take(PickFromTop).ToList();
-        if (top.Count == 0)
+        if (candidates.Any(r => !(r.Signals.LastEatenAtUtc > recently)))
+            candidates.RemoveAll(r => r.Signals.LastEatenAtUtc > recently);
+        if (candidates.Count == 0)
             throw new NotFoundException("No dish matches these filters.");
 
-        return top[Random.Shared.Next(top.Count)].Dish;
+        // With few dishes the oldest picks come back first, and the newest one last.
+        for (var count = skip.Count; count > 0; count--)
+        {
+            var newest = skip.Take(count).ToHashSet();
+            if (candidates.All(r => newest.Contains(r.Dish.Id)))
+                continue;
+            candidates.RemoveAll(r => newest.Contains(r.Dish.Id));
+            break;
+        }
+
+        var index = PickCalculator.Choose(
+            candidates.Select(r => new PickCandidate(r.Signals, r.Score, matches.GetValueOrDefault(r.Dish.Id)?.Percent)).ToList(),
+            Random.Shared.NextDouble(),
+            Random.Shared.NextDouble());
+        return candidates[index].Dish;
     }
 
     /// <summary>Main ingredients for the fridge picker, or the named ones (to show saved chips).</summary>
@@ -253,7 +273,7 @@ public class CatalogQueries(IAppDbContext db, TasteSignals taste, TimeProvider t
     private static IQueryable<DishSummaryDto> ByName(IQueryable<Dish> dishes) =>
         dishes.OrderBy(d => d.NameAr).ThenBy(d => d.Id).Select(ToSummary);
 
-    private record Ranked(DishSummaryDto Dish, DishSignals Signals);
+    private record Ranked(DishSummaryDto Dish, DishSignals Signals, double Score);
 
     /// <summary>Best first. Equal scores keep the Arabic-name order: OrderByDescending is a stable sort.</summary>
     private async Task<List<DishSummaryDto>> RankAsync(Guid userId, IQueryable<DishSummaryDto> byName, CancellationToken ct) =>
@@ -266,8 +286,9 @@ public class CatalogQueries(IAppDbContext db, TasteSignals taste, TimeProvider t
         var now = time.GetUtcNow().UtcDateTime;
 
         return dishes
-            .Select(d => new Ranked(d, user.For(d.Id)))
-            .OrderByDescending(r => RankingCalculator.Score(r.Signals, now, user.CooldownDays))
+            .Select(d => (Dish: d, Signals: user.For(d.Id)))
+            .Select(x => new Ranked(x.Dish, x.Signals, RankingCalculator.Score(x.Signals, now, user.CooldownDays)))
+            .OrderByDescending(r => r.Score)
             .ToList();
     }
 }

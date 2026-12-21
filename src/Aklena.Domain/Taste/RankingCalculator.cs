@@ -9,7 +9,9 @@ public static class RankingCalculator
     /// <summary>Below every other score, which is never negative.</summary>
     public const double DislikedScore = -1;
 
-    private const double Neutral = 1.0;
+    /// <summary>The score of a dish the user never touched.</summary>
+    public const double Neutral = 1.0;
+
     private const double LikeBonus = 1.0;
     private const double PerTimeEaten = 0.1;
     private const double MaxTimesEatenBonus = 0.5;

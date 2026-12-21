@@ -17,6 +17,7 @@ import { nameFit } from '../fit'
 import { needsOf } from '../fridge'
 import { useFridge } from '../fridgeContext'
 import { factsLine, needsLine } from '../labels'
+import { pickDish } from '../pickDish'
 
 const platesOnTray = 5
 const spinMs = 1600 // the same as .wheel-spinning in food.css
@@ -38,7 +39,7 @@ const wrap = (n: number, size: number) => ((n % size) + size) % size
 
 /** A round tray that turns: the dish at the top is the one on screen. */
 function Tray({ initial }: { initial: DishSummary[] }) {
-  const { role } = useAuth()
+  const { role, userId } = useAuth()
   const navigate = useNavigate()
   const [dishes, setDishes] = useState(initial)
   // Counts steps and never wraps around, so the tray keeps turning the same way past the last dish.
@@ -64,7 +65,7 @@ function Tray({ initial }: { initial: DishSummary[] }) {
     setPicking(true)
     setError(undefined)
     try {
-      const dish = await api<DishSummary>('/api/dishes/pick')
+      const dish = await pickDish(userId, undefined, current.id)
       let index = dishes.findIndex((d) => d.id === dish.id)
       if (index < 0) {
         // Not on the tray: it takes the place furthest from the top, where the change is not seen.

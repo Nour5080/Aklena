@@ -19,6 +19,9 @@ public class RankedCatalogTests(ApiFactory factory)
     private const int OtherCountry = 4;  // Andorra
     private const int PickCountry = 5;   // Angola
     private const int EmptyCountry = 6;  // Antigua and Barbuda
+    private const int ManyDishesCountry = 7;
+    private const int FridgeCountry = 8;
+    private const int SkipCountry = 9;
 
     [Fact]
     public async Task List_LoggedIn_EatenTodayDropsToBottom()
@@ -115,24 +118,64 @@ public class RankedCatalogTests(ApiFactory factory)
         Assert.Equal([a, b], await ListIdsAsync(factory.CreateClient(), tag));
     }
 
+    /// <summary>With the old top 5, a new user got the first five by name again and again.</summary>
     [Fact]
-    public async Task Pick_ReturnsOneOfTop5()
+    public async Task Pick_NewUser_ReachesEveryDish()
     {
-        var (userId, client) = await factory.CreateUserClientAsync();
-        var liked = new HashSet<Guid>();
-        for (var i = 0; i < 5; i++)
-        {
-            var dishId = await factory.AddDishAsync();
-            await SeedReactionAsync(userId, dishId, liked: true);
-            liked.Add(dishId);
-        }
+        var (_, client) = await factory.CreateUserClientAsync();
+        var dishes = new HashSet<Guid>();
+        for (var i = 0; i < 8; i++)
+            dishes.Add(await factory.AddDishAsync(cuisineId: ManyDishesCountry));
 
         var picks = new HashSet<Guid>();
-        for (var i = 0; i < 20; i++)
-            picks.Add((await PickAsync(client, $"cuisineId={TestData.Egypt}")).Id);
+        for (var i = 0; i < 120; i++) // missing one of 8 is a one in a million chance
+            picks.Add((await PickAsync(client, $"cuisineId={ManyDishesCountry}")).Id);
 
-        Assert.Subset(liked, picks);
-        Assert.True(picks.Count > 1, "the pick should be random among the top 5");
+        Assert.Equal(dishes.Order(), picks.Order());
+    }
+
+    [Fact]
+    public async Task Pick_SavedFridge_ComesFirst_AndOnlyMine()
+    {
+        var (userId, client) = await factory.CreateUserClientAsync();
+        var (otherId, _) = await factory.CreateUserClientAsync();
+        var cookable = await factory.AddDishAsync(cuisineId: FridgeCountry);
+        var notCookable = await factory.AddDishAsync(cuisineId: FridgeCountry);
+        await SeedFridgeAsync(userId, cookable);
+        await SeedFridgeAsync(otherId, notCookable);
+
+        var cookablePicks = 0;
+        for (var i = 0; i < 100; i++)
+            if ((await PickAsync(client, $"cuisineId={FridgeCountry}")).Id == cookable)
+                cookablePicks++;
+
+        // Expected 86: 50 of 70 from the fridge, and half of the new ones. Without the fridge it would be 50.
+        Assert.InRange(cookablePicks, 69, 99);
+    }
+
+    [Fact]
+    public async Task Pick_Skip_GivesAnotherDish()
+    {
+        var (_, client) = await factory.CreateUserClientAsync();
+        var a = await factory.AddDishAsync(cuisineId: SkipCountry);
+        var b = await factory.AddDishAsync(cuisineId: SkipCountry);
+
+        for (var i = 0; i < 10; i++)
+        {
+            Assert.Equal(b, (await PickAsync(client, $"cuisineId={SkipCountry}&skip={a}")).Id);
+            // Both were picked: the older one comes back, not the newest.
+            Assert.Equal(a, (await PickAsync(client, $"cuisineId={SkipCountry}&skip={b}&skip={a}")).Id);
+        }
+    }
+
+    [Fact]
+    public async Task Pick_BadSkip_Returns400()
+    {
+        var (_, client) = await factory.CreateUserClientAsync();
+        var eleven = string.Join('&', Enumerable.Range(0, 11).Select(_ => $"skip={Guid.NewGuid()}"));
+
+        Assert.Equal(HttpStatusCode.BadRequest, (await client.GetAsync("/api/dishes/pick?skip=abc")).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await client.GetAsync($"/api/dishes/pick?{eleven}")).StatusCode);
     }
 
     [Fact]
@@ -206,6 +249,17 @@ public class RankedCatalogTests(ApiFactory factory)
             Id = Guid.NewGuid(), UserId = userId, DishId = dishId, EatenAtUtc = eatenAtUtc, Source = MealLogSource.Cart
         });
         return db.SaveChangesAsync();
+    });
+
+    /// <summary>A new ingredient, used by the dish and in this user's fridge.</summary>
+    private Task SeedFridgeAsync(Guid userId, Guid dishId) => factory.QueryAsync(async db =>
+    {
+        var ingredient = new Ingredient(null, $"Item {Guid.NewGuid():N}");
+        db.Ingredients.Add(ingredient);
+        await db.SaveChangesAsync();
+        db.DishIngredients.Add(new DishIngredient { DishId = dishId, Position = 1, IngredientId = ingredient.Id });
+        db.FridgeItems.Add(new FridgeItem { UserId = userId, IngredientId = ingredient.Id, AddedAtUtc = DateTime.UtcNow });
+        return await db.SaveChangesAsync();
     });
 
     private Task SeedReactionAsync(Guid userId, Guid dishId, bool liked) => factory.QueryAsync(db =>
