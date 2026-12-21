@@ -533,7 +533,7 @@ client/src/               party.ts (guest token per party code); pages/{NewParty
 ### Task E.7: 9 more dishes (D-93) — Completed
 - [x] 9 recipes from Nour's list, with video, 8 photo credits and 3 new ingredients
 - [x] `dotnet test`; added to the dev DB as `PendingReview`; worklog
-- [ ] Nour reviews and publishes them
+- [x] Published on 2026-12-22 at Nour's request
 
 ## Improvements: limits against abuse — Completed (D-72)
 **Decision:** D-72. No migration, no packages.

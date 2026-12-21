@@ -19,6 +19,15 @@
 
 ---
 
+## 2026-12-22 — The 9 new home dishes are published
+**Phase / Task:** Task E.7, asked for by Nour — Completed.
+**Done:** the 9 dishes of D-93 are published on the dev database. One SQL transaction that commits only if it matches exactly 9, with the same conditions as `Dish.Publish`: pending, with an Arabic name; it sets `PublishedAtUtc`. The 213 pending TheMealDb dishes were left alone. The running API was restarted so the new photo credits show.
+**Files changed:** docs only.
+**Tests:** no code changed, so `dotnet test` was not run. `GET /api/dishes` lists 137 dishes. As a visitor, each of the 9 opens with its Arabic name, time, ingredients and video; the 8 with a photo show its credit. The page of بيض باللانشون shows the letter on the plate, with no console errors.
+**New decisions:** none.
+**Issues / Blocked:** the 6 photos of a close dish (D-93) are now visible to users; بيض باللانشون has no photo.
+**Next:** the 213 TheMealDb dishes still wait for review.
+
 ## 2026-12-22 — 9 more home dishes, waiting for review
 **Phase / Task:** Task E.7, asked for by Nour — Completed.
 **Done:** none of Nour's 9 names were there yet (only TheMealDb's French Onion Soup, which uses white wine and stays pending). They joined `MoreHomeDishes` with time, meals, country and a YouTube video each: ورقة لحمة, كوسة بالبشاميل, بيض باللانشون, شوربة خرشوف بالكريمة, سمان محشي, شوربة بصل (France, no wine), طاجن سبيط, طاجن كاليماري, صدور فراخ محشية مشروم. 8 have an open-license photo with its credit (5 from Wikimedia Commons, 3 from Flickr). `KnownIngredients` got سمان, سبيط, قلوب خرشوف. Added to the dev database as `PendingReview`.
