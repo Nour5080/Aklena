@@ -1,4 +1,5 @@
-// "What I have in the fridge" (D-49): main ingredient ids kept in this browser only, no account needed.
+// "What I have in the fridge" (D-49, D-82): main ingredient ids. A visitor's fridge is kept in this browser;
+// a logged-in person's fridge is kept in the account (FridgeProvider). Only the provider reads and writes it here.
 // The dish list also puts them in the address (`have=1,2,3`) while the fridge filter is on.
 
 import type { DishIngredient } from './api/types'

@@ -17,7 +17,8 @@ import { TasteButtons } from '../components/TasteButtons'
 import { TasteLine } from '../components/TasteLine'
 import { Video } from '../components/Video'
 import { nameFit } from '../fit'
-import { loadFridge, needsOf } from '../fridge'
+import { needsOf } from '../fridge'
+import { useFridge } from '../fridgeContext'
 import { effortLabels, minutesLabel, needsLine } from '../labels'
 import { usePartyPick } from '../partyPick'
 
@@ -50,7 +51,7 @@ function DishPage({ dish }: { dish: Dish }) {
   const party = usePartyPick() // null outside a party
   const base = party ? `/party/${party.code}/dishes` : '/dishes'
   const guestInParty = party !== null && role === null // no account buttons, and no lines asking to log in
-  const fridge = loadFridge() // small, so reading it on each render is fine
+  const { ids: fridge } = useFridge() // empty until it is loaded, so nothing is marked as missing
   const fridgeIsEmpty = fridge.length === 0
   const needs = needsOf(dish.ingredients, fridge)
 

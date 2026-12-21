@@ -52,6 +52,7 @@ builder.Services.AddScoped<ReactionService>();
 builder.Services.AddScoped<SettingsService>();
 builder.Services.AddScoped<TasteSignals>();
 builder.Services.AddScoped<CartService>();
+builder.Services.AddScoped<FridgeService>();
 builder.Services.AddScoped<ShoppingListService>();
 builder.Services.AddScoped<MealService>();
 builder.Services.AddScoped<PreparationMethodService>();

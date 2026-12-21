@@ -21,6 +21,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<DishIngredient> DishIngredients => Set<DishIngredient>();
     public DbSet<DishReaction> DishReactions => Set<DishReaction>();
     public DbSet<CartItem> CartItems => Set<CartItem>();
+    public DbSet<FridgeItem> FridgeItems => Set<FridgeItem>();
     public DbSet<MealLog> MealLogs => Set<MealLog>();
     public DbSet<DishInterest> DishInterests => Set<DishInterest>();
     public DbSet<UserSettings> UserSettings => Set<UserSettings>();

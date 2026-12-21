@@ -11,13 +11,15 @@ const maxResults = 20
 
 type Props = {
   ids: number[]
-  onChange: (ids: number[]) => void
+  onAdd: (id: number) => void
+  onRemove: (id: number) => void
+  onClear: () => void
   /** Shown under the saved ingredients, when there are any. */
   children?: ReactNode
 }
 
-/** "What is in my fridge": search, add, remove. The page decides where the ids are kept. */
-export function FridgePicker({ ids, onChange, children }: Props) {
+/** "What is in my fridge": search, add, remove. The provider decides where the ids are kept. */
+export function FridgePicker({ ids, onAdd, onRemove, onClear, children }: Props) {
   const [text, setText] = useState('')
   const [results, setResults] = useState<IngredientOption[]>()
   const [error, setError] = useState<string>()
@@ -59,7 +61,7 @@ export function FridgePicker({ ids, onChange, children }: Props) {
   function add(ingredient: IngredientOption) {
     if (full || ids.includes(ingredient.id)) return
     setNames((old) => ({ ...old, [ingredient.id]: ingredient }))
-    onChange([...ids, ingredient.id])
+    onAdd(ingredient.id)
   }
 
   // Without a search, suggest the ingredients that the most dishes use (an empty search returns them).
@@ -116,7 +118,7 @@ export function FridgePicker({ ids, onChange, children }: Props) {
                   {names[id] ? <IngredientLabel name={names[id].name} isArabic={names[id].nameIsArabic} /> : id}
                   <button
                     type="button" className="bare" aria-label={`شيل ${names[id]?.name ?? id} من التلاجة`}
-                    onClick={() => onChange(ids.filter((x) => x !== id))}
+                    onClick={() => onRemove(id)}
                   >
                     <Icon name="close" size={16} />
                   </button>
@@ -124,7 +126,7 @@ export function FridgePicker({ ids, onChange, children }: Props) {
               ))}
             </ul>
             {children}
-            <button type="button" className="danger" onClick={() => onChange([])}>فضّي التلاجة</button>
+            <button type="button" className="danger" onClick={onClear}>فضّي التلاجة</button>
           </>
         )}
       </section>

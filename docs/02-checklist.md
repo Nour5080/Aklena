@@ -581,6 +581,16 @@ From Nour's demo. Migration `DropPartyJoinLock` (one column). No packages.
 
 ---
 
+## Improvements: a fridge for each person — Completed (D-82)
+From Nour's demo. Migration `FridgeItems` (one table). No packages.
+- [x] Tests first: `FridgeTests` (12) and 4 rows in `GuestIsolationTests`
+- [x] With an account the fridge is saved in the account; without one it stays in the browser; the two never mix
+- [x] Two accounts and a visitor in the same browser each see only their own, checked in the browser
+- [x] A fridge that cannot be loaded shows the error, not an empty fridge
+- [x] `dotnet test`, build, lint; worklog
+
+---
+
 # Phase 5: Deployment — Pending (D-63: its own phase; the host is chosen when it starts)
 - [ ] Choose a free host (D-63, D-64: no cost at all; check free tiers live first), then plan.
 - [ ] Turn on forwarded headers for the host's proxy only, and check that two visitors get separate counts: the limits of D-72 use the visitor's address. If the host runs on IIS, set the body limit there too.

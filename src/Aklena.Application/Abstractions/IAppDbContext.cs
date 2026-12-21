@@ -16,6 +16,7 @@ public interface IAppDbContext
     DbSet<DishIngredient> DishIngredients { get; }
     DbSet<DishReaction> DishReactions { get; }
     DbSet<CartItem> CartItems { get; }
+    DbSet<FridgeItem> FridgeItems { get; }
     DbSet<MealLog> MealLogs { get; }
     DbSet<DishInterest> DishInterests { get; }
     DbSet<UserSettings> UserSettings { get; }

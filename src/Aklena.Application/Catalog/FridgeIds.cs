@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Aklena.Application.Catalog;
 
-/// <summary>Reads the ids a browser saved as "what I have" (D-49).</summary>
+/// <summary>Reads the ids sent as "what I have" (D-49, D-82).</summary>
 internal static class FridgeIds
 {
     /// <summary>

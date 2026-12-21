@@ -16,13 +16,20 @@ export function readRole(): string | null {
   return claims.exp * 1000 <= Date.now() ? null : claims.role
 }
 
+/** Who the token belongs to (its `sub`), or null if there is no valid session. */
+export function readUserId(): string | null {
+  const claims = readClaims()
+  if (!claims || claims.exp * 1000 <= Date.now()) return null
+  return typeof claims.sub === 'string' ? claims.sub : null
+}
+
 /** When the token stops working, in milliseconds since 1970; null without a token. */
 export function readExpiry(): number | null {
   const claims = readClaims()
   return claims ? claims.exp * 1000 : null
 }
 
-function readClaims(): { role: string; exp: number } | null {
+function readClaims(): { role: string; exp: number; sub?: unknown } | null {
   const payload = getToken()?.split('.')[1]
   if (!payload) return null
 

@@ -19,6 +19,15 @@
 
 ---
 
+## 2026-12-21 — A fridge for each person
+**Phase / Task:** change from Nour's demo (Task I.4) — Completed; the demo goes on.
+**Done:** The fridge was one value in the browser, so everyone who logged in on it shared it. Now it is saved with the account (`FridgeItems`, `/api/me/fridge`), and a visitor's stays in the browser. Logging in does not copy the visitor's fridge into the account, so an account starts empty.
+**Files changed:** new `src/Aklena.Domain/Taste/FridgeItem.cs`, `src/Aklena.Application/Taste/FridgeService.cs`, `src/Aklena.Api/Controllers/FridgeController.cs`, `src/Aklena.Infrastructure/Persistence/Configurations/FridgeItemConfiguration.cs`, migration `FridgeItems`, `tests/Aklena.Api.Tests/FridgeTests.cs`, `client/src/{FridgeProvider.tsx,fridgeContext.ts}`; `AppDbContext`, `IAppDbContext`, `Program.cs`, `client/src/{fridge.ts,main.tsx,auth/*}`, `client/src/pages/{Fridge,Browse,DishDetails,Home}.tsx`, `client/src/components/{FridgePicker,ShoppingList}.tsx`, docs.
+**Tests:** 16 new cases. `dotnet test`: 639 passed (138 Domain, 501 Api). `npm run build` + `npm run lint` clean. Browser, test DB: visitor, account A, account B and A again in one browser; quick clicks, reload, the dish filter, the API stopped.
+**New decisions:** D-82 (asked for by Nour).
+**Issues / Blocked:** none.
+**Next:** Nour repeats the demo: the party (Task 4.7), the fridge (Task I.4), the look (Task U.4).
+
 ## 2026-12-21 — Browse inside the party, no lock
 **Phase / Task:** Phase 4 / 4.7, changes from Nour's demo — Completed; the demo goes on.
 **Done:** The host no longer locks joining: the link is the invitation. Everyone in the party, guests too, opens the dish list and the dish page inside the party (`/party/{code}/dishes`), with every filter, and adds dishes or takes their pick back from both. A bar on top leads back to the party. The old search dialog is gone.

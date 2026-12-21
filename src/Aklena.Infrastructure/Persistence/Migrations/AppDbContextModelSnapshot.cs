@@ -1984,6 +1984,24 @@ namespace Aklena.Infrastructure.Persistence.Migrations
                     b.ToTable("DishReactions");
                 });
 
+            modelBuilder.Entity("Aklena.Domain.Taste.FridgeItem", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("IngredientId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("AddedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("UserId", "IngredientId");
+
+                    b.HasIndex("IngredientId");
+
+                    b.ToTable("FridgeItems");
+                });
+
             modelBuilder.Entity("Aklena.Domain.Taste.MealLog", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2396,6 +2414,23 @@ namespace Aklena.Infrastructure.Persistence.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Aklena.Domain.Taste.FridgeItem", b =>
+                {
+                    b.HasOne("Aklena.Domain.Catalog.Ingredient", "Ingredient")
+                        .WithMany()
+                        .HasForeignKey("IngredientId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Aklena.Infrastructure.Identity.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Ingredient");
                 });
 
             modelBuilder.Entity("Aklena.Domain.Taste.MealLog", b =>

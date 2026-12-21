@@ -12,7 +12,8 @@ import { IngredientLabel } from '../components/IngredientLabel'
 import { ErrorMessage, Loading } from '../components/Message'
 import { Pager } from '../components/Pager'
 import { PartyPickButton } from '../components/PartyPickButton'
-import { fromHave, loadFridge, toHave } from '../fridge'
+import { fromHave, toHave } from '../fridge'
+import { useFridge } from '../fridgeContext'
 import { effortLabels, minutesLabel, regionLabels } from '../labels'
 import { usePartyPick } from '../partyPick'
 
@@ -30,8 +31,8 @@ export function Browse() {
   const maxMinutes = params.get('maxMinutes') ?? ''
   const effort = params.get('effort') ?? ''
   const have = params.get('have') ?? ''
-  // The fridge is saved in this browser; the filter is on only while the address has `have`.
-  const [saved] = useState(loadFridge)
+  // The filter is on only while the address has `have`.
+  const { ids: saved, ready: fridgeReady } = useFridge()
   const filterOn = have !== ''
   const [sheetOpen, setSheetOpen] = useState(false) // phones only
 
@@ -118,7 +119,7 @@ export function Browse() {
             <input
               type="checkbox"
               checked={filterOn}
-              disabled={!filterOn && saved.length === 0}
+              disabled={!fridgeReady || (!filterOn && saved.length === 0)}
               onChange={(e) => setFilters({ have: e.target.checked ? toHave(saved) : '' })}
             />
             وريني اللي أقدر أعمله باللي عندي

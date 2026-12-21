@@ -1,15 +1,17 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { api, setUnauthorizedHandler } from '../api/client'
 import { AuthContext } from './AuthContext'
-import { clearToken, readExpiry, readRole, saveToken } from './session'
+import { clearToken, readExpiry, readRole, readUserId, saveToken } from './session'
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [role, setRole] = useState(readRole)
+  const [userId, setUserId] = useState(readUserId)
   const [expiry, setExpiry] = useState(readExpiry)
 
   function start(token: string) {
     saveToken(token)
     setRole(readRole())
+    setUserId(readUserId())
     setExpiry(readExpiry())
   }
 
@@ -33,6 +35,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   function logout() {
     clearToken()
     setRole(null)
+    setUserId(null)
     setExpiry(null)
   }
 
@@ -46,5 +49,5 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => clearTimeout(timer)
   }, [role, expiry])
 
-  return <AuthContext value={{ role, login, changePassword, logout }}>{children}</AuthContext>
+  return <AuthContext value={{ role, userId, login, changePassword, logout }}>{children}</AuthContext>
 }

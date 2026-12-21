@@ -10,14 +10,17 @@ import './styles/party-admin.css'
 import { App } from './App'
 import { AuthProvider } from './auth/AuthProvider'
 import { CartProvider } from './cart/CartProvider'
+import { FridgeProvider } from './FridgeProvider'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>
       <AuthProvider>
-        <CartProvider>
-          <App />
-        </CartProvider>
+        <FridgeProvider>
+          <CartProvider>
+            <App />
+          </CartProvider>
+        </FridgeProvider>
       </AuthProvider>
     </BrowserRouter>
   </StrictMode>,

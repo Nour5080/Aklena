@@ -14,7 +14,8 @@ import { IngredientLabel } from '../components/IngredientLabel'
 import { ErrorMessage, Loading } from '../components/Message'
 import { TasteLine } from '../components/TasteLine'
 import { nameFit } from '../fit'
-import { loadFridge, needsOf } from '../fridge'
+import { needsOf } from '../fridge'
+import { useFridge } from '../fridgeContext'
 import { factsLine, needsLine } from '../labels'
 
 const platesOnTray = 5
@@ -146,7 +147,7 @@ const maxChips = 8
 
 function CurrentDish({ dish, details }: { dish: DishSummary; details: DishDetails | undefined }) {
   const { role } = useAuth()
-  const [fridge] = useState(loadFridge)
+  const { ids: fridge } = useFridge() // empty until it is loaded
   const needs = needsOf(details?.ingredients ?? [], fridge)
 
   return (

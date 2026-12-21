@@ -3,14 +3,29 @@ import { Link } from 'react-router-dom'
 import { errorMessage } from '../api/client'
 import type { ShoppingItem } from '../api/types'
 import { useApi } from '../api/useApi'
-import { loadFridge, toHave } from '../fridge'
+import { toHave } from '../fridge'
+import { useFridge } from '../fridgeContext'
 import { IngredientLabel } from './IngredientLabel'
 import { ErrorMessage, Loading } from './Message'
 
 /** What the cart dishes need. The cart page gives it a new `key` when the cart changes, so it loads again. */
 export function ShoppingList() {
-  // The fridge is read once per load: it only changes on the fridge page.
-  const [fridge] = useState(loadFridge)
+  const { ids, ready } = useFridge()
+  // The list is asked for once, after the fridge is known (an empty fridge while loading would ask twice).
+  if (!ready) {
+    return (
+      <section className="panel shopping">
+        <h2>قايمة المشتريات</h2>
+        <Loading />
+      </section>
+    )
+  }
+  return <List fridge={ids} />
+}
+
+function List({ fridge: given }: { fridge: number[] }) {
+  // Kept as it was when the list loaded: the fridge only changes on the fridge page.
+  const [fridge] = useState(given)
   const list = useApi<ShoppingItem[]>(
     `/api/cart/shopping-list${fridge.length > 0 ? `?have=${toHave(fridge)}` : ''}`,
   )
