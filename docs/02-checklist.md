@@ -519,7 +519,7 @@ client/src/               party.ts (guest token per party code); pages/{NewParty
 - [x] `MoreHomeDishes` (71 recipes), 41 photo credits, 21 names in `KnownIngredients`
 - [x] Added to the dev DB as `PendingReview`; `dotnet test`; worklog
 - [x] Photos for the other 30 (D-89): 18 of the dish, 12 of a close one; filled on the dev DB
-- [ ] Nour reviews and publishes them
+- [x] Published: 13 by Nour, the other 58 together on 2026-12-21 at Nour's request
 
 ## Improvements: limits against abuse — Completed (D-72)
 **Decision:** D-72. No migration, no packages.

@@ -19,6 +19,15 @@
 
 ---
 
+## 2026-12-21 — The 71 new home dishes are published
+**Phase / Task:** Task E.4, asked for by Nour — Completed.
+**Done:** the 58 of the 71 that were still pending are published on the dev database (Nour had published the other 13). One SQL transaction that commits only if it matches exactly 58, with the same conditions as `Dish.Publish`: pending, with an Arabic name. The 213 pending TheMealDb dishes were left alone.
+**Files changed:** docs only.
+**Tests:** no code changed, so `dotnet test` was not run. `GET /api/dishes` lists 117 dishes (101 home, 16 TheMealDb); the details of every one open with a name, a photo and ingredients. In the browser, scrolling the dishes page to the end shows 117 dishes with every photo loaded and no console errors.
+**New decisions:** none.
+**Issues / Blocked:** the 12 photos of a close dish (D-89) are now visible to users.
+**Next:** Nour repeats the demo; the 213 TheMealDb dishes still wait for review.
+
 ## 2026-12-21 — Photos for the 30 dishes that had none
 **Phase / Task:** Task E.4, asked for by Nour — Completed.
 **Done:** 30 open-license photos joined `HomeDishPhotos` with photographer, license and source page: 26 from Flickr, 4 from Wikimedia Commons. All 101 home dishes have a photo now. They were filled on the dev database through `HomeDishService`, which touches only an empty photo link.
