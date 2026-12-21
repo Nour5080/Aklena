@@ -518,6 +518,7 @@ client/src/               party.ts (guest token per party code); pages/{NewParty
 - [x] Country and video link on a home dish, a photo is optional (tests first)
 - [x] `MoreHomeDishes` (71 recipes), 41 photo credits, 21 names in `KnownIngredients`
 - [x] Added to the dev DB as `PendingReview`; `dotnet test`; worklog
+- [x] Photos for the other 30 (D-89): 18 of the dish, 12 of a close one; filled on the dev DB
 - [ ] Nour reviews and publishes them
 
 ## Improvements: limits against abuse — Completed (D-72)

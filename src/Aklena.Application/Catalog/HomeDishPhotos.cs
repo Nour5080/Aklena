@@ -19,7 +19,7 @@ public record DishPhoto(string Url, string Creator, string License, string Sourc
 
 /// <summary>
 /// Open-license photos for <see cref="HomeDishes"/>, by dish key. Where no free photo of the dish exists,
-/// it is the closest dish that looks the same (e.g. stuffed quail for pigeon), or the dish has none (D-88); the source page says which.
+/// it is the closest dish that looks the same (e.g. stuffed quail for pigeon); the source page says which.
 /// </summary>
 public static class HomeDishPhotos
 {
@@ -238,6 +238,96 @@ public static class HomeDishPhotos
         ["home-fatta-with-beef-trotters"] = new(
             "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/Egyptian_Fattah.jpg/960px-Egyptian_Fattah.jpg",
             "Oh127", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Egyptian_Fattah.jpg"),
+        ["home-cauliflower-in-tomato-sauce"] = new(
+            "https://live.staticflickr.com/2804/4464900570_2a20321049_b.jpg",
+            "F_A", "CC BY 2.0", "https://www.flickr.com/photos/seelensturm/4464900570/"),
+        ["home-zucchini-with-minced-beef"] = new(
+            "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f1/Rijst_met_courgette%2C_tomaten_en_gehakt_2025.jpg/960px-Rijst_met_courgette%2C_tomaten_en_gehakt_2025.jpg",
+            "JopkeB", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Rijst_met_courgette,_tomaten_en_gehakt_2025.jpg"),
+        ["home-sauteed-mixed-vegetables"] = new(
+            "https://live.staticflickr.com/6056/6362197543_d6a4d9cc50_z.jpg",
+            "motiqua", "CC BY 2.0", "https://www.flickr.com/photos/motiqua/6362197543/"),
+        ["home-beef-and-vegetable-tray-bake"] = new(
+            "https://live.staticflickr.com/8431/29581646736_c9850e0ec2_b.jpg",
+            "goblinbox_(queen_of_ad_hoc_bento)", "CC BY 2.0", "https://www.flickr.com/photos/goblinbox/29581646736/"),
+        ["home-grilled-beef"] = new(
+            "https://live.staticflickr.com/4274/35009092210_7d84f433f0_b.jpg",
+            "yoppy", "CC BY 2.0", "https://www.flickr.com/photos/spilt-milk/35009092210/"),
+        ["home-alexandrian-sausage"] = new(
+            "https://live.staticflickr.com/2764/4451920002_56c7c389f5_b.jpg",
+            "Chuck Falzone", "CC BY 2.0", "https://www.flickr.com/photos/chuckfalzone/4451920002/"),
+        ["home-sausage-in-tomato-sauce"] = new(
+            "https://live.staticflickr.com/65535/55535574282_3a99fca9ec_b.jpg",
+            "Choo Yut Shing", "Public domain", "https://www.flickr.com/photos/25802865@N08/55535574282/"),
+        ["home-chicken-with-cream-and-mushrooms"] = new(
+            "https://live.staticflickr.com/65535/52411654301_2340f33979_b.jpg",
+            "CharmaineZoe's Marvelous Melange", "CC BY 2.0", "https://www.flickr.com/photos/charmainezoe/52411654301/"),
+        ["home-beef-liver-with-onions-and-peppers"] = new(
+            "https://live.staticflickr.com/7277/7113635785_780dacb041_b.jpg",
+            "Gloria Cabada-Leman", "CC BY 2.0", "https://www.flickr.com/photos/67238971@N04/7113635785/"),
+        ["home-fried-fish-and-shrimp"] = new(
+            "https://live.staticflickr.com/8616/16314205622_20da131593_b.jpg",
+            "Benson Kua", "CC BY-SA 2.0", "https://www.flickr.com/photos/bensonkua/16314205622/"),
+        ["home-breaded-fried-fish-fillet"] = new(
+            "https://live.staticflickr.com/65535/54649116635_3ee01da710_b.jpg",
+            "Marco Verch", "CC BY 4.0", "https://www.flickr.com/photos/wuestenigel/54649116635/"),
+        ["home-fish-in-tahini-sauce"] = new(
+            "https://live.staticflickr.com/2016/4508295323_a953d848af_b.jpg",
+            "Paul Keller", "CC BY 2.0", "https://www.flickr.com/photos/paulk/4508295323/"),
+        ["home-grilled-shrimp"] = new(
+            "https://live.staticflickr.com/6204/6094772441_5af9bc911c_b.jpg",
+            "whologwhy", "CC BY 2.0", "https://www.flickr.com/photos/hulagway/6094772441/"),
+        ["home-seafood-tagen-in-white-sauce"] = new(
+            "https://live.staticflickr.com/45/149232430_391569d131_z.jpg",
+            "Hajime NAKANO", "CC BY 2.0", "https://www.flickr.com/photos/jetalone/149232430/"),
+        ["home-shrimp-sayadeya-rice"] = new(
+            "https://live.staticflickr.com/8478/8282037396_a614f04809_b.jpg",
+            "jeffreyw", "CC BY 2.0", "https://www.flickr.com/photos/jeffreyww/8282037396/"),
+        ["home-rice-with-nuts-raisins-and-liver"] = new(
+            "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/Morasa_Pol%C3%B3_-_Maria_Stile.JPG/960px-Morasa_Pol%C3%B3_-_Maria_Stile.JPG",
+            "Tamorlan", "CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:Morasa_Pol%C3%B3_-_Maria_Stile.JPG"),
+        ["home-rice-with-peas-and-carrots"] = new(
+            "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f9/Vegetable_fried_rice_with_green_peas_and_carrots.jpg/960px-Vegetable_fried_rice_with_green_peas_and_carrots.jpg",
+            "Gkm563", "CC0 1.0", "https://commons.wikimedia.org/wiki/File:Vegetable_fried_rice_with_green_peas_and_carrots.jpg"),
+        ["home-feteer-with-minced-beef"] = new(
+            "https://live.staticflickr.com/4072/4692332410_e3af12965d_b.jpg",
+            "@joefoodie", "CC BY 2.0", "https://www.flickr.com/photos/montage_man/4692332410/"),
+        ["home-macaroni-with-sausage"] = new(
+            "https://live.staticflickr.com/2167/5822622442_c4fbe6aa7a_b.jpg",
+            "Roland Tanglao", "CC BY 2.0", "https://www.flickr.com/photos/roland/5822622442/"),
+        ["home-phyllo-pie-with-minced-beef"] = new(
+            "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8e/%D0%91%D1%83%D1%80%D0%B5%D0%BA_%D1%81%D0%BE_%D0%BC%D0%B5%D1%81%D0%BE.jpg/960px-%D0%91%D1%83%D1%80%D0%B5%D0%BA_%D1%81%D0%BE_%D0%BC%D0%B5%D1%81%D0%BE.jpg",
+            "Чакаровска", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:%D0%91%D1%83%D1%80%D0%B5%D0%BA_%D1%81%D0%BE_%D0%BC%D0%B5%D1%81%D0%BE.jpg"),
+        ["home-cheese-phyllo-pie"] = new(
+            "https://live.staticflickr.com/4001/4304237556_672f7e0968_b.jpg",
+            "F_A", "CC BY 2.0", "https://www.flickr.com/photos/seelensturm/4304237556/"),
+        ["home-vegetable-soup"] = new(
+            "https://live.staticflickr.com/7366/16533793876_879ae127c3_b.jpg",
+            "Ann", "CC BY 2.0", "https://www.flickr.com/photos/picturesbyann/16533793876/"),
+        ["home-beef-trotter-soup"] = new(
+            "https://live.staticflickr.com/144/333007304_186ef2e8e0_b.jpg",
+            "Charles Haynes", "CC BY-SA 2.0", "https://www.flickr.com/photos/haynes/333007304/"),
+        ["home-pigeon-soup"] = new(
+            "https://live.staticflickr.com/4108/5182372944_de49bb6792_b.jpg",
+            "surtr", "CC BY-SA 2.0", "https://www.flickr.com/photos/surtr/5182372944/"),
+        ["home-ful-with-eggs"] = new(
+            "https://live.staticflickr.com/3934/33531192540_3816c7bc57_b.jpg",
+            "goblinbox_(queen_of_ad_hoc_bento)", "CC BY 2.0", "https://www.flickr.com/photos/goblinbox/33531192540/"),
+        ["home-potatoes-with-eggs"] = new(
+            "https://live.staticflickr.com/6205/6058830869_0ea3461f88_b.jpg",
+            "jeffreyw", "CC BY 2.0", "https://www.flickr.com/photos/jeffreyww/6058830869/"),
+        ["home-fried-cheese"] = new(
+            "https://live.staticflickr.com/65535/55336931673_4b0383f9a0_b.jpg",
+            "Ben Sutherland", "CC BY 4.0", "https://www.flickr.com/photos/bensutherland/55336931673/"),
+        ["home-baladi-bread-with-cheese-and-tomato"] = new(
+            "https://live.staticflickr.com/2140/2203387628_0050b67dbe_b.jpg",
+            "Alpha", "CC BY-SA 2.0", "https://www.flickr.com/photos/avlxyz/2203387628/"),
+        ["home-fried-cauliflower"] = new(
+            "https://live.staticflickr.com/4740/39624048694_90b04940d0_b.jpg",
+            "Abi Begum", "CC BY 2.0", "https://www.flickr.com/photos/141776778@N02/39624048694/"),
+        ["home-sausage-hawawshi"] = new(
+            "https://live.staticflickr.com/3767/10654085435_c8979546e6_b.jpg",
+            "Abdelrahman Omran", "CC BY-SA 2.0", "https://www.flickr.com/photos/omranic/10654085435/"),
     };
 
     private static readonly Dictionary<string, DishPhoto> ByUrl = ByDish.Values.ToDictionary(p => p.Url);

@@ -20,7 +20,6 @@ public class HomeDishesTests(ApiFactory factory) : IAsyncLifetime
     private const string Url = "/api/admin/imports/home-dishes";
     private const string Koronb = "home-mahshi-cabbage";
     private const string Fajitas = "home-chicken-fajitas"; // from another country, with a video
-    private const string NoPhoto = "home-sausage-hawawshi";
 
     private static readonly List<string> Keys = HomeDishes.All.Select(d => d.Key).ToList();
 
@@ -76,9 +75,9 @@ public class HomeDishesTests(ApiFactory factory) : IAsyncLifetime
     }
 
     [Fact]
-    public void Photos_AreOfOurDishes_OpenLicensedAndCredited()
+    public void Photos_EachDishHasOne_OpenLicensedAndCredited()
     {
-        Assert.All(HomeDishPhotos.ByDish.Keys, key => Assert.Contains(key, Keys));
+        Assert.Equal(Keys.Order(), HomeDishPhotos.ByDish.Keys.Order());
         Assert.All(HomeDishPhotos.ByDish, p =>
         {
             Assert.InRange(p.Value.Url.Length, 1, Dish.MaxUrlLength);
@@ -123,14 +122,6 @@ public class HomeDishesTests(ApiFactory factory) : IAsyncLifetime
         Assert.NotNull(expected.VideoUrl);
         Assert.Equal(expected.VideoUrl, dish.VideoUrl);
         Assert.Null((await GetAsync(Koronb)).VideoUrl);
-    }
-
-    [Fact]
-    public async Task Add_WithoutAPhoto_LeavesItEmpty()
-    {
-        await AddOkAsync();
-
-        Assert.Null((await GetAsync(NoPhoto)).ImageUrl);
     }
 
     [Fact]
