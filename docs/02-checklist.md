@@ -530,6 +530,11 @@ client/src/               party.ts (guest token per party code); pages/{NewParty
 - [x] Recipe, video and photo credit; `dotnet test`; added to the dev DB as `PendingReview`; worklog
 - [x] Published on 2026-12-21 at Nour's request
 
+### Task E.7: 9 more dishes (D-93) — Completed
+- [x] 9 recipes from Nour's list, with video, 8 photo credits and 3 new ingredients
+- [x] `dotnet test`; added to the dev DB as `PendingReview`; worklog
+- [ ] Nour reviews and publishes them
+
 ## Improvements: limits against abuse — Completed (D-72)
 **Decision:** D-72. No migration, no packages.
 - [x] Body at most 256 KB; a bigger one is a 413 (was about 30 MB)

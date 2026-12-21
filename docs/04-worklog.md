@@ -19,6 +19,15 @@
 
 ---
 
+## 2026-12-22 — 9 more home dishes, waiting for review
+**Phase / Task:** Task E.7, asked for by Nour — Completed.
+**Done:** none of Nour's 9 names were there yet (only TheMealDb's French Onion Soup, which uses white wine and stays pending). They joined `MoreHomeDishes` with time, meals, country and a YouTube video each: ورقة لحمة, كوسة بالبشاميل, بيض باللانشون, شوربة خرشوف بالكريمة, سمان محشي, شوربة بصل (France, no wine), طاجن سبيط, طاجن كاليماري, صدور فراخ محشية مشروم. 8 have an open-license photo with its credit (5 from Wikimedia Commons, 3 from Flickr). `KnownIngredients` got سمان, سبيط, قلوب خرشوف. Added to the dev database as `PendingReview`.
+**Files changed:** `MoreHomeDishes.cs`, `HomeDishPhotos.cs`, `KnownIngredients.cs`, docs. The D-93 row went in with commit `873eb0f`.
+**Tests:** the list test failed first on the 3 unknown ingredients, then passed. `dotnet test` 671 passed (156 Domain, 515 Api), Release build. Dev database: 9 added, 112 already there, 3 ingredients created with their Arabic names; every ingredient has an Arabic name; a visitor gets 404 for a pending dish. All 8 photo links answer 200, and each license and photographer was read on the photo's own page.
+**New decisions:** D-93.
+**Issues / Blocked:** بيض باللانشون has no photo: the one found showed canned meat that looks like pork. 6 photos show a close dish: lamb kleftiko in paper, Greek moussaka with zucchini and potato, grape-stuffed quail, Spanish cuttlefish with onion (no tomato), Indian calamari in tomato gravy (blurry), goat cheese stuffed chicken. Only the artichoke soup and onion soup photos show the dish itself. The recipes are our own words; the videos were chosen by title and not watched.
+**Next:** Nour reviews and publishes the 9.
+
 ## 2026-12-21 — Smaller photos in the lists (D-92)
 **Phase / Task:** improvement, from Nour's question about caching — Completed.
 **Done:** in the small places (the dish list, "more dishes", the cart, the history, the party list, the account tray, the party tray) the client now asks the photo host for a small copy: Flickr `_w` (400 px), Wikimedia `330px-`, TheMealDB `/medium` (350 px). A card shows 143 px of food; it used to get a 960–1024 px photo. Each rule was first checked live on every photo link: all 42 Flickr links, the TheMealDB sample and both Wikimedia originals work; Wikimedia answered with timeouts and `429` while being checked so often, so not every one of its 68 links was confirmed, and a small copy that fails falls back to the full photo, then the letter. All photos: `decoding="async"`. The dish page photo loads first (`fetchpriority="high"`, not lazy). The dish page, the home wheel, the decided party plate and the video keep the full photo. Phase 5 got the cache headers for our own built files.

@@ -361,6 +361,30 @@ public static class HomeDishPhotos
         ["home-grilled-fish-fillet"] = new(
             "https://upload.wikimedia.org/wikipedia/commons/thumb/1/10/Lemon_Butter_Herb_Grilled_Fish_Fillet_with_Herbed_Rice%2C_Vegetables%2C_and_Garlic_Toast.jpg/960px-Lemon_Butter_Herb_Grilled_Fish_Fillet_with_Herbed_Rice%2C_Vegetables%2C_and_Garlic_Toast.jpg",
             "Compassfoodie", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Lemon_Butter_Herb_Grilled_Fish_Fillet_with_Herbed_Rice,_Vegetables,_and_Garlic_Toast.jpg"),
+        ["home-meat-in-paper"] = new(
+            "https://upload.wikimedia.org/wikipedia/commons/thumb/2/26/Kleftiko_con_verdure_e_feta.jpg/960px-Kleftiko_con_verdure_e_feta.jpg",
+            "boboseiptu", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Kleftiko_con_verdure_e_feta.jpg"),
+        ["home-zucchini-bechamel"] = new(
+            "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9b/MussakasMeKolokithakiaKePatates.jpg/960px-MussakasMeKolokithakiaKePatates.jpg",
+            "Robert Kindermann", "CC BY-SA 2.5", "https://commons.wikimedia.org/wiki/File:MussakasMeKolokithakiaKePatates.jpg"),
+        ["home-cream-of-artichoke-soup"] = new(
+            "https://upload.wikimedia.org/wikipedia/commons/thumb/6/64/Cream_of_artichoke.jpg/960px-Cream_of_artichoke.jpg",
+            "E4024", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Cream_of_artichoke.jpg"),
+        ["home-stuffed-quail"] = new(
+            "https://live.staticflickr.com/5784/24101983866_72eb086977_b.jpg",
+            "Jérôme Decq", "CC BY 2.0", "https://www.flickr.com/photos/lesphotosdejerome/24101983866/"),
+        ["home-onion-soup"] = new(
+            "https://live.staticflickr.com/6127/6032219165_dc0f9632fc_b.jpg",
+            "David Blaikie", "CC BY 2.0", "https://www.flickr.com/photos/nikonvscanon/6032219165/"),
+        ["home-cuttlefish-tagine"] = new(
+            "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c1/Sepia_con_cebolla%2C_gastronom%C3%ADa_de_Benicarl%C3%B3_%28Espa%C3%B1a%29.jpg/960px-Sepia_con_cebolla%2C_gastronom%C3%ADa_de_Benicarl%C3%B3_%28Espa%C3%B1a%29.jpg",
+            "Juan Emilio Prades Bel", "CC BY 4.0", "https://commons.wikimedia.org/wiki/File:Sepia_con_cebolla,_gastronom%C3%ADa_de_Benicarl%C3%B3_(Espa%C3%B1a).jpg"),
+        ["home-calamari-tagine"] = new(
+            "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3f/Calamari_in_Tomato_Gravy.jpg/960px-Calamari_in_Tomato_Gravy.jpg",
+            "Vimal.manchanda", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Calamari_in_Tomato_Gravy.jpg"),
+        ["home-mushroom-stuffed-chicken-breasts"] = new(
+            "https://live.staticflickr.com/7150/13858170953_d46c51c256_b.jpg",
+            "jeffreyw", "CC BY 2.0", "https://www.flickr.com/photos/jeffreyww/13858170953/"),
     };
 
     private static readonly Dictionary<string, DishPhoto> ByUrl = ByDish.Values.ToDictionary(p => p.Url);
