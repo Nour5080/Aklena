@@ -19,6 +19,15 @@
 
 ---
 
+## 2026-12-21 — Two finished buttons leave the import page
+**Phase / Task:** change from Nour's demo — Completed.
+**Done:** Removed the home dishes card and the old-dishes ingredients card from the admin import page. The endpoints stay.
+**Files changed:** `client/src/pages/admin/Import.tsx`, `client/src/api/types.ts`, docs.
+**Tests:** `npm run build` + `npm run lint` clean; the page checked in the browser with a faked admin login.
+**New decisions:** D-86 (asked for by Nour).
+**Issues / Blocked:** none.
+**Next:** Nour reviews and publishes فول مدمس and شكشوكة, and repeats the demo.
+
 ## 2026-12-21 — Arabic recipes for the imported Egyptian dishes
 **Phase / Task:** data only, asked for by Nour — Completed.
 **Done:** The 10 Egyptian dishes from TheMealDB got what they missed, in the dev database: the time (from start to table, without soaking or marinating, as in `HomeDishes`) and the steps in Arabic. Names fixed: ملوخية, طعمية, فتة, رز بشعرية; فول مدمس and شكشوكة got their first Arabic name and still wait for Nour's review. The steps are translated from the English text, which stays; koshari had no sauce there, so the tomato sauce and the garlic vinegar were added.
