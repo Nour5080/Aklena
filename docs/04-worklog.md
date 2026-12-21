@@ -19,6 +19,15 @@
 
 ---
 
+## 2026-12-21 — A full README
+**Phase / Task:** docs, asked for by Nour — Completed.
+**Done:** `README.md` rewritten for someone who opens the repo for the first time: status per phase, features with their decision numbers, the ranking formula and the pick rule, an architecture diagram, run steps, tests, configuration, an API table and the repo layout. Two gaps of the old README are closed: a new database has no dishes, so the README now shows how to add the first ones (import a country, or call `POST /api/admin/imports/home-dishes`, whose button left the UI in D-86); and the API tests need LocalDB itself. Every route, number, path and link in it was checked against the code.
+**Files changed:** `README.md`, docs.
+**Tests:** no code changed, so `dotnet test` was not run.
+**New decisions:** none.
+**Issues / Blocked:** the phase table at the top of `02-checklist.md` is stale (it still says Phase 2 In Progress); the README follows the section headers. No screenshots yet: dish photos are not ours (D-69), so a screenshot in the repo needs Nour's call.
+**Next:** Nour reads the README on GitHub after pushing.
+
 ## 2026-12-21 — The 71 new home dishes are published
 **Phase / Task:** Task E.4, asked for by Nour — Completed.
 **Done:** the 58 of the 71 that were still pending are published on the dev database (Nour had published the other 13). One SQL transaction that commits only if it matches exactly 58, with the same conditions as `Dish.Publish`: pending, with an Arabic name. The 213 pending TheMealDb dishes were left alone.
