@@ -28,6 +28,15 @@
 **Issues / Blocked:** the phase table at the top of `02-checklist.md` is stale (it still says Phase 2 In Progress); the README follows the section headers. No screenshots yet: dish photos are not ours (D-69), so a screenshot in the repo needs Nour's call.
 **Next:** Nour reads the README on GitHub after pushing.
 
+## 2026-12-21 — The 11 new home dishes are published
+**Phase / Task:** Tasks E.5 and E.6, asked for by Nour — Completed.
+**Done:** the 10 dishes of D-90 and سمك فيليه مشوي (D-91) are published on the dev database. One SQL transaction that commits only if it matches exactly 11, with the same conditions as `Dish.Publish`: pending, with an Arabic name; it sets `PublishedAtUtc`. The 213 pending TheMealDb dishes were left alone.
+**Files changed:** docs only.
+**Tests:** no code changed, so `dotnet test` was not run. `GET /api/dishes` lists 128 dishes. As a visitor, each of the 11 opens with its Arabic name, time, ingredients, video and photo credit, and every photo loads in the browser.
+**New decisions:** none.
+**Issues / Blocked:** the photos of a close dish (D-90, D-91) are now visible to users.
+**Next:** the 213 TheMealDb dishes still wait for review.
+
 ## 2026-12-21 — سمك فيليه مشوي, waiting for review
 **Phase / Task:** Task E.6, asked for by Nour — Completed.
 **Done:** a grilled version next to سمك فيليه مقلي: fillets in lemon, garlic and cumin, baked at 220°C on tomato, pepper and onion, then 3 minutes under the grill. 40 minutes, Quick, lunch and dinner, a YouTube video (cbc Sofra). Photo from Wikimedia Commons (Compassfoodie, CC BY-SA 4.0). Added to the dev database as `PendingReview`.

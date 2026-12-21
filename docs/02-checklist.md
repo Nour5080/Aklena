@@ -524,11 +524,11 @@ client/src/               party.ts (guest token per party code); pages/{NewParty
 ### Task E.5: 10 more dishes (D-90) — Completed
 - [x] 10 recipes from Nour's list of 12 (كباب حلة and سمك فيليه were already there), with video, photo credit and 4 new ingredients
 - [x] `dotnet test`; added to the dev DB as `PendingReview`; worklog
-- [ ] Nour reviews and publishes them
+- [x] Published on 2026-12-21 at Nour's request
 
 ### Task E.6: سمك فيليه مشوي (D-91) — Completed
 - [x] Recipe, video and photo credit; `dotnet test`; added to the dev DB as `PendingReview`; worklog
-- [ ] Nour reviews and publishes it
+- [x] Published on 2026-12-21 at Nour's request
 
 ## Improvements: limits against abuse — Completed (D-72)
 **Decision:** D-72. No migration, no packages.
