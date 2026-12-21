@@ -19,6 +19,15 @@
 
 ---
 
+## 2026-12-21 — Arabic recipes for the imported Egyptian dishes
+**Phase / Task:** data only, asked for by Nour — Completed.
+**Done:** The 10 Egyptian dishes from TheMealDB got what they missed, in the dev database: the time (from start to table, without soaking or marinating, as in `HomeDishes`) and the steps in Arabic. Names fixed: ملوخية, طعمية, فتة, رز بشعرية; فول مدمس and شكشوكة got their first Arabic name and still wait for Nour's review. The steps are translated from the English text, which stays; koshari had no sauce there, so the tomato sauce and the garlic vinegar were added.
+**Files changed:** docs only. Saved through `DishAdminService`, so the search text is up to date.
+**Tests:** each dish compared before and after: only the name, the time and the Arabic steps changed. All 38 published Egyptian dishes now have a time and Arabic steps.
+**New decisions:** none.
+**Issues / Blocked:** this lives only in the dev database: importing into a new one brings the English back (matters for Phase 5). The ingredient quantities of these 10 dishes are still in English, and the koshari sauce is not in its ingredient list.
+**Next:** Nour reviews and publishes فول مدمس and شكشوكة, and repeats the demo.
+
 ## 2026-12-21 — A better "pick for me"
 **Phase / Task:** change from Nour's demo — Completed; the demo goes on.
 **Done:** The pick was one of the top 5, so a new user got the first five dishes by name again and again. Now it draws a group first (50% fridge, 30% liked, 20% never tried), then a dish inside it, and it does not repeat the last 5 picks. The rule is in `PickCalculator` (Domain) and gets its random numbers from the caller, so the tests know the answer.
