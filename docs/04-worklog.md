@@ -19,6 +19,15 @@
 
 ---
 
+## 2026-12-21 — Arabic ingredients for the imported dishes
+**Phase / Task:** asked for by Nour — Completed.
+**Done:** 24 ingredient names joined `KnownIngredients` (D-66) with their Arabic name, and with what they count as (Onions as بصل, Beef Shin as لحمة, ...), so the fridge match finds them. The list was applied to the dev database. The 135 English quantities of the 16 imported dishes (14 published, plus فول مدمس and شكشوكة) got an Arabic one; the English quantity stays.
+**Files changed:** `KnownIngredients.cs`, docs.
+**Tests:** `dotnet test` 670 passed. Through the API: no published dish shows an English ingredient or quantity any more.
+**New decisions:** none.
+**Issues / Blocked:** the names travel with the code; the quantities live only in the dev database (Phase 5). The dishes still waiting for review keep their English quantities. Borsch still says 2.5 kg of potatoes.
+**Next:** Nour reviews فول مدمس and شكشوكة, and repeats the demo.
+
 ## 2026-12-21 — Arabic recipes for the six dishes from other countries
 **Phase / Task:** data only, asked for by Nour — Completed.
 **Done:** The six published dishes that are not Egyptian got their time and Arabic steps in the dev database. Names: موز في الفرن (was Banana den Forno), بورش (was Borsch), كبسة, فطيرة فراولة. The English text stays. The kabsa text was short, so the oven heat and the times of the last two steps were added; the two recipes with alcohol name a replacement.
