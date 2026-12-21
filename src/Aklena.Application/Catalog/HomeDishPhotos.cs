@@ -328,6 +328,36 @@ public static class HomeDishPhotos
         ["home-sausage-hawawshi"] = new(
             "https://live.staticflickr.com/3767/10654085435_c8979546e6_b.jpg",
             "Abdelrahman Omran", "CC BY-SA 2.0", "https://www.flickr.com/photos/omranic/10654085435/"),
+        ["home-potato-tray-with-meatballs"] = new(
+            "https://live.staticflickr.com/6228/6294525994_216ce85518_b.jpg",
+            "topsyntages.gr", "CC BY-SA 2.0", "https://www.flickr.com/photos/47943919@N07/6294525994/"),
+        ["home-potato-tray-with-beef"] = new(
+            "https://live.staticflickr.com/7244/7167690546_93d4b70336_b.jpg",
+            "Tony Alter", "CC BY 2.0", "https://www.flickr.com/photos/78428166@N00/7167690546/"),
+        ["home-grape-leaves-with-beef-trotters"] = new(
+            "https://upload.wikimedia.org/wikipedia/commons/thumb/8/82/Lebanese_Stuffed_Grapevine_Leaves_Waraq_%27Inab_Dolma_Newton_Massachusetts.jpg/960px-Lebanese_Stuffed_Grapevine_Leaves_Waraq_%27Inab_Dolma_Newton_Massachusetts.jpg",
+            "EgorovaSvetlana", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Lebanese_Stuffed_Grapevine_Leaves_Waraq_%27Inab_Dolma_Newton_Massachusetts.jpg"),
+        ["home-molokhia-with-rabbit"] = new(
+            "https://upload.wikimedia.org/wikipedia/commons/thumb/9/96/Molokheya_hi_res.JPG/960px-Molokheya_hi_res.JPG",
+            "Yosi I", "CC BY 2.5", "https://commons.wikimedia.org/wiki/File:Molokheya_hi_res.JPG"),
+        ["home-molokhia-with-shrimp"] = new(
+            "https://upload.wikimedia.org/wikipedia/commons/thumb/7/72/Molokheya_Egypt%2C_2012.JPG/960px-Molokheya_Egypt%2C_2012.JPG",
+            "Habib M'henni", "CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:Molokheya_Egypt,_2012.JPG"),
+        ["home-mazalika"] = new(
+            "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f9/Stir-fried_Chicken_Liver_and_Gizzard_-_Howrah_2015-04-19_8205.JPG/960px-Stir-fried_Chicken_Liver_and_Gizzard_-_Howrah_2015-04-19_8205.JPG",
+            "Biswarup Ganguly", "CC BY 3.0", "https://commons.wikimedia.org/wiki/File:Stir-fried_Chicken_Liver_and_Gizzard_-_Howrah_2015-04-19_8205.JPG"),
+        ["home-duck-with-onion-stuffing"] = new(
+            "https://live.staticflickr.com/3220/2952714080_e105f210e3_b.jpg",
+            "John Blyberg", "CC BY 2.0", "https://www.flickr.com/photos/36813960@N00/2952714080/"),
+        ["home-duck-with-orange"] = new(
+            "https://live.staticflickr.com/7016/6522645187_67e1f0f741_b.jpg",
+            "Roger W", "CC BY-SA 2.0", "https://www.flickr.com/photos/24736216@N07/6522645187/"),
+        ["home-buftek"] = new(
+            "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a5/Milanesa_plated_with_lemon_slices_and_french_fries_%28in_Buenos_Aires%2C_Argentina%29.jpg/960px-Milanesa_plated_with_lemon_slices_and_french_fries_%28in_Buenos_Aires%2C_Argentina%29.jpg",
+            "Ben Tavener", "CC BY 2.0", "https://commons.wikimedia.org/wiki/File:Milanesa_plated_with_lemon_slices_and_french_fries_(in_Buenos_Aires,_Argentina).jpg"),
+        ["home-tarb"] = new(
+            "https://live.staticflickr.com/8335/8092392576_61d7971796_b.jpg",
+            "jules", "CC BY 2.0", "https://www.flickr.com/photos/58367355@N00/8092392576/"),
     };
 
     private static readonly Dictionary<string, DishPhoto> ByUrl = ByDish.Values.ToDictionary(p => p.Url);

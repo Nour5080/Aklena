@@ -521,6 +521,11 @@ client/src/               party.ts (guest token per party code); pages/{NewParty
 - [x] Photos for the other 30 (D-89): 18 of the dish, 12 of a close one; filled on the dev DB
 - [x] Published: 13 by Nour, the other 58 together on 2026-12-21 at Nour's request
 
+### Task E.5: 10 more dishes (D-90) — Completed
+- [x] 10 recipes from Nour's list of 12 (كباب حلة and سمك فيليه were already there), with video, photo credit and 4 new ingredients
+- [x] `dotnet test`; added to the dev DB as `PendingReview`; worklog
+- [ ] Nour reviews and publishes them
+
 ## Improvements: limits against abuse — Completed (D-72)
 **Decision:** D-72. No migration, no packages.
 - [x] Body at most 256 KB; a bigger one is a 413 (was about 30 MB)

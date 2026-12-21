@@ -28,6 +28,15 @@
 **Issues / Blocked:** the phase table at the top of `02-checklist.md` is stale (it still says Phase 2 In Progress); the README follows the section headers. No screenshots yet: dish photos are not ours (D-69), so a screenshot in the repo needs Nour's call.
 **Next:** Nour reads the README on GitHub after pushing.
 
+## 2026-12-21 — 10 more home dishes, waiting for review
+**Phase / Task:** Task E.5, asked for by Nour — Completed.
+**Done:** of Nour's 12 names, كباب حلة and سمك فيليه (as سمك فيليه مقلي) were already there. The other 10 joined `MoreHomeDishes` with time, meals, country and a YouTube video each: two potato trays, طاجن ورق عنب بالكوارع, ملوخية بالأرانب, ملوخية بالجمبري, مزاليكا, بط بالمرتة, بط بالبرتقال (France), بفتيك, طرب. Each has an open-license photo with its credit, 5 from Flickr and 5 from Wikimedia Commons. `KnownIngredients` got بط, أرانب, منديل ضاني, مستكة. Added to the dev database as `PendingReview`.
+**Files changed:** `MoreHomeDishes.cs`, `HomeDishPhotos.cs`, `KnownIngredients.cs`, docs.
+**Tests:** the list tests failed first on the 4 unknown ingredients, then passed. `dotnet test` 671 passed (156 Domain, 515 Api), Release build. On the dev database: 10 added, 101 already there, 4 ingredients created with their Arabic names; every ingredient line has an Arabic name. The visitor check was not done: the running API did not answer. All 10 photo links answer 200, and each license and photographer was read on the photo's own page.
+**New decisions:** D-90.
+**Issues / Blocked:** the recipes are our own words; the duck and rabbit times are typical ones, not measured. 7 photos show a close dish: meatballs in tomato sauce (no potatoes), a beef and tomato stew in a bowl, plain molokhia twice (no rabbit, no shrimp), a whole Peking duck, a roast duck leg with an orange slice, grilled kofta without caul fat (with the photographer's handwritten title on it). The videos were chosen by title and not watched.
+**Next:** Nour reviews and publishes the 10.
+
 ## 2026-12-21 — The 71 new home dishes are published
 **Phase / Task:** Task E.4, asked for by Nour — Completed.
 **Done:** the 58 of the 71 that were still pending are published on the dev database (Nour had published the other 13). One SQL transaction that commits only if it matches exactly 58, with the same conditions as `Dish.Publish`: pending, with an Arabic name. The 213 pending TheMealDb dishes were left alone.
