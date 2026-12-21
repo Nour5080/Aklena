@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { api, errorMessage } from '../api/client'
-import type { Cuisine, DishSummary, Effort, PagedResult, Region } from '../api/types'
+import type { Cuisine, DishSummary, Effort, Region } from '../api/types'
 import { useApi } from '../api/useApi'
 import { useAuth } from '../auth/AuthContext'
 import { Dialog } from '../components/Dialog'
@@ -9,13 +9,14 @@ import { DishImage } from '../components/DishImage'
 import { EmptyState } from '../components/EmptyState'
 import { Icon } from '../components/Icon'
 import { IngredientLabel } from '../components/IngredientLabel'
+import { LoadMore } from '../components/LoadMore'
 import { ErrorMessage, Loading } from '../components/Message'
-import { Pager } from '../components/Pager'
 import { PartyPickButton } from '../components/PartyPickButton'
 import { toHave } from '../fridge'
 import { useFridge } from '../fridgeContext'
 import { effortLabels, minutesLabel, regionLabels } from '../labels'
 import { usePartyPick } from '../partyPick'
+import { useDishPages } from '../useDishPages'
 
 const timeOptions = [15, 30, 60, 120]
 
@@ -28,7 +29,7 @@ export function Browse() {
 
 function DishBrowser() {
   // The filters live in the address, so Back and shared links keep them.
-  const { role } = useAuth()
+  const { role, userId } = useAuth()
   const party = usePartyPick() // null outside a party
   const base = party ? `/party/${party.code}/dishes` : '/dishes'
   const [params, setParams] = useSearchParams()
@@ -43,17 +44,18 @@ function DishBrowser() {
   const filterOn = params.has('fridge') && saved.length > 0
   const query = new URLSearchParams(params)
   query.delete('fridge')
-  query.delete('have') // an old saved link
+  query.delete('have') // an old saved link, like `page`
+  query.delete('page')
   if (filterOn) query.set('have', toHave(saved))
   const [sheetOpen, setSheetOpen] = useState(false) // phones only
 
   const cuisines = useApi<Cuisine[]>('/api/cuisines?onlyWithDishes=true')
-  const dishes = useApi<PagedResult<DishSummary>>(`/api/dishes?${query}`)
+  const dishes = useDishPages(query.toString(), userId)
 
   const regions = (Object.keys(regionLabels) as Region[]).filter((r) => cuisines.data?.some((c) => c.region === r))
   const countries = cuisines.data?.filter((c) => !region || c.region === region) ?? []
 
-  /** Changes some filters and goes back to the first page. An empty value removes the filter. */
+  /** Changes some filters; the list starts again. An empty value removes the filter. */
   function setFilters(changes: Record<string, string>) {
     const next = new URLSearchParams(params)
     next.delete('page')
@@ -62,13 +64,6 @@ function DishBrowser() {
       else next.delete(name)
     }
     setParams(next)
-  }
-
-  function goToPage(page: number) {
-    const next = new URLSearchParams(params)
-    next.set('page', String(page))
-    setParams(next)
-    window.scrollTo({ top: 0 })
   }
 
   // The same filters sit beside the list on wide screens and in a dialog on phones.
@@ -149,17 +144,14 @@ function DishBrowser() {
           </div>
           {filters}
           <button type="button" className="primary" onClick={() => setSheetOpen(false)}>
-            وريني الأطباق{dishes.data && ` (${dishes.data.totalCount})`}
+            وريني الأطباق{dishes.started && ` (${dishes.total})`}
           </button>
         </Dialog>
       )}
 
       <div className="browse-list">
-        {dishes.loading && <Loading />}
-        {dishes.error !== undefined && (
-          <ErrorMessage onRetry={dishes.reload}>{errorMessage(dishes.error)}</ErrorMessage>
-        )}
-        {dishes.data && dishes.data.items.length === 0 && (
+        {!dishes.started && dishes.error === undefined && <Loading />}
+        {dishes.started && dishes.items.length === 0 && (
           <EmptyState
             title={filterOn ? 'مفيش طبق فيه حاجة من اللي عندك.'
               : params.size > 0 ? 'مفيش أطباق بالاختيارات دي.' : 'لسه مفيش أطباق منشورة.'}
@@ -168,32 +160,33 @@ function DishBrowser() {
             {params.size > 0 && <button type="button" className="primary" onClick={() => setParams({})}>شيل الفلاتر</button>}
           </EmptyState>
         )}
-        {dishes.data && dishes.data.items.length > 0 && (
-          <>
-            <ul className="dish-grid">
-              {dishes.data.items.map((dish) => (
-                <li key={dish.id} className={party ? 'dish-item' : undefined}>
-                  <Link to={`${base}/${dish.id}`} className="dish-card">
-                    <DishImage url={dish.imageUrl} name={dish.nameAr} />
-                    <h2>{dish.nameAr}</h2>
-                    <p className="hint">
-                      {dish.cuisineNameAr}
-                      {dish.prepMinutes && `، ${minutesLabel(dish.prepMinutes)}`}
+        {dishes.items.length > 0 && (
+          <ul className="dish-grid">
+            {dishes.items.map((dish) => (
+              <li key={dish.id} className={party ? 'dish-item' : undefined}>
+                <Link to={`${base}/${dish.id}`} className="dish-card">
+                  <DishImage url={dish.imageUrl} name={dish.nameAr} />
+                  <h2>{dish.nameAr}</h2>
+                  <p className="hint">
+                    {dish.cuisineNameAr}
+                    {dish.prepMinutes && `، ${minutesLabel(dish.prepMinutes)}`}
+                  </p>
+                  {typeof dish.matchPercent === 'number' && (
+                    <p className="match">
+                      {dish.missingCount === 0 ? 'عندك كل المكونات ✓' : `عندك ${dish.matchPercent}٪ من المكونات`}
                     </p>
-                    {typeof dish.matchPercent === 'number' && (
-                      <p className="match">
-                        {dish.missingCount === 0 ? 'عندك كل المكونات ✓' : `عندك ${dish.matchPercent}٪ من المكونات`}
-                      </p>
-                    )}
-                    <Missing dish={dish} />
-                  </Link>
-                  {party && <PartyPickButton dishId={dish.id} nameAr={dish.nameAr} className="dish-pick" addClass="primary" />}
-                </li>
-              ))}
-            </ul>
-            <Pager {...dishes.data} onChange={goToPage} />
-          </>
+                  )}
+                  <Missing dish={dish} />
+                </Link>
+                {party && <PartyPickButton dishId={dish.id} nameAr={dish.nameAr} className="dish-pick" addClass="primary" />}
+              </li>
+            ))}
+          </ul>
         )}
+        {/* Under the dishes: a failed next page keeps the ones that are already here. */}
+        {dishes.error !== undefined
+          ? <ErrorMessage onRetry={dishes.retry}>{errorMessage(dishes.error)}</ErrorMessage>
+          : dishes.hasMore && <LoadMore onVisible={dishes.more} />}
       </div>
     </div>
   )
@@ -263,10 +256,9 @@ function PickForMe({ params, base }: { params: URLSearchParams; base: string }) 
   async function pick() {
     setBusy(true)
     setError(undefined)
-    // Every current filter counts, except the text search and the page.
+    // Every current filter counts, except the text search.
     const query = new URLSearchParams(params)
     query.delete('search')
-    query.delete('page')
     try {
       const dish = await api<DishSummary>(`/api/dishes/pick?${query}`)
       navigate(`${base}/${dish.id}`)

@@ -592,6 +592,14 @@ From Nour's demo. Migration `FridgeItems` (one table). No packages.
 
 ---
 
+## Improvements: the dish list loads while scrolling — Completed (D-84)
+From Nour's demo. Client only. No packages.
+- [x] 9 dishes, then the next 9 near the end of the scroll; a failed page keeps the dishes and can be tried again
+- [x] Back from a dish shows the same dishes at the same place; a new page starts at its top
+- [x] Build, lint, browser (360 px and wide); worklog
+
+---
+
 # Phase 5: Deployment — Pending (D-63: its own phase; the host is chosen when it starts)
 - [ ] Choose a free host (D-63, D-64: no cost at all; check free tiers live first), then plan.
 - [ ] Turn on forwarded headers for the host's proxy only, and check that two visitors get separate counts: the limits of D-72 use the visitor's address. If the host runs on IIS, set the body limit there too.

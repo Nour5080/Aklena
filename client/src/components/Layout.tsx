@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
+import { useLayoutEffect, useState } from 'react'
+import { Link, NavLink, Outlet, useLocation, useNavigationType } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { useCart } from '../cart/CartContext'
 import { Dialog } from './Dialog'
@@ -20,6 +20,11 @@ export function Layout() {
   const { role, logout } = useAuth()
   const { ids } = useCart()
   const { pathname } = useLocation()
+  const navigationType = useNavigationType()
+  // A new page starts at its top. Back and Forward (POP) keep the place where the reader was.
+  useLayoutEffect(() => {
+    if (navigationType !== 'POP') window.scrollTo(0, 0)
+  }, [pathname, navigationType])
   const [menuOpen, setMenuOpen] = useState(false)
   const surface = surfaceOf(pathname)
   const closeMenu = () => setMenuOpen(false)

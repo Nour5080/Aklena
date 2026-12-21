@@ -19,6 +19,15 @@
 
 ---
 
+## 2026-12-21 — The dish list loads while scrolling
+**Phase / Task:** change from Nour's demo (Task U.4) — Completed; the demo goes on.
+**Done:** The dish list shows 9 dishes and loads the next 9 by itself when the scroll gets within 300 px of the end. Back from a dish returns to the same place. Also fixed: a page opened from the middle of a long page started in its middle; now it starts at the top.
+**Files changed:** new `client/src/useDishPages.ts`, `client/src/components/LoadMore.tsx`; `client/src/pages/Browse.tsx`, `client/src/components/Layout.tsx`, docs. The API did not change.
+**Tests:** `npm run build` + `npm run lint` clean. Browser, dev DB: all 44 dishes with no repeats, Back, a filter, a failed page and its retry, 360 px and 1920 px, and a logout (the logged-in answers were faked in the browser). Not checked again inside a party, which uses the same list.
+**New decisions:** D-84 (asked for by Nour).
+**Issues / Blocked:** none.
+**Next:** Nour repeats the demo: the party (Task 4.7), the fridge (Task I.4), the look (Task U.4).
+
 ## 2026-12-21 — A guest never sees another person's fridge
 **Phase / Task:** fix from Nour's demo (Task I.4) — Completed; the demo goes on.
 **Done:** A guest still saw what earlier people left: the visitor's fridge was one saved value in the browser, and it also held what accounts had added before D-82. Now it lasts for the open tab, a login empties it, and the old value is deleted. The dish list's address had the ingredients in it (`have=1,2,3`), so they stayed there after a logout, and Back brought them back; now it only says `fridge=1`.
