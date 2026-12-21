@@ -526,6 +526,10 @@ client/src/               party.ts (guest token per party code); pages/{NewParty
 - [x] `dotnet test`; added to the dev DB as `PendingReview`; worklog
 - [ ] Nour reviews and publishes them
 
+### Task E.6: سمك فيليه مشوي (D-91) — Completed
+- [x] Recipe, video and photo credit; `dotnet test`; added to the dev DB as `PendingReview`; worklog
+- [ ] Nour reviews and publishes it
+
 ## Improvements: limits against abuse — Completed (D-72)
 **Decision:** D-72. No migration, no packages.
 - [x] Body at most 256 KB; a bigger one is a 413 (was about 30 MB)

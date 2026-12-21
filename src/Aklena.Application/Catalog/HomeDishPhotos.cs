@@ -358,6 +358,9 @@ public static class HomeDishPhotos
         ["home-tarb"] = new(
             "https://live.staticflickr.com/8335/8092392576_61d7971796_b.jpg",
             "jules", "CC BY 2.0", "https://www.flickr.com/photos/58367355@N00/8092392576/"),
+        ["home-grilled-fish-fillet"] = new(
+            "https://upload.wikimedia.org/wikipedia/commons/thumb/1/10/Lemon_Butter_Herb_Grilled_Fish_Fillet_with_Herbed_Rice%2C_Vegetables%2C_and_Garlic_Toast.jpg/960px-Lemon_Butter_Herb_Grilled_Fish_Fillet_with_Herbed_Rice%2C_Vegetables%2C_and_Garlic_Toast.jpg",
+            "Compassfoodie", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Lemon_Butter_Herb_Grilled_Fish_Fillet_with_Herbed_Rice,_Vegetables,_and_Garlic_Toast.jpg"),
     };
 
     private static readonly Dictionary<string, DishPhoto> ByUrl = ByDish.Values.ToDictionary(p => p.Url);

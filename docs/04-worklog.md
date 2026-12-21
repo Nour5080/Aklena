@@ -28,6 +28,15 @@
 **Issues / Blocked:** the phase table at the top of `02-checklist.md` is stale (it still says Phase 2 In Progress); the README follows the section headers. No screenshots yet: dish photos are not ours (D-69), so a screenshot in the repo needs Nour's call.
 **Next:** Nour reads the README on GitHub after pushing.
 
+## 2026-12-21 — سمك فيليه مشوي, waiting for review
+**Phase / Task:** Task E.6, asked for by Nour — Completed.
+**Done:** a grilled version next to سمك فيليه مقلي: fillets in lemon, garlic and cumin, baked at 220°C on tomato, pepper and onion, then 3 minutes under the grill. 40 minutes, Quick, lunch and dinner, a YouTube video (cbc Sofra). Photo from Wikimedia Commons (Compassfoodie, CC BY-SA 4.0). Added to the dev database as `PendingReview`.
+**Files changed:** `MoreHomeDishes.cs`, `HomeDishPhotos.cs`, docs.
+**Tests:** `dotnet test` 671 passed (156 Domain, 515 Api), Release build. Dev database: 1 added, 111 already there, no new ingredient, every ingredient has an Arabic name. The photo link answers 200.
+**New decisions:** D-91.
+**Issues / Blocked:** the photo is a close dish: the page calls the fish pan-seared, with lemon slices, rice and vegetables on the plate. The video was chosen by its title and not watched.
+**Next:** Nour reviews and publishes it with the other 10.
+
 ## 2026-12-21 — 10 more home dishes, waiting for review
 **Phase / Task:** Task E.5, asked for by Nour — Completed.
 **Done:** of Nour's 12 names, كباب حلة and سمك فيليه (as سمك فيليه مقلي) were already there. The other 10 joined `MoreHomeDishes` with time, meals, country and a YouTube video each: two potato trays, طاجن ورق عنب بالكوارع, ملوخية بالأرانب, ملوخية بالجمبري, مزاليكا, بط بالمرتة, بط بالبرتقال (France), بفتيك, طرب. Each has an open-license photo with its credit, 5 from Flickr and 5 from Wikimedia Commons. `KnownIngredients` got بط, أرانب, منديل ضاني, مستكة. Added to the dev database as `PendingReview`.
