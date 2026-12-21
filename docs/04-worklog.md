@@ -19,6 +19,15 @@
 
 ---
 
+## 2026-12-21 — Arabic recipes for the six dishes from other countries
+**Phase / Task:** data only, asked for by Nour — Completed.
+**Done:** The six published dishes that are not Egyptian got their time and Arabic steps in the dev database. Names: موز في الفرن (was Banana den Forno), بورش (was Borsch), كبسة, فطيرة فراولة. The English text stays. The kabsa text was short, so the oven heat and the times of the last two steps were added; the two recipes with alcohol name a replacement.
+**Files changed:** docs only. Saved through `DishAdminService`, so the search text is up to date.
+**Tests:** each dish compared before and after: only the name, the time and the Arabic steps changed. All 44 published dishes now have an Arabic name, a time and Arabic steps.
+**New decisions:** none.
+**Issues / Blocked:** like the Egyptian ones, this lives only in the dev database (matters for Phase 5). Some ingredient names and the quantities of the imported dishes are still in English. Borsch lists 2.5 kg of potatoes, which looks like a mistake in the source.
+**Next:** Nour reviews فول مدمس and شكشوكة, and repeats the demo.
+
 ## 2026-12-21 — Filter by meal: breakfast, lunch, dinner
 **Phase / Task:** change from Nour's demo — Completed.
 **Done:** The dish list (also inside a party) filters by meal, and so does "pick for me" from the list. A dish can have several meals; the admin sets them in the dish form. The migration `DishMeals` adds the column and sets the meals of the 42 published dishes that are a meal, plus فول مدمس and شكشوكة.
