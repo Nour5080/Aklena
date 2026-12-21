@@ -3,7 +3,7 @@ import { api, errorMessage } from './api/client'
 import { useAuth } from './auth/AuthContext'
 import { readUserId } from './auth/session'
 import { FridgeContext } from './fridgeContext'
-import { loadFridge, maxFridgeItems, saveFridge } from './fridge'
+import { deleteSharedFridge, loadFridge, maxFridgeItems, saveFridge } from './fridge'
 
 /** A logged-in person's fridge. `who` says whose it is, so it is never shown to anyone else. */
 type Account = { who: string; ids: number[]; error?: string; /** Loading failed, so we do not know what is in it. */ failed?: boolean }
@@ -11,14 +11,20 @@ type Account = { who: string; ids: number[]; error?: string; /** Loading failed,
 const fullMessage = 'التلاجة فيها 50 مكوّن. شيل حاجة الأول.'
 
 /**
- * A visitor's fridge lives in this browser (D-49). A logged-in person's lives in the account (D-82):
- * the browser storage is neither read nor written then, and the visitor's fridge is not copied into the account.
+ * A visitor's fridge lives in this tab (D-83). A logged-in person's lives in the account (D-82): logging in
+ * empties the visitor's one without copying it, so whoever comes after the logout starts with an empty fridge.
  */
 export function FridgeProvider({ children }: { children: ReactNode }) {
   const { userId } = useAuth()
   const [visitorIds, setVisitorIds] = useState(loadFridge)
   const [account, setAccount] = useState<Account>()
   const [version, setVersion] = useState(0)
+  // Another person: the visitor's ids go during this render, so they never reach the screen.
+  const [person, setPerson] = useState(userId)
+  if (person !== userId) {
+    setPerson(userId)
+    setVisitorIds([])
+  }
   // Saves wait for each other, so they reach the server in the order of the clicks.
   const queue = useRef<Promise<void>>(Promise.resolve())
 
@@ -26,8 +32,11 @@ export function FridgeProvider({ children }: { children: ReactNode }) {
   // so it is never shown, not even for one render.
   const mine = userId !== null && account?.who === userId ? account : undefined
 
+  useEffect(deleteSharedFridge, [])
+
   useEffect(() => {
     if (userId === null) return
+    saveFridge([])
     // If the person changes before the answer arrives, the old request is cancelled.
     const controller = new AbortController()
     api<number[]>('/api/me/fridge', { signal: controller.signal })

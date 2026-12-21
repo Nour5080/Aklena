@@ -3,9 +3,8 @@ import { FridgePicker } from '../components/FridgePicker'
 import { ErrorMessage, Loading } from '../components/Message'
 import { useAuth } from '../auth/AuthContext'
 import { useFridge } from '../fridgeContext'
-import { toHave } from '../fridge'
 
-/** What is at home: in the account when logged in, in this browser for a visitor (D-49, D-82). */
+/** What is at home: in the account when logged in, in this tab for a visitor (D-82, D-83). */
 export function Fridge() {
   const { role } = useAuth()
   const { ids, ready, error, failed, add, remove, clear, reload } = useFridge()
@@ -18,7 +17,7 @@ export function Fridge() {
         <p className="hint">
           {role !== null ? 'محفوظة في حسابك.' : (
             <>
-              محفوظة على الجهاز ده بس. <Link to="/login" state={{ from: '/fridge' }}>سجّل دخول</Link> عشان تتحفظ في حسابك.
+              بتاعتك إنت بس، وبتفضى لما تقفل الصفحة. <Link to="/login" state={{ from: '/fridge' }}>سجّل دخول</Link> عشان يبقى ليك تلاجة محفوظة.
             </>
           )}
         </p>
@@ -28,7 +27,7 @@ export function Fridge() {
           {error && <ErrorMessage onRetry={reload}>{error}</ErrorMessage>}
           {!failed && (
             <FridgePicker ids={ids} onAdd={add} onRemove={remove} onClear={clear}>
-              <Link to={`/dishes?have=${toHave(ids)}`} className="button primary">وريني اللي أقدر أعمله</Link>
+              <Link to="/dishes?fridge=1" className="button primary">وريني اللي أقدر أعمله</Link>
             </FridgePicker>
           )}
         </>

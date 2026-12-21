@@ -12,7 +12,7 @@ import { IngredientLabel } from '../components/IngredientLabel'
 import { ErrorMessage, Loading } from '../components/Message'
 import { Pager } from '../components/Pager'
 import { PartyPickButton } from '../components/PartyPickButton'
-import { fromHave, toHave } from '../fridge'
+import { toHave } from '../fridge'
 import { useFridge } from '../fridgeContext'
 import { effortLabels, minutesLabel, regionLabels } from '../labels'
 import { usePartyPick } from '../partyPick'
@@ -20,6 +20,13 @@ import { usePartyPick } from '../partyPick'
 const timeOptions = [15, 30, 60, 120]
 
 export function Browse() {
+  const [params] = useSearchParams()
+  const { ready } = useFridge()
+  // With the fridge filter on, wait for the fridge: asking without it would show the whole list first.
+  return params.has('fridge') && !ready ? <Loading /> : <DishBrowser />
+}
+
+function DishBrowser() {
   // The filters live in the address, so Back and shared links keep them.
   const { role } = useAuth()
   const party = usePartyPick() // null outside a party
@@ -30,14 +37,18 @@ export function Browse() {
   const search = params.get('search') ?? ''
   const maxMinutes = params.get('maxMinutes') ?? ''
   const effort = params.get('effort') ?? ''
-  const have = params.get('have') ?? ''
-  // The filter is on only while the address has `have`.
+  // The address only says that the filter is on (`fridge=1`), never what is in the fridge: after a logout, Back or
+  // the address itself would show it to whoever comes next (D-83). The ids come from the fridge of who is here now.
   const { ids: saved, ready: fridgeReady } = useFridge()
-  const filterOn = have !== ''
+  const filterOn = params.has('fridge') && saved.length > 0
+  const query = new URLSearchParams(params)
+  query.delete('fridge')
+  query.delete('have') // an old saved link
+  if (filterOn) query.set('have', toHave(saved))
   const [sheetOpen, setSheetOpen] = useState(false) // phones only
 
   const cuisines = useApi<Cuisine[]>('/api/cuisines?onlyWithDishes=true')
-  const dishes = useApi<PagedResult<DishSummary>>(`/api/dishes?${params}`)
+  const dishes = useApi<PagedResult<DishSummary>>(`/api/dishes?${query}`)
 
   const regions = (Object.keys(regionLabels) as Region[]).filter((r) => cuisines.data?.some((c) => c.region === r))
   const countries = cuisines.data?.filter((c) => !region || c.region === region) ?? []
@@ -111,7 +122,7 @@ export function Browse() {
         {/* The fridge page is outside the party, so inside one there is no link to it. */}
         {!party && (
           <Link to="/fridge" className="button primary fridge-link">
-            عندي إيه في التلاجة؟ ({(filterOn ? fromHave(have) : saved).length}) <Icon name="fridge" size={24} />
+            عندي إيه في التلاجة؟ ({saved.length}) <Icon name="fridge" size={24} />
           </Link>
         )}
         {(!party || filterOn || saved.length > 0) && (
@@ -120,12 +131,12 @@ export function Browse() {
               type="checkbox"
               checked={filterOn}
               disabled={!fridgeReady || (!filterOn && saved.length === 0)}
-              onChange={(e) => setFilters({ have: e.target.checked ? toHave(saved) : '' })}
+              onChange={(e) => setFilters({ fridge: e.target.checked ? '1' : '' })}
             />
             وريني اللي أقدر أعمله باللي عندي
           </label>
         )}
-        {role !== null && <PickForMe params={params} base={base} />}
+        {role !== null && <PickForMe params={query} base={base} />}
       </aside>
 
       {sheetOpen && (

@@ -588,6 +588,7 @@ From Nour's demo. Migration `FridgeItems` (one table). No packages.
 - [x] Two accounts and a visitor in the same browser each see only their own, checked in the browser
 - [x] A fridge that cannot be loaded shows the error, not an empty fridge
 - [x] `dotnet test`, build, lint; worklog
+- [x] D-83: a visitor's fridge lasts for the open tab only and is emptied by a login; the old shared one is deleted; the address never holds the ingredients
 
 ---
 

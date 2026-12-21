@@ -19,6 +19,15 @@
 
 ---
 
+## 2026-12-21 — A guest never sees another person's fridge
+**Phase / Task:** fix from Nour's demo (Task I.4) — Completed; the demo goes on.
+**Done:** A guest still saw what earlier people left: the visitor's fridge was one saved value in the browser, and it also held what accounts had added before D-82. Now it lasts for the open tab, a login empties it, and the old value is deleted. The dish list's address had the ingredients in it (`have=1,2,3`), so they stayed there after a logout, and Back brought them back; now it only says `fridge=1`.
+**Files changed:** `client/src/{FridgeProvider.tsx,fridge.ts}`, `client/src/pages/{Browse,Fridge}.tsx`, docs. The API did not change.
+**Tests:** `npm run build` + `npm run lint` clean. Browser: old saved value, refresh, new tab, and guest, logged-in person, next guest in one tab, with Back. The logged-in person's answers were faked in the browser, so no test account was added to the dev database.
+**New decisions:** D-83 (asked for by Nour).
+**Issues / Blocked:** two guests who use the same open tab, one after the other, still share it: nothing tells them apart.
+**Next:** Nour repeats the demo: the party (Task 4.7), the fridge (Task I.4), the look (Task U.4).
+
 ## 2026-12-21 — A fridge for each person
 **Phase / Task:** change from Nour's demo (Task I.4) — Completed; the demo goes on.
 **Done:** The fridge was one value in the browser, so everyone who logged in on it shared it. Now it is saved with the account (`FridgeItems`, `/api/me/fridge`), and a visitor's stays in the browser. Logging in does not copy the visitor's fridge into the account, so an account starts empty.
