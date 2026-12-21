@@ -16,13 +16,18 @@ public record HomeDish(
     Effort Effort,
     MealTimes Meals,
     (string NameEn, string QuantityAr)[] Ingredients,
-    string[] Steps);
+    string[] Steps)
+{
+    /// <summary>The cuisine, by the name TheMealDB uses for the country.</summary>
+    public string Country { get; init; } = "Egypt";
 
-/// <summary>Egyptian home food that TheMealDB does not have. The admin reviews each dish before publishing it.</summary>
+    /// <summary>A YouTube link; null when no good one was found.</summary>
+    public string? VideoUrl { get; init; }
+}
+
+/// <summary>Home food that TheMealDB does not have, most of it Egyptian. The admin reviews each dish before publishing it.</summary>
 public static class HomeDishes
 {
-    public const string CuisineArea = "Egypt";
-
     public static readonly IReadOnlyList<HomeDish> All =
     [
         // ---- stuffed ----
@@ -504,5 +509,6 @@ public static class HomeDishes
                 "سيبها على نار متوسطة 12 دقيقة لحد ما يستوي.",
                 "زوّد الليمون وقدّمها على طول، لأنه بيشرب المرقة.",
             ]),
+        .. MoreHomeDishes.All,
     ];
 }

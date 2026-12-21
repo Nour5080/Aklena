@@ -514,6 +514,12 @@ client/src/               party.ts (guest token per party code); pages/{NewParty
 - [x] Photos for the last 7 (D-76)
 - [x] Publish the 7 (on Nour's request)
 
+### Task E.4: 71 more dishes (D-88) — Completed
+- [x] Country and video link on a home dish, a photo is optional (tests first)
+- [x] `MoreHomeDishes` (71 recipes), 41 photo credits, 21 names in `KnownIngredients`
+- [x] Added to the dev DB as `PendingReview`; `dotnet test`; worklog
+- [ ] Nour reviews and publishes them
+
 ## Improvements: limits against abuse — Completed (D-72)
 **Decision:** D-72. No migration, no packages.
 - [x] Body at most 256 KB; a bigger one is a 413 (was about 30 MB)

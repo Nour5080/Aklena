@@ -19,6 +19,15 @@
 
 ---
 
+## 2026-12-21 — 71 more home dishes, waiting for review
+**Phase / Task:** asked for by Nour — Completed.
+**Done:** Nour's list of 73 dishes was reviewed: two were repeats and were left out, 19 kept their recipes with fixes, and 52 were written from the start, without a source. The 71 joined `HomeDishes` (in `MoreHomeDishes.cs`) with their time, meals, country and video, and were added to the dev database as `PendingReview` through `HomeDishService`. 41 have an open-license photo with its credit. `KnownIngredients` got 21 names: 13 that were in the database in English only, and 8 new ingredients.
+**Files changed:** `HomeDishes.cs`, `MoreHomeDishes.cs`, `HomeDishPhotos.cs`, `HomeDishService.cs`, `KnownIngredients.cs`, `HomeDishesTests.cs`, docs.
+**Tests:** written first (country, video, a dish without a photo). `dotnet test` 672 passed (156 Domain, 516 Api). On the dev database: 71 pending dishes, 67 with a video, 41 with a photo, every ingredient and quantity in Arabic; visitors still see the 46 published dishes, and a pending one answers 404.
+**New decisions:** D-88.
+**Issues / Blocked:** 30 dishes have no photo and 4 have no video. 14 of the photos show a close dish, not the same one (e.g. beef fajitas for chicken). The videos were chosen by title and not watched, so their quantities can differ from the recipe. Some dishes are close to published ones (e.g. حواوشي سجق and حواوشي).
+**Next:** Nour reviews and publishes the 71, and repeats the demo.
+
 ## 2026-12-21 — Arabic ingredients for the imported dishes
 **Phase / Task:** asked for by Nour — Completed.
 **Done:** 24 ingredient names joined `KnownIngredients` (D-66) with their Arabic name, and with what they count as (Onions as بصل, Beef Shin as لحمة, ...), so the fridge match finds them. The list was applied to the dev database. The 135 English quantities of the 16 imported dishes (14 published, plus فول مدمس and شكشوكة) got an Arabic one; the English quantity stays.

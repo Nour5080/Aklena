@@ -18,8 +18,8 @@ public record DishPhoto(string Url, string Creator, string License, string Sourc
 }
 
 /// <summary>
-/// Open-license photos for <see cref="HomeDishes"/>, by dish key. Where no free photo of the Egyptian dish exists,
-/// it is the closest dish that looks the same (e.g. stuffed quail for pigeon); the source page says which.
+/// Open-license photos for <see cref="HomeDishes"/>, by dish key. Where no free photo of the dish exists,
+/// it is the closest dish that looks the same (e.g. stuffed quail for pigeon), or the dish has none (D-88); the source page says which.
 /// </summary>
 public static class HomeDishPhotos
 {
@@ -115,6 +115,129 @@ public static class HomeDishPhotos
         ["home-orzo-soup"] = new(
             "https://live.staticflickr.com/1054/4611350135_ec51d1d914_b.jpg",
             "TheCulinaryGeek", "CC BY 2.0", "https://www.flickr.com/photos/preppybyday/4611350135/"),
+        ["home-green-beans-with-beef"] = new(
+            "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/64/Braised_Wax_Beans_in_bowl%2C_Baton_Rouge.jpg/960px-Braised_Wax_Beans_in_bowl%2C_Baton_Rouge.jpg",
+            "Paul Lowry", "CC BY 4.0", "https://commons.wikimedia.org/wiki/File:Braised_Wax_Beans_in_bowl,_Baton_Rouge.jpg"),
+        ["home-torly"] = new(
+            "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fa/Details_of_a_t%C3%BCrl%C3%BC.jpg/960px-Details_of_a_t%C3%BCrl%C3%BC.jpg",
+            "E4024", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Details_of_a_t%C3%BCrl%C3%BC.jpg"),
+        ["home-eggplant-moussaka"] = new(
+            "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/Musakka.jpg/960px-Musakka.jpg",
+            "E4024", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Musakka.jpg"),
+        ["home-stuffed-zucchini"] = new(
+            "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f5/Stuffed_zucchini_%2812854173545%29.jpg/960px-Stuffed_zucchini_%2812854173545%29.jpg",
+            "Luca Nebuloni from Milan, Italy", "CC BY 2.0", "https://commons.wikimedia.org/wiki/File:Stuffed_zucchini_(12854173545).jpg"),
+        ["home-stuffed-eggplant"] = new(
+            "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/Mahshi.jpg/960px-Mahshi.jpg",
+            "Aseel zm", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Mahshi.jpg"),
+        ["home-stuffed-peppers"] = new(
+            "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/Gef%C3%BCllte_Paprika_Nahansicht_2026.jpg/960px-Gef%C3%BCllte_Paprika_Nahansicht_2026.jpg",
+            "Alice Wiegand", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Gef%C3%BCllte_Paprika_Nahansicht_2026.jpg"),
+        ["home-stuffed-tomatoes"] = new(
+            "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6d/Tomates_farcies_maison_de_Mina_Biennier.jpg/960px-Tomates_farcies_maison_de_Mina_Biennier.jpg",
+            "Mina Biennier", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Tomates_farcies_maison_de_Mina_Biennier.jpg"),
+        ["home-beef-and-onion-stew"] = new(
+            "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/Guiso_de_carne_o_estofado_de_res.jpg/960px-Guiso_de_carne_o_estofado_de_res.jpg",
+            "PapiPijuan", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Guiso_de_carne_o_estofado_de_res.jpg"),
+        ["home-kebab-and-kofta-skewers"] = new(
+            "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/Oroklini%2C_Cyprus%2C_hanging_meat_skewers.jpg/960px-Oroklini%2C_Cyprus%2C_hanging_meat_skewers.jpg",
+            "Gerda Arendt", "CC0 1.0", "https://commons.wikimedia.org/wiki/File:Oroklini,_Cyprus,_hanging_meat_skewers.jpg"),
+        ["home-grilled-chicken"] = new(
+            "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2f/Grilled_Chicken_Thigh_at_2026_BIFC_20260905151916.jpg/960px-Grilled_Chicken_Thigh_at_2026_BIFC_20260905151916.jpg",
+            "TurnOnTheNight", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Grilled_Chicken_Thigh_at_2026_BIFC_20260905151916.jpg"),
+        ["home-golden-roasted-chicken"] = new(
+            "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/Pollo_asado_a_la_parrilla_con_le%C3%B1a.jpg/960px-Pollo_asado_a_la_parrilla_con_le%C3%B1a.jpg",
+            "Horacio Cambeiro", "CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:Pollo_asado_a_la_parrilla_con_le%C3%B1a.jpg"),
+        ["home-chicken-fajitas"] = new(
+            "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/Fajitas_texanas_de_carne.jpg/960px-Fajitas_texanas_de_carne.jpg",
+            "Horacio Cambeiro", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Fajitas_texanas_de_carne.jpg"),
+        ["home-chicken-cordon-bleu"] = new(
+            "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/Chicken_Cordon_Bleu%2C_Dec_2025.jpg/960px-Chicken_Cordon_Bleu%2C_Dec_2025.jpg",
+            "Ralff Nestor Nacor", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Chicken_Cordon_Bleu,_Dec_2025.jpg"),
+        ["home-dawood-basha"] = new(
+            "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4d/Liat_Portal_for_Foodie_Disorder_-_Meatballs_in_tomato_sauce.jpg/960px-Liat_Portal_for_Foodie_Disorder_-_Meatballs_in_tomato_sauce.jpg",
+            "HaJunkiyada", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Liat_Portal_for_Foodie_Disorder_-_Meatballs_in_tomato_sauce.jpg"),
+        ["home-grilled-pigeon"] = new(
+            "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/A_Grilled_pigeon_at_Ristorante.jpg/960px-A_Grilled_pigeon_at_Ristorante.jpg",
+            "Peachyeung316", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:A_Grilled_pigeon_at_Ristorante.jpg"),
+        ["home-orzo-and-beef-casserole"] = new(
+            "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c2/DSC_0164_%CE%93%CE%B9%CE%BF%CF%85%CE%B2%CE%AD%CF%84%CF%83%CE%B9.jpg/960px-DSC_0164_%CE%93%CE%B9%CE%BF%CF%85%CE%B2%CE%AD%CF%84%CF%83%CE%B9.jpg",
+            "Αλεξανδρής Αλέξης", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:DSC_0164_%CE%93%CE%B9%CE%BF%CF%85%CE%B2%CE%AD%CF%84%CF%83%CE%B9.jpg"),
+        ["home-butterfly-fried-shrimp"] = new(
+            "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/Shrimp_%26_Chips_%283457809211%29.jpg/960px-Shrimp_%26_Chips_%283457809211%29.jpg",
+            "Mack Male from Edmonton, AB, Canada", "CC BY-SA 2.0", "https://commons.wikimedia.org/wiki/File:Shrimp_%26_Chips_(3457809211).jpg"),
+        ["home-pasta-with-shrimp-and-fish"] = new(
+            "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/63/%D0%A8%D0%BF%D0%B0%D0%B3%D0%B5%D1%82%D0%B8_%D1%81%D0%BE_%D0%BC%D0%BE%D1%80%D1%81%D0%BA%D0%B8_%D0%BF%D0%BB%D0%BE%D0%B4%D0%BE%D0%B2%D0%B8.jpg/960px-%D0%A8%D0%BF%D0%B0%D0%B3%D0%B5%D1%82%D0%B8_%D1%81%D0%BE_%D0%BC%D0%BE%D1%80%D1%81%D0%BA%D0%B8_%D0%BF%D0%BB%D0%BE%D0%B4%D0%BE%D0%B2%D0%B8.jpg",
+            "Viktorija N. Ivanov", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:%D0%A8%D0%BF%D0%B0%D0%B3%D0%B5%D1%82%D0%B8_%D1%81%D0%BE_%D0%BC%D0%BE%D1%80%D1%81%D0%BA%D0%B8_%D0%BF%D0%BB%D0%BE%D0%B4%D0%BE%D0%B2%D0%B8.jpg"),
+        ["home-grilled-fish"] = new(
+            "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d4/Grilled_fish_with_vegetables_and_lemon.jpg/960px-Grilled_fish_with_vegetables_and_lemon.jpg",
+            "Luca.favorido", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Grilled_fish_with_vegetables_and_lemon.jpg"),
+        ["home-fish-fillet-and-potato-bake-with-white-sauce"] = new(
+            "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/Bill%27s_Fish_Pie_-_Bill%27s%2C_Lewes_2026-07-03.jpg/960px-Bill%27s_Fish_Pie_-_Bill%27s%2C_Lewes_2026-07-03.jpg",
+            "Andy Li", "CC0 1.0", "https://commons.wikimedia.org/wiki/File:Bill%27s_Fish_Pie_-_Bill%27s,_Lewes_2026-07-03.jpg"),
+        ["home-fried-tilapia"] = new(
+            "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/Liat_Portal_for_Foodie_Disorder_-_Fried_Tilapia_with_Roasted_Potatoes_and_Onions.jpg/960px-Liat_Portal_for_Foodie_Disorder_-_Fried_Tilapia_with_Roasted_Potatoes_and_Onions.jpg",
+            "HaJunkiyada", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Liat_Portal_for_Foodie_Disorder_-_Fried_Tilapia_with_Roasted_Potatoes_and_Onions.jpg"),
+        ["home-bran-coated-grilled-fish"] = new(
+            "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/Villa_de_Mazo%2C_La_Palma%2C_Fish_platter.jpg/960px-Villa_de_Mazo%2C_La_Palma%2C_Fish_platter.jpg",
+            "Gerda Arendt", "CC0 1.0", "https://commons.wikimedia.org/wiki/File:Villa_de_Mazo,_La_Palma,_Fish_platter.jpg"),
+        ["home-shrimp-tagen"] = new(
+            "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/Prawn_saganaki.jpg/960px-Prawn_saganaki.jpg",
+            "Bedinek", "CC0 1.0", "https://commons.wikimedia.org/wiki/File:Prawn_saganaki.jpg"),
+        ["home-garlic-lemon-shrimp"] = new(
+            "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2b/Binhui_-_gambes_a_l%27all_%2819598%29.jpg/960px-Binhui_-_gambes_a_l%27all_%2819598%29.jpg",
+            "Francesc Fort", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Binhui_-_gambes_a_l%27all_(19598).jpg"),
+        ["home-rice-with-chicken-livers-and-gizzards"] = new(
+            "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/95/Liat_Portal_for_Foodie_Disorder_-_Chicken_Liver_with_Chestnuts_and_Rice.jpg/960px-Liat_Portal_for_Foodie_Disorder_-_Chicken_Liver_with_Chestnuts_and_Rice.jpg",
+            "HaJunkiyada", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Liat_Portal_for_Foodie_Disorder_-_Chicken_Liver_with_Chestnuts_and_Rice.jpg"),
+        ["home-macaroni-with-tomato-sauce"] = new(
+            "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/A_bowl_of_home-cooked_elbow_macaroni_in_Syria_December_2025.jpg/960px-A_bowl_of_home-cooked_elbow_macaroni_in_Syria_December_2025.jpg",
+            "Hayan Alhasan", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:A_bowl_of_home-cooked_elbow_macaroni_in_Syria_December_2025.jpg"),
+        ["home-macaroni-with-minced-beef-sauce"] = new(
+            "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/Paccheri_ragu.jpg/960px-Paccheri_ragu.jpg",
+            "Fitzhenrymort", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Paccheri_ragu.jpg"),
+        ["home-macaroni-in-white-sauce"] = new(
+            "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c2/Mario%27s_fettuccine_alfredo.jpg/960px-Mario%27s_fettuccine_alfredo.jpg",
+            "Brooks patty", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Mario%27s_fettuccine_alfredo.jpg"),
+        ["home-negresco"] = new(
+            "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fa/Pasta_al_forno.jpg/960px-Pasta_al_forno.jpg",
+            "Marica Massaro", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Pasta_al_forno.jpg"),
+        ["home-creamy-seafood-soup"] = new(
+            "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8b/Crema_de_marisco%2C_Espa%C3%B1a.jpg/960px-Crema_de_marisco%2C_Espa%C3%B1a.jpg",
+            "Juan Emilio Prades Bel", "CC BY 4.0", "https://commons.wikimedia.org/wiki/File:Crema_de_marisco,_Espa%C3%B1a.jpg"),
+        ["home-cream-of-mushroom-soup"] = new(
+            "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/Mushroom_soup_at_a_sittning.jpg/960px-Mushroom_soup_at_a_sittning.jpg",
+            "JIP", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Mushroom_soup_at_a_sittning.jpg"),
+        ["home-cream-of-chicken-soup"] = new(
+            "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7e/Cream_chicken_soup_in_Hong_Kong.jpg/960px-Cream_chicken_soup_in_Hong_Kong.jpg",
+            "Peachyeung316", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Cream_chicken_soup_in_Hong_Kong.jpg"),
+        ["home-tomato-soup"] = new(
+            "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/Tomato_soup_%28One_Walnut%29.jpg/960px-Tomato_soup_%28One_Walnut%29.jpg",
+            "stu_spivack", "CC BY-SA 2.0", "https://commons.wikimedia.org/wiki/File:Tomato_soup_(One_Walnut).jpg"),
+        ["home-alexandrian-ful"] = new(
+            "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c1/Ful_medames_%28cropped%29.jpg/960px-Ful_medames_%28cropped%29.jpg",
+            "Zachbe at en.wikipedia", "CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:Ful_medames_(cropped).jpg"),
+        ["home-plain-omelette"] = new(
+            "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/Omelette_casero_con_queso_derretido_y_piment%C3%B3n.jpg/960px-Omelette_casero_con_queso_derretido_y_piment%C3%B3n.jpg",
+            "Horacio Cambeiro", "CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:Omelette_casero_con_queso_derretido_y_piment%C3%B3n.jpg"),
+        ["home-mashed-potatoes"] = new(
+            "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/Pieczony_%C5%82oso%C5%9B_z_ziemniakami_i_sur%C3%B3wk%C4%85.-_06.11.2026.jpg/960px-Pieczony_%C5%82oso%C5%9B_z_ziemniakami_i_sur%C3%B3wk%C4%85.-_06.11.2026.jpg",
+            "Aw58", "CC BY 4.0", "https://commons.wikimedia.org/wiki/File:Pieczony_%C5%82oso%C5%9B_z_ziemniakami_i_sur%C3%B3wk%C4%85.-_06.11.2026.jpg"),
+        ["home-stuffed-taameya"] = new(
+            "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/26/%D0%A4%D0%B0%D0%BB%D0%B0%D1%84%D0%B5%D0%BB_%2802%29.jpg/960px-%D0%A4%D0%B0%D0%BB%D0%B0%D1%84%D0%B5%D0%BB_%2802%29.jpg",
+            "MartinSamarov", "CC BY 4.0", "https://commons.wikimedia.org/wiki/File:%D0%A4%D0%B0%D0%BB%D0%B0%D1%84%D0%B5%D0%BB_(02).jpg"),
+        ["home-luncheon-and-cheese-toast"] = new(
+            "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8b/20260117_Sandwich_in_Moscow_%2826222%29.jpg/960px-20260117_Sandwich_in_Moscow_%2826222%29.jpg",
+            "Sergey A.", "CC BY 4.0", "https://commons.wikimedia.org/wiki/File:20260117_Sandwich_in_Moscow_(26222).jpg"),
+        ["home-homemade-pizza"] = new(
+            "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Pizza_Margherita_-_San_Francisco%2C_CA.jpg/960px-Pizza_Margherita_-_San_Francisco%2C_CA.jpg",
+            "Daderot", "CC0 1.0", "https://commons.wikimedia.org/wiki/File:Pizza_Margherita_-_San_Francisco,_CA.jpg"),
+        ["home-homemade-beef-burger"] = new(
+            "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/Argentine_homemade_hamburger_with_lettuce%2C_tomato_and_cheese.jpg/960px-Argentine_homemade_hamburger_with_lettuce%2C_tomato_and_cheese.jpg",
+            "Horacio Cambeiro", "CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:Argentine_homemade_hamburger_with_lettuce,_tomato_and_cheese.jpg"),
+        ["home-fatta-with-beef-trotters"] = new(
+            "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/Egyptian_Fattah.jpg/960px-Egyptian_Fattah.jpg",
+            "Oh127", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Egyptian_Fattah.jpg"),
     };
 
     private static readonly Dictionary<string, DishPhoto> ByUrl = ByDish.Values.ToDictionary(p => p.Url);

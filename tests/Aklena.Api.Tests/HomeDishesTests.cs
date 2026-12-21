@@ -4,13 +4,14 @@ using Aklena.Api.Tests.Infrastructure;
 using Aklena.Application.Catalog;
 using Aklena.Application.Catalog.Dtos;
 using Aklena.Domain.Catalog;
+using Aklena.Domain.Common;
 using Aklena.Infrastructure.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace Aklena.Api.Tests;
 
 /// <summary>
-/// Our own Egyptian recipes and the button that adds them (D-70). They have fixed keys and real ingredient names,
+/// Our own recipes and the button that adds them (D-70). They have fixed keys and real ingredient names,
 /// so each test starts and ends by removing them.
 /// </summary>
 [Collection(ApiCollection.Name)]
@@ -18,6 +19,8 @@ public class HomeDishesTests(ApiFactory factory) : IAsyncLifetime
 {
     private const string Url = "/api/admin/imports/home-dishes";
     private const string Koronb = "home-mahshi-cabbage";
+    private const string Fajitas = "home-chicken-fajitas"; // from another country, with a video
+    private const string NoPhoto = "home-sausage-hawawshi";
 
     private static readonly List<string> Keys = HomeDishes.All.Select(d => d.Key).ToList();
 
@@ -52,6 +55,7 @@ public class HomeDishesTests(ApiFactory factory) : IAsyncLifetime
             Assert.NotEmpty(d.Steps);
             Assert.NotEqual(MealTimes.None, d.Meals);
             Assert.All(d.Steps, s => Assert.DoesNotContain('\n', s));
+            Assert.True(d.VideoUrl is null || VideoUrl.IsValid(d.VideoUrl), d.Key);
         });
     }
 
@@ -72,9 +76,9 @@ public class HomeDishesTests(ApiFactory factory) : IAsyncLifetime
     }
 
     [Fact]
-    public void Photos_EachDishHasOne_OpenLicensedAndCredited()
+    public void Photos_AreOfOurDishes_OpenLicensedAndCredited()
     {
-        Assert.Equal(Keys.Order(), HomeDishPhotos.ByDish.Keys.Order());
+        Assert.All(HomeDishPhotos.ByDish.Keys, key => Assert.Contains(key, Keys));
         Assert.All(HomeDishPhotos.ByDish, p =>
         {
             Assert.InRange(p.Value.Url.Length, 1, Dish.MaxUrlLength);
@@ -106,6 +110,27 @@ public class HomeDishesTests(ApiFactory factory) : IAsyncLifetime
         Assert.Equal(expected.Ingredients, rows.Select(r => (r.Ingredient!.NameEn!, r.QuantityAr!)));
         Assert.All(rows, r => Assert.NotNull(r.Ingredient!.NameAr));
         Assert.True(rows.Single(r => r.Ingredient!.NameEn == "Salt").Ingredient!.IsStaple);
+    }
+
+    [Fact]
+    public async Task Add_KeepsTheCountryAndTheVideo()
+    {
+        await AddOkAsync();
+
+        var expected = HomeDishes.All.Single(d => d.Key == Fajitas);
+        var dish = await GetAsync(Fajitas);
+        Assert.Equal("Mexico", dish.Cuisine!.NameEn);
+        Assert.NotNull(expected.VideoUrl);
+        Assert.Equal(expected.VideoUrl, dish.VideoUrl);
+        Assert.Null((await GetAsync(Koronb)).VideoUrl);
+    }
+
+    [Fact]
+    public async Task Add_WithoutAPhoto_LeavesItEmpty()
+    {
+        await AddOkAsync();
+
+        Assert.Null((await GetAsync(NoPhoto)).ImageUrl);
     }
 
     [Fact]

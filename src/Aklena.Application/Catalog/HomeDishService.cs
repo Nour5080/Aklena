@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Aklena.Application.Catalog;
 
-/// <summary>Adds our own Egyptian recipes to the catalog (D-70).</summary>
+/// <summary>Adds our own recipes to the catalog (D-70).</summary>
 public class HomeDishService(IAppDbContext db, IngredientAdminService ingredients, TimeProvider time)
 {
     /// <summary>
@@ -47,10 +47,10 @@ public class HomeDishService(IAppDbContext db, IngredientAdminService ingredient
 
     private async Task AddDishesAsync(List<HomeDish> missing, CancellationToken ct)
     {
-        var cuisineId = await db.Cuisines
-            .Where(c => c.MealDbArea == HomeDishes.CuisineArea)
-            .Select(c => c.Id)
-            .SingleAsync(ct);
+        var countries = missing.Select(d => d.Country).Distinct().ToList();
+        var cuisineIds = await db.Cuisines
+            .Where(c => countries.Contains(c.MealDbArea!))
+            .ToDictionaryAsync(c => c.MealDbArea!, c => c.Id, ct);
         var names = missing.SelectMany(d => d.Ingredients).Select(i => i.NameEn).Distinct().ToList();
         // The database compares without case, so the dictionary does too.
         var byName = await db.Ingredients
@@ -59,7 +59,7 @@ public class HomeDishService(IAppDbContext db, IngredientAdminService ingredient
         foreach (var name in names.Where(n => !byName.ContainsKey(n)))
             byName[name] = new Ingredient(null, name);
 
-        db.Dishes.AddRange(missing.Select(d => ToDish(d, cuisineId, byName)));
+        db.Dishes.AddRange(missing.Select(d => ToDish(d, cuisineIds[d.Country], byName)));
     }
 
     private Dish ToDish(HomeDish home, int cuisineId, Dictionary<string, Ingredient> byName)
@@ -79,6 +79,7 @@ public class HomeDishService(IAppDbContext db, IngredientAdminService ingredient
             ExternalId = home.Key,
             CreatedAtUtc = time.GetUtcNow().UtcDateTime
         };
+        dish.SetVideoUrl(home.VideoUrl);
         dish.RefreshSearchText();
         dish.Ingredients.AddRange(home.Ingredients.Select((line, index) => new DishIngredient
         {
