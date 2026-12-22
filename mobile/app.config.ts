@@ -29,9 +29,15 @@ const config: ExpoConfig = {
     versionCode: 1,
     // Android cuts the icon into the phone's own shape, so the plate stays in the middle two thirds.
     adaptiveIcon: { foregroundImage: './assets/icon-front.png', backgroundColor: '#1d4e9e' },
+    // Expo's template and expo-image ask for these; the app uses none of them.
+    blockedPermissions: [
+      'android.permission.SYSTEM_ALERT_WINDOW',
+      'android.permission.READ_EXTERNAL_STORAGE',
+      'android.permission.WRITE_EXTERNAL_STORAGE',
+    ],
   },
   plugins: [
-    'expo-router',
+    ['expo-router', { sitemap: false }], // a list of all screens, made for the developer
     'expo-status-bar',
     'expo-secure-store',
     'expo-image',
