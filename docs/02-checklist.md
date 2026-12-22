@@ -732,6 +732,13 @@ The website is static files (1.4 MB). Proposed: Cloudflare (Pages, or Workers St
 - [x] Cache headers for our own files (D-92): `Cache-Control: public, max-age=31536000, immutable` for the built files in `assets/` (their names carry a hash), `no-cache` for everything else, so a new version shows at once
 - [x] Rehearsal on IIS Express with a Release build and the test database: starts, body limit, a party over WebSockets, memory (68 MB private)
 
+### Added: security headers and allowed host names (D-107)
+- [x] Tests first (`SecurityHeadersTests`): every answer has the headers, also a 401, a 404 and a 500; only the names in `AllowedHosts` are answered
+- [x] The website's policy in `_headers`; the build writes the API's address into it
+- [x] The built website checked in the browser with its real headers: photos, fonts, video, login, live party
+- [x] `dotnet test` all green (738: 171 Domain + 567 Api), `npm run build` and `npm run lint` pass
+- [x] Commit: `feat: security headers and allowed host names (D-107)`
+
 ### Task 5.2: Accounts and an empty site (Nour)
 - [ ] MonsterASP.NET: account, a website (the name becomes the address), a SQL Server database. Upload one small page, then ask support for HTTPS: until it works, the API would send every visitor to an https address that does not answer (D-96)
 - [ ] Cloudflare: account. No site yet
@@ -740,14 +747,14 @@ The website is static files (1.4 MB). Proposed: Cloudflare (Pages, or Workers St
 ### Task 5.3: Database and API online
 - [ ] **Needs Decision:** what goes into the public database. Proposed: the dishes, ingredients and countries only, no accounts and no history from the dev database
 - [ ] Tables from a script made by `dotnet ef migrations script --idempotent`; the data after it
-- [ ] Settings on the host, typed by Nour: `ConnectionStrings__Default`, `Jwt__Key` (a new one, not the dev key), `Admin__Email`, `Admin__Password`, `Cors__Origins__0`
+- [ ] Settings on the host, typed by Nour: `ConnectionStrings__Default`, `Jwt__Key` (a new one, not the dev key), `Admin__Email`, `Admin__Password`, `Cors__Origins__0`, `AllowedHosts` (the API's name without `https://`, like `aklena.example`; without it every request gets a 400, D-107)
 - [ ] Upload the Release build. `/health` answers over https, http goes to https without a loop
 - [ ] `Proxy:Networks` (D-96): the host says there is no proxy, so it stays empty. Checked by two visitors on two networks getting separate counts (D-72)
 - [ ] Where the log is and for how long: refused passwords are written there, with the address they came from (D-79). The host's page says 7 days for the event log
 
 ### Task 5.4: Website online, and the trial decided
 - [ ] Build with `VITE_API_URL` = the API's https address; upload the folder to Cloudflare Pages
-- [ ] `/party/{code}` opens directly; `/.well-known/assetlinks.json` is served as JSON (a test file, not the real one); the cache headers are there
+- [ ] `/party/{code}` opens directly; `/.well-known/assetlinks.json` is served as JSON (a test file, not the real one); the cache headers and the policy of D-107 are there, and the browser's console shows nothing blocked
 - [ ] A live party from two phones on mobile data and one computer, ended in < 5 min: also closes Phase 4
 - [ ] Memory after the party, and the first visit after more than 3 hours of quiet
 - [ ] Nour decides: stay, or move to Render + Neon

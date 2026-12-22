@@ -209,10 +209,11 @@ npm run lint
 | `Jwt:Key` | user-secrets | Required, 32+ bytes |
 | `Admin:Email`, `Admin:Password` | user-secrets | First admin account |
 | `ConnectionStrings:Default` | `appsettings.Development.json` | LocalDB by default |
+| `AllowedHosts` | `appsettings.json` | Names the API answers to; this computer only by default. On a host, set its real name, or every request gets a 400 |
 | `Cors:Origins` | `appsettings.Development.json` | `http://localhost:5173` |
 | `RateLimits:AuthPerMinute`, `JoinPerMinute`, `PerMinute` | code defaults (`RateLimitOptions`), override in any settings source | 10 / 30 / 300 |
 | `MealDb:BaseUrl` | `appsettings.json` | TheMealDB address |
-| `VITE_API_URL` | client env | Default `http://localhost:5095` |
+| `VITE_API_URL` | client env | Default `http://localhost:5095`. The build also writes it into `_headers`: the page may call no other address |
 
 ## API overview
 

@@ -2,7 +2,7 @@ namespace Aklena.Domain.Common;
 
 /// <summary>
 /// Only https links to the sites our dish photos come from (D-100): the visitor's browser opens the link by itself,
-/// so any other site could learn who visits us.
+/// so any other site could learn who visits us. The website's client/public/_headers has the same list (D-107).
 /// </summary>
 public static class PhotoUrl
 {

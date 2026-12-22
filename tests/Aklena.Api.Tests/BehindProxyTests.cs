@@ -90,6 +90,7 @@ public class BehindProxyTests(ApiFactory factory)
         factory.WithWebHostBuilder(builder =>
         {
             builder.UseEnvironment(https ? "Production" : "Development");
+            builder.UseSetting("AllowedHosts", "api.test");
             builder.UseSetting("Proxy:Networks:0", network);
             builder.UseSetting("RateLimits:AuthPerMinute", "1");
             if (hostReadsHeaders)

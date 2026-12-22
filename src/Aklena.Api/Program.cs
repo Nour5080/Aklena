@@ -72,6 +72,7 @@ builder.Services.AddProxyHeaders(builder.Configuration);
 var app = builder.Build();
 
 app.UseProxyHeaders(); // before anything that asks for the address or for https
+app.UseSecurityHeaders();
 
 // Early, so they cover everything that runs after them.
 app.UseExceptionHandler();

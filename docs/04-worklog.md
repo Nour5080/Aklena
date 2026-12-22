@@ -19,6 +19,17 @@
 
 ---
 
+## 2026-12-22 — Security headers and allowed host names (D-107)
+**Phase / Task:** Phase 5, added after Task 5.1 — Completed.
+**Done:** the website carries a Content-Security-Policy that lets it load only its own files, our photo hosts and the YouTube player, and call only our API. Every API answer carries `nosniff`, a policy that allows nothing, and `no-store`. The API answers only to the names in `AllowedHosts`: this computer by default.
+**Files changed:** `SecurityHeaders.cs` (new), `Program.cs`, `appsettings.json`, `SecurityHeadersTests.cs` (new), `BehindProxyTests.cs`, `client/public/_headers`, `client/vite.config.ts`, a comment in `PhotoUrl.cs`, `README.md`, docs.
+**Tests:** tests first — 5 cases failed before the change. `dotnet test` 738 passed (171 Domain, 567 Api), 0 failed; `npm run build` and `npm run lint` pass. The built website, served with its `_headers` next to a live API on the test database: photos from Flickr, Wikimedia and TheMealDB, fonts, a YouTube video, the login form, a live party over a WebSocket and six pages all worked with nothing blocked. A foreign script's ways out were tried by hand: a request and an image to another site, an inline script and an inline event were all blocked.
+**New decisions:** D-107.
+**Issues / Blocked:** the policy does not stop a page from being sent to another address, so it lowers the harm of a bad script and does not remove it. Not checked on Cloudflare itself yet (Task 5.4).
+**Next:** Task 5.2 (the two accounts).
+
+---
+
 ## 2026-12-22 — Task 5.1: ready for the hosts
 **Phase / Task:** Phase 5 / Task 5.1 — Completed.
 **Done:** Nour chose the trial of MonsterASP.NET + Cloudflare Pages (D-106), and the phase has its plan. The body limit of 256 KB now holds on IIS too (it was 30 MB there), the API uses workstation garbage collection, and the website carries its cache headers.

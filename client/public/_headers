@@ -1,6 +1,11 @@
-# Read by Cloudflare Pages (D-92). Built files carry a hash in their name, so they never change.
+# Read by Cloudflare Pages (D-92, D-107). Built files carry a hash in their name, so they never change.
+# The policy lists all that a page may load or call; the photo hosts are those of PhotoUrl.cs. The build puts the
+# API's address in place of {api}. "data:" is for the small fonts that the build writes inside the CSS.
 /*
   Cache-Control: no-cache
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self' data:; img-src 'self' https://www.themealdb.com https://upload.wikimedia.org https://thumb.wikimedia.org https://live.staticflickr.com; connect-src {api}; frame-src https://www.youtube-nocookie.com; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
 
 /assets/*
   ! Cache-Control
