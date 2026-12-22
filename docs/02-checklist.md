@@ -682,6 +682,14 @@ From Nour's question about caching. Client only. No packages.
 - [x] `dotnet test` all green (689: 156 Domain + 533 Api), and checked in the browser over a WebSocket
 - [x] Commit: `feat(party): close live connections of removed people and cancelled accounts (D-99)`
 
+## Improvements: dish photos from known hosts only — Completed (D-100)
+**Spec:** D-100. No migration, no packages.
+- [x] Tests first (`PhotoUrlTests`, `AdminDishesTests`, `ImportTests`): other hosts, look-alike hosts and http are refused
+- [x] `PhotoUrl` used by the admin form and the import; the form names the sites
+- [x] A test keeps the photos of our own recipes on these hosts
+- [x] `dotnet test` all green (707: 171 Domain + 536 Api), `npm run build` and `npm run lint` pass
+- [x] Commit: `feat(catalog): accept dish photos from known hosts only (D-100)`
+
 # Phase 5: Deployment — Pending (D-63: its own phase; the host is chosen when it starts)
 - [ ] Choose a free host (D-63, D-64: no cost at all; check free tiers live first), then plan.
 - [ ] Set `Proxy:Networks` to the host's proxy only (D-96; the code is ready), then check on the host that http goes to https without a loop, and that two visitors get separate counts: the limits of D-72 use the visitor's address. If the host runs on IIS, set the body limit there too.

@@ -218,6 +218,10 @@ public class HomeDishesTests(ApiFactory factory) : IAsyncLifetime
         return (await response.Content.ReadFromJsonAsync<AddHomeDishesResultDto>())!;
     }
 
+    [Fact] // The service saves them as they are, so a photo from a new host must fail here (D-100).
+    public void HomeDishPhotos_AreAllOnAllowedHosts() =>
+        Assert.All(HomeDishPhotos.ByDish.Values, photo => Assert.True(PhotoUrl.IsValid(photo.Url), photo.Url));
+
     private Task SetPhotoAsync(string key, string? url) => factory.QueryAsync(async db =>
     {
         (await db.Dishes.SingleAsync(d => d.ExternalId == key)).ImageUrl = url;

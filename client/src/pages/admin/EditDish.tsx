@@ -148,7 +148,7 @@ function DishForm({ dish, cuisines }: { dish?: AdminDish; cuisines: Cuisine[] })
           ))}
         </div>
         <label>لينك الفيديو (YouTube)<input type="url" dir="ltr" maxLength={2048} {...field('videoUrl')} /></label>
-        <label>لينك الصورة<input type="url" dir="ltr" maxLength={2048} {...field('imageUrl')} /></label>
+        <label>لينك الصورة (TheMealDB أو Wikimedia أو Flickr)<input type="url" dir="ltr" maxLength={2048} {...field('imageUrl')} /></label>
       </div>
 
       <div className="form-grid">

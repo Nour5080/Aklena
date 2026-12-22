@@ -23,7 +23,7 @@ public class AdminDishesTests(ApiFactory factory)
     {
         var response = await _admin.PostAsJsonAsync(Url, Valid() with
         {
-            VideoUrl = "https://youtu.be/abc", ImageUrl = "https://img.test/1.jpg", PrepMinutes = 45, Effort = "Feast"
+            VideoUrl = "https://youtu.be/abc", ImageUrl = "https://www.themealdb.com/images/media/meals/1.jpg", PrepMinutes = 45, Effort = "Feast"
         });
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
@@ -31,7 +31,7 @@ public class AdminDishesTests(ApiFactory factory)
         Assert.Equal("كشري", dish.NameAr);
         Assert.Equal("مصر", dish.CuisineNameAr);
         Assert.Equal("https://youtu.be/abc", dish.VideoUrl);
-        Assert.Equal("https://img.test/1.jpg", dish.ImageUrl);
+        Assert.Equal("https://www.themealdb.com/images/media/meals/1.jpg", dish.ImageUrl);
         Assert.Equal(45, dish.PrepMinutes);
         Assert.Equal(("Feast", "Published", "Admin"), (dish.Effort, dish.Status, dish.Source));
         Assert.NotNull(dish.PublishedAtUtc);
@@ -75,6 +75,7 @@ public class AdminDishesTests(ApiFactory factory)
         Valid() with { VideoUrl = "https://evil.com" },
         Valid() with { VideoUrl = "javascript:alert(1)" },
         Valid() with { ImageUrl = "javascript:alert(1)" },
+        Valid() with { ImageUrl = "https://evil.com/1.jpg" }, // D-100
         Valid() with { PrepMinutes = 0 },
         Valid() with { PrepMinutes = 1441 },
         Valid() with { Effort = "Impossible" },

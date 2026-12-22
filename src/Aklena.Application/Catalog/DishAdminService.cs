@@ -82,8 +82,8 @@ public class DishAdminService(IAppDbContext db, TimeProvider time)
             throw new DomainException("A published dish must keep its Arabic name.");
 
         var imageUrl = NullIfBlank(request.ImageUrl);
-        if (imageUrl is not null && !HttpsUrl.IsValid(imageUrl))
-            throw new DomainException("Image URL must be an https link.");
+        if (imageUrl is not null && !PhotoUrl.IsValid(imageUrl))
+            throw new DomainException("Image URL must be an https link to TheMealDB, Wikimedia or Flickr.");
 
         if (!await db.Cuisines.AnyAsync(c => c.Id == request.CuisineId, ct))
             throw new DomainException("Unknown cuisine.");

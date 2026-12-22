@@ -32,7 +32,7 @@ public class ImportTests : IDisposable
         {
             Name = "Koshari",
             Instructions = "Cook the lentils.",
-            ImageUrl = "https://img.test/1.jpg",
+            ImageUrl = "https://www.themealdb.com/images/media/meals/1.jpg",
             YoutubeUrl = "https://www.youtube.com/watch?v=abc"
         });
 
@@ -43,7 +43,7 @@ public class ImportTests : IDisposable
         Assert.Equal("Koshari", dish.NameEn);
         Assert.Null(dish.NameAr);
         Assert.Equal("Cook the lentils.", dish.InstructionsEn);
-        Assert.Equal("https://img.test/1.jpg", dish.ImageUrl);
+        Assert.Equal("https://www.themealdb.com/images/media/meals/1.jpg", dish.ImageUrl);
         Assert.Equal("https://www.youtube.com/watch?v=abc", dish.VideoUrl);
         Assert.Equal(DishStatus.PendingReview, dish.Status);
         Assert.Equal(DishSource.TheMealDb, dish.Source);
@@ -111,7 +111,8 @@ public class ImportTests : IDisposable
     }
 
     [Theory]
-    [InlineData("https://evil.com/video", "http://img.test/not-https.jpg")]
+    [InlineData("https://evil.com/video", "http://www.themealdb.com/not-https.jpg")]
+    [InlineData("https://evil.com/video", "https://evil.com/1.jpg")] // D-100
     [InlineData("javascript:alert(1)", "javascript:alert(1)")]
     public async Task Import_UnsafeLinks_AreDropped(string video, string image)
     {

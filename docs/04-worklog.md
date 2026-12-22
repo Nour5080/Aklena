@@ -19,6 +19,17 @@
 
 ---
 
+## 2026-12-22 — Dish photos from known hosts only (D-100)
+**Phase / Task:** improvement, from the security review — Completed.
+**Done:** a dish photo must be an https link to TheMealDB, Wikimedia or Flickr. The admin form refuses any other link and names the three sites; the import adds the dish without its photo.
+**Files changed:** `Domain/Common/PhotoUrl.cs` (new), `DishAdminService`, `ImportService`, `EditDish.tsx`, `PhotoUrlTests` (new), `AdminDishesTests`, `ImportTests`, `HomeDishesTests`, docs.
+**Tests:** tests first — 7 cases failed while any https link was still accepted. One more test keeps the photos of our own recipes on these hosts; they already were. `dotnet test` 707 passed (171 Domain, 536 Api), 0 failed. `npm run build` and `npm run lint` pass. All 349 photos in the dev database are on these hosts (counted, nothing changed). The form was not opened in a browser: only a label changed.
+**New decisions:** D-100.
+**Issues / Blocked:** a photo from a new site needs its host added in `PhotoUrl`.
+**Next:** a CSP header can be added on top in Phase 5.
+
+---
+
 ## 2026-12-22 — The server closes a party connection itself (D-99)
 **Phase / Task:** improvement, from the security review — Completed.
 **Done:** someone the host removes, and an account that logs out of all devices or changes its password, loses its live party connections at once. Each gets a last `PartyChanged` first, so its page reloads and says what happened. A hub token made before the cancel can no longer watch a party.

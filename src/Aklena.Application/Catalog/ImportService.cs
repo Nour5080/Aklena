@@ -150,7 +150,7 @@ public class ImportService(IAppDbContext db, IMealSource source, TimeProvider ti
             NameEn = meal.Name,
             InstructionsEn = meal.Instructions,
             CuisineId = cuisineId,
-            ImageUrl = Fits(meal.ImageUrl) && HttpsUrl.IsValid(meal.ImageUrl) ? meal.ImageUrl : null,
+            ImageUrl = Fits(meal.ImageUrl) && PhotoUrl.IsValid(meal.ImageUrl) ? meal.ImageUrl : null,
             Source = DishSource.TheMealDb,
             ExternalId = meal.Id,
             CreatedAtUtc = time.GetUtcNow().UtcDateTime
