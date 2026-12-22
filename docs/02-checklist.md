@@ -786,11 +786,11 @@ Tests sit next to the code (`session.test.ts`). Screens have no logic worth a un
 - [x] Phone: log in, close the app fully, open it: still in. "اخرج من كل الأجهزة" on the web: the app asks for a login on the next request → Commit: `feat(mobile): accounts and session`
 
 ### Task 6.5: Dish list
-**Files:** `src/dishes/{filters,useDishPages}.ts`, `src/components/{DishCard,FilterSheet}.tsx`, `src/app/(tabs)/dishes/index.tsx`
+**Files:** `src/dishes/{filters,pages,useDishPages}.ts`, `src/components/{Cloth,DishCard,DishList,FilterSheet}.tsx`, `src/app/(tabs)/dishes/index.tsx`
 **Produces:** `type Filters = { search, region, cuisineId, maxMinutes, effort, meal: string; fridge: boolean }` · `dishQuery(filters: Filters, fridgeIds: number[]): string` · `useDishPages(query, userId)` with the web's result · `DishList({ onOpen, party? })`, reused in 6.12
-- [ ] Tests first: `dishQuery` leaves out empty filters, sends `have` only when `fridge` is on and ids exist, encodes Arabic · `addPage` drops a dish that came twice · a different `userId` starts with an empty list
-- [ ] 9 at a time, the next 9 near the end; pull down to load again; a failed next page keeps the dishes on the screen with "جرّب تاني"
-- [ ] Phone: filter, scroll to the third page, open a dish, go back: same place → Commit: `feat(mobile): dish list`
+- [x] Tests first: `dishQuery` leaves out empty filters, sends `have` only when `fridge` is on and ids exist, encodes Arabic · `addPage` drops a dish that came twice · a different `userId` starts with an empty list
+- [x] 9 at a time, the next 9 near the end; pull down to load again; a failed next page keeps the dishes on the screen with "جرّب تاني"
+- [ ] Phone: filter, scroll to the third page, open a dish, go back: same place (passed on the emulator; the phone was in use) → Commit: `feat(mobile): dish list`
 
 ### Task 6.6: Dish page
 **Files:** `src/app/dishes/[id].tsx`, `src/cart/CartProvider.tsx`, `src/components/{TasteButtons,Ingredients,Steps,PreparationMethods,PhotoCredit}.tsx`, `src/openLink.ts`

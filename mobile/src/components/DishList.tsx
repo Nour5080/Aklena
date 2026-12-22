@@ -1,0 +1,107 @@
+import { useState } from 'react'
+import { FlatList, RefreshControl, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { useApi } from '@/api/useApi'
+import { useAuth } from '@/auth/AuthContext'
+import { activeCount, dishQuery, noFilters, type Filters } from '@/dishes/filters'
+import { useDishPages } from '@/dishes/useDishPages'
+import { errorMessage } from '@/shared/errors'
+import type { Cuisine } from '@/shared/types'
+import { colors, touch, type } from '@/theme'
+import { Button } from './Button'
+import { Cloth } from './Cloth'
+import { DishCard } from './DishCard'
+import { EmptyState } from './EmptyState'
+import { FilterSheet } from './FilterSheet'
+import { ErrorMessage, Loading } from './Message'
+
+const side = 16
+const gap = 12
+const narrowest = 156 // of a card, at the normal font size
+
+/** The dish list with its search and filters. */
+export function DishList({ onOpen }: { onOpen: (dishId: string) => void }) {
+  const { userId } = useAuth()
+  const insets = useSafeAreaInsets()
+  const { width, fontScale } = useWindowDimensions()
+  const [filters, setFilters] = useState(noFilters)
+  const [sheetOpen, setSheetOpen] = useState(false)
+  const query = dishQuery(filters, []) // the fridge comes with Task 6.7
+  const dishes = useDishPages(query, userId)
+  const cuisines = useApi<Cuisine[]>('/api/cuisines?onlyWithDishes=true')
+
+  const active = activeCount(filters)
+  const change = (changes: Partial<Filters>) => setFilters((old) => ({ ...old, ...changes }))
+
+  // Bigger letters need wider cards, so with a large font there is one in a row.
+  const room = width - insets.left - insets.right - 2 * side
+  const columns = Math.max(1, Math.floor((room + gap) / (narrowest * fontScale + gap)))
+  const cardWidth = Math.floor((room - gap * (columns - 1)) / columns)
+
+  return (
+    <Cloth cloth="plain">
+      <FlatList
+        // A list cannot change its number of columns, and other filters start again at the top.
+        key={`${columns}|${query}`}
+        data={dishes.items} keyExtractor={(dish) => dish.id} numColumns={columns}
+        renderItem={({ item }) => (
+          <View style={{ width: cardWidth }}><DishCard dish={item} onPress={() => onOpen(item.id)} /></View>
+        )}
+        style={{ marginTop: insets.top }} contentContainerStyle={styles.content}
+        columnWrapperStyle={columns > 1 ? styles.row : undefined}
+        keyboardShouldPersistTaps="handled"
+        onEndReached={dishes.more} onEndReachedThreshold={0.6}
+        refreshControl={<RefreshControl refreshing={dishes.refreshing} onRefresh={dishes.refresh} colors={[colors.rim]} />}
+        ListHeaderComponent={(
+          <View style={styles.header}>
+            <View>
+              <Text accessibilityRole="header" style={type.h1}>كل الأطباق</Text>
+              <Text style={type.hint}>
+                {userId === null ? 'مترتبة بالاسم. سجّل دخول عشان تترتب على ذوقك.'
+                  : 'مترتبة على ذوقك: اللي بتحبه فوق، واللي أكلته قريب تحت.'}
+              </Text>
+            </View>
+            <SearchBox initial={filters.search} onSearch={(search) => change({ search })} />
+            <Button icon="filter" label={`الفلاتر${active > 0 ? ` (${active})` : ''}`} onPress={() => setSheetOpen(true)} />
+          </View>
+        )}
+        ListEmptyComponent={dishes.started ? (
+          <EmptyState title={query ? 'مفيش أطباق بالاختيارات دي.' : 'لسه مفيش أطباق منشورة.'}>
+            {query !== '' && <Button kind="primary" label="شيل الفلاتر" onPress={() => setFilters(noFilters)} />}
+          </EmptyState>
+        ) : undefined}
+        // Under the dishes: a failed next page keeps the ones that are already here.
+        ListFooterComponent={dishes.error !== undefined
+          ? <ErrorMessage onRetry={dishes.retry}>{errorMessage(dishes.error)}</ErrorMessage>
+          : !dishes.started || dishes.hasMore ? <Loading /> : undefined}
+      />
+      {sheetOpen && (
+        <FilterSheet
+          filters={filters} cuisines={cuisines.data ?? []} total={dishes.started ? dishes.total : undefined}
+          onChange={change} onClose={() => setSheetOpen(false)}
+        />
+      )}
+    </Cloth>
+  )
+}
+
+function SearchBox({ initial, onSearch }: { initial: string; onSearch: (text: string) => void }) {
+  const [text, setText] = useState(initial)
+  return (
+    <TextInput
+      accessibilityLabel="دوّر على طبق" placeholder="دوّر على طبق: كشري، pasta…" placeholderTextColor={colors.inkSoft}
+      cursorColor={colors.rim} selectionColor={colors.line} maxLength={200} inputMode="search" returnKeyType="search"
+      value={text} onChangeText={setText} onSubmitEditing={() => onSearch(text.trim())} style={styles.search}
+    />
+  )
+}
+
+const styles = StyleSheet.create({
+  content: { gap, paddingHorizontal: side, paddingTop: 16, paddingBottom: 32 },
+  row: { gap },
+  header: { gap: 12, marginBottom: 4 },
+  search: {
+    ...type.body, minHeight: touch, paddingHorizontal: 16, paddingVertical: 8,
+    backgroundColor: colors.enamel, borderWidth: 2, borderColor: colors.field, borderRadius: 8,
+  },
+})
