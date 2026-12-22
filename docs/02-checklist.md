@@ -735,7 +735,7 @@ The website is static files (1.4 MB). Proposed: Cloudflare (Pages, or Workers St
 ### Task 5.2: Accounts and an empty site (Nour)
 - [ ] MonsterASP.NET: account, a website (the name becomes the address), a SQL Server database. Upload one small page, then ask support for HTTPS: until it works, the API would send every visitor to an https address that does not answer (D-96)
 - [ ] Cloudflare: account. No site yet
-- [ ] The address is clean in Google's Safe Browsing report and opens on a phone's mobile data
+- [ ] The address is clean in Google's Safe Browsing report and opens on a phone's mobile data. (2026-12-22: `runasp.net` and `tryasp.net` both show "No unsafe content found"; our own address is checked when it exists)
 
 ### Task 5.3: Database and API online
 - [ ] **Needs Decision:** what goes into the public database. Proposed: the dishes, ingredients and countries only, no accounts and no history from the dev database
