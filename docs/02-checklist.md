@@ -818,7 +818,7 @@ Tests sit next to the code (`session.test.ts`). Screens have no logic worth a un
 **Produces:** `secondsLeft(deadline: number, now: number): number` · `useAction()`: `{ busy, error, run(request, texts?) }`, which ignores a second call while one is running
 - [x] Tests first: `secondsLeft` at 30, 0.2 and −5 seconds → 30, 1, 0 · `run_twiceAtOnce_sendsOneRequest` (`useAction` and this test are done since Task 6.4)
 - [x] Remove, "هناكله", undo, the shopping list with "الناقص بس"; history by pages
-- [ ] Phone: eat, leave the app for 10 seconds, come back: about 20 seconds left, and undo works → Commit: `feat(mobile): cart and history`
+- [x] Phone: eat, leave the app for 10 seconds, come back: about 20 seconds left, and undo works → Commit: `feat(mobile): cart and history`
 
 ### Task 6.10: Start and join a party
 **Files:** `src/party/{link,guestTokens}.ts`, `src/app/(tabs)/party.tsx`, `src/app/party/[code]/index.tsx`, `src/components/JoinParty.tsx`
@@ -826,7 +826,7 @@ Tests sit next to the code (`session.test.ts`). Screens have no logic worth a un
 - [x] Tests first, link: our own link → its code · a whole WhatsApp message with the link inside → its code · a code alone → the code · another site with `/party/…` → null · `http://` → null · 21 or 23 characters → null
 - [x] Tests first, tokens: an expired one is null and deleted · `forgetAllGuestTokens` deletes every one, and logging out calls it (secure storage cannot list its keys, so the codes are kept in one more entry)
 - [x] Start a party; paste a link; join as a user with one tap or as a guest with a name; texts for full, closed, name taken and not found, as on the web
-- [ ] Phone: join a party started on the web, as a user and as a guest → Commit: `feat(mobile): start and join a party`
+- [x] Phone: join a party started on the web, as a user and as a guest → Commit: `feat(mobile): start and join a party`
 
 ### Task 6.11: Party room, live
 **Files:** `src/party/{usePartyHub,usePartyState}.ts`, `src/components/{PartyRoom,PartyTray,Decided}.tsx`
@@ -838,7 +838,7 @@ Tests sit next to the code (`session.test.ts`). Screens have no logic worth a un
 ### Task 6.12: Dishes inside a party
 **Files:** `src/party/partyPick.ts`, `src/app/party/[code]/dishes/{index,[id]}.tsx`
 - [x] The list of 6.5 and the page of 6.6 with the pick button and the bar back to the party (D-81); a guest sees no account buttons
-- [ ] Phone, as a guest: filter, pick two dishes, take one back, return: the room is right → Commit: `feat(mobile): dishes inside a party`
+- [x] Phone, as a guest: filter, pick two dishes, take one back, return: the room is right → Commit: `feat(mobile): dishes inside a party`
 
 ### Task 6.13: Release build, share and open party links (needs the addresses of Phase 5)
 **Files:** `mobile/scripts/build-release.ps1`, `mobile/app.config.ts` (`intentFilters` for `/party` on the website's host, `autoVerify`), `client/public/.well-known/assetlinks.json`, `src/party/link.ts`, the login screen
