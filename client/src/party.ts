@@ -8,7 +8,8 @@ import type { JoinResult } from './api/types'
 
 type StoredGuest = { token: string; expiresAtUtc: string; participantId: string }
 
-const keyFor = (code: string) => `aklena.party.${code}`
+const keyPrefix = 'aklena.party.'
+const keyFor = (code: string) => keyPrefix + code
 
 /** The guest token for this party, or null when there is none or it has expired. */
 export function getGuestToken(code: string): string | null {
@@ -38,6 +39,14 @@ export function saveGuestToken(code: string, joined: JoinResult): void {
 
 export function forgetGuestToken(code: string): void {
   localStorage.removeItem(keyFor(code))
+}
+
+/** For the logout: the next person on this device must not open a party in someone else's name (D-98). */
+export function forgetAllGuestTokens(): void {
+  // Object.keys makes a list first, so deleting does not skip the next key.
+  for (const key of Object.keys(localStorage)) {
+    if (key.startsWith(keyPrefix)) localStorage.removeItem(key)
+  }
 }
 
 /** The token for party requests: the logged-in user's, otherwise the guest's. Null when neither. */

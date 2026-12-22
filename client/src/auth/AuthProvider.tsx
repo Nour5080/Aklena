@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { api, setUnauthorizedHandler } from '../api/client'
+import { forgetAllGuestTokens } from '../party'
 import { AuthContext } from './AuthContext'
 import { clearToken, readExpiry, readRole, readUserId, saveToken } from './session'
 
@@ -34,6 +35,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   function logout() {
     clearToken()
+    forgetAllGuestTokens()
     setRole(null)
     setUserId(null)
     setExpiry(null)

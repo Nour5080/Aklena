@@ -19,6 +19,17 @@
 
 ---
 
+## 2026-12-22 — Logging out deletes the guest tokens (D-98)
+**Phase / Task:** improvement, from the security review — Completed.
+**Done:** when a login ends, for any reason, the client also deletes the guest tokens of parties saved in this browser, so the next person on the device does not open a party in someone else's name.
+**Files changed:** `client/src/party.ts`, `client/src/auth/AuthProvider.tsx`, docs.
+**Tests:** `npm run build` steps and `npm run lint` pass; the script grew by 0.1 KB. The client has no unit tests, so it was checked in the browser against the test database: a guest joined a party, a wrong login left the guest token alone, a login and "خروج" deleted it with a second party's token and left an unrelated key, and the party's link then showed the join page. A token cancelled on the server gave the same result. The timer for a token that runs out and the "اخرج من كل الأجهزة" button call the same function and were not tried by themselves. No API code changed, so `dotnet test` was not run.
+**New decisions:** D-98.
+**Issues / Blocked:** a guest who never logs in keeps their token until it expires (4 hours).
+**Next:** the rest of the review items are for Phase 5, or wait for a decision.
+
+---
+
 ## 2026-12-22 — Undo keeps the cart's limit (D-97)
 **Phase / Task:** improvement, from the security review — Completed.
 **Done:** undoing "we'll eat it" puts back only as many dishes as fit in the cart's 30, the newest first. The meal is undone in any case, and what the user added since stays. The undo takes the same lock per user as adding to the cart (D-74), so the two cannot pass the limit together.

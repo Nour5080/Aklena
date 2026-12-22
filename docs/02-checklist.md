@@ -668,6 +668,12 @@ From Nour's question about caching. Client only. No packages.
 - [x] `dotnet test` all green (684: 156 Domain + 528 Api)
 - [x] Commit: `fix(cart): undo keeps the cart's limit (D-97)`
 
+## Improvements: logging out deletes the guest tokens — Completed (D-98)
+**Spec:** D-98. Client only, no packages.
+- [x] `forgetAllGuestTokens` in `party.ts`, called by `logout` in `AuthProvider`
+- [x] Build and lint pass; checked in the browser: guest joins, wrong login keeps the token, logout deletes it, the link shows the join page
+- [x] Commit: `fix(client): logging out deletes the guest tokens (D-98)`
+
 # Phase 5: Deployment — Pending (D-63: its own phase; the host is chosen when it starts)
 - [ ] Choose a free host (D-63, D-64: no cost at all; check free tiers live first), then plan.
 - [ ] Set `Proxy:Networks` to the host's proxy only (D-96; the code is ready), then check on the host that http goes to https without a loop, and that two visitors get separate counts: the limits of D-72 use the visitor's address. If the host runs on IIS, set the body limit there too.
