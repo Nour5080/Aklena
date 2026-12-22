@@ -19,6 +19,7 @@ import type { CartItem, EatResult } from '@/shared/types'
 import { colors, touch, type } from '@/theme'
 import { useAction } from '@/useAction'
 import { useOnReturn } from '@/useOnReturn'
+import { useOpen } from '@/useOpen'
 
 type Undo = { meal: EatResult; dishName: string; deadline: number }
 
@@ -28,6 +29,7 @@ export default function Cart() {
 
 function CartScreen() {
   const router = useRouter()
+  const openScreen = useOpen()
   const { data: items, error: loadError, loading, put, refresh, reload } = useApi<CartItem[]>('/api/cart')
   const { refresh: refreshBadge } = useCart()
   const { busy, error, setError, run } = useAction()
@@ -109,7 +111,7 @@ function CartScreen() {
                 <View style={styles.side}>
                   <Pressable
                     accessibilityRole="link" style={styles.nameBox}
-                    onPress={() => router.push({ pathname: '/dishes/[id]', params: { id: item.dishId } })}
+                    onPress={() => openScreen({ pathname: '/dishes/[id]', params: { id: item.dishId } })}
                   >
                     <Text style={type.h3}>{item.nameAr}</Text>
                   </Pressable>

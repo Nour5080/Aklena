@@ -1,5 +1,5 @@
-import { useFocusEffect, useRouter } from 'expo-router'
-import { useCallback } from 'react'
+import { useRouter } from 'expo-router'
+import { useEffect } from 'react'
 import { Text, View } from 'react-native'
 import { useAuth } from '@/auth/AuthContext'
 import { Button } from '@/components/Button'
@@ -10,14 +10,19 @@ import { TextLink } from '@/components/TextLink'
 import { listLink } from '@/dishes/listLink'
 import { useFridge } from '@/fridge/fridgeContext'
 import { type } from '@/theme'
+import { useOnReturn } from '@/useOnReturn'
+import { useOpen } from '@/useOpen'
 
 /** What is at home: in the account when logged in, only in memory for a visitor (D-82, D-83). */
+// Above the tabs, not inside one, so that Back returns to the screen it was opened from: the cart or the list.
 export default function FridgeScreen() {
   const { userId } = useAuth()
   const router = useRouter()
+  const openScreen = useOpen()
   const { ids, ready, error, failed, add, remove, clear, reload, refresh } = useFridge()
   // It may have changed on the website since the app was opened.
-  useFocusEffect(useCallback(() => refresh(), [refresh]))
+  useEffect(() => refresh(), [refresh])
+  useOnReturn(refresh)
 
   return (
     <Screen back>
@@ -27,7 +32,7 @@ export default function FridgeScreen() {
         {userId !== null ? <Text style={type.hint}>محفوظة في حسابك.</Text> : (
           <Text style={type.hint}>
             بتاعتك إنت بس، وبتفضى لما الأبلكيشن يتقفل.{' '}
-            <TextLink label="سجّل دخول" onPress={() => router.push('/login')} /> عشان يبقى ليك تلاجة محفوظة.
+            <TextLink label="سجّل دخول" onPress={() => openScreen('/login')} /> عشان يبقى ليك تلاجة محفوظة.
           </Text>
         )}
       </View>

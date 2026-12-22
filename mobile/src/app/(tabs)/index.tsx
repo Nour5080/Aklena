@@ -1,4 +1,3 @@
-import { useRouter } from 'expo-router'
 import { useCallback, useState } from 'react'
 import { StyleSheet, Text, useWindowDimensions, View } from 'react-native'
 import { useApi } from '@/api/useApi'
@@ -20,6 +19,7 @@ import type { DishDetails, DishSummary, PagedResult } from '@/shared/types'
 import { colors, type } from '@/theme'
 import { useAction } from '@/useAction'
 import { useOnReturn } from '@/useOnReturn'
+import { useOpen } from '@/useOpen'
 import { spinMs, useWheel } from '@/useWheel'
 
 const platesOnTray = 5
@@ -44,7 +44,7 @@ export default function Home() {
 
 function Tray({ initial }: { initial: DishSummary[] }) {
   const { userId } = useAuth()
-  const router = useRouter()
+  const openScreen = useOpen()
   const { width, height } = useWindowDimensions()
   const [dishes, setDishes] = useState(initial)
   const [turn, setTurn] = useState(0)
@@ -74,7 +74,7 @@ function Tray({ initial }: { initial: DishSummary[] }) {
   // As big as the width allows, but the buttons under the tray stay on the screen of a normal phone.
   const plate = Math.max(width * 0.6, Math.min(width * 0.815, (height - 370) / 1.5, 400))
   const name = picking ? 'بنختار' : current.nameAr
-  const open = (dish: DishSummary) => router.push({ pathname: '/dishes/[id]', params: { id: dish.id } })
+  const open = (dish: DishSummary) => openScreen({ pathname: '/dishes/[id]', params: { id: dish.id } })
 
   return (
     <>
@@ -94,7 +94,7 @@ function Tray({ initial }: { initial: DishSummary[] }) {
       <View style={styles.bleed}>
         <Wheel
           dishes={dishes} turn={turn} position={position} plate={plate} busy={picking}
-          onTurn={step} onOpen={open} onPick={() => (userId === null ? router.push('/login') : void pick())}
+          onTurn={step} onOpen={open} onPick={() => (userId === null ? openScreen('/login') : void pick())}
         >
           {!picking && details && <Garnish key={current.id} ingredients={details.ingredients} plate={plate} />}
         </Wheel>
@@ -106,7 +106,7 @@ function Tray({ initial }: { initial: DishSummary[] }) {
           {userId === null ? (
             <>
               <Button kind="primary" label="شوف الطبق" disabled={picking} onPress={() => open(current)} />
-              <Button label="سجّل دخول" onPress={() => router.push('/login')} />
+              <Button label="سجّل دخول" onPress={() => openScreen('/login')} />
             </>
           ) : (
             <>

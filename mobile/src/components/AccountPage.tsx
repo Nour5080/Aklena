@@ -14,7 +14,7 @@ export function AccountPage({ children }: { children: ReactNode }) {
   const { userId } = useAuth()
   const router = useRouter()
   // Closes itself once someone is logged in, and only while it is the screen in front: the answer may arrive after
-  // the person went back, and two quick taps can open this screen twice.
+  // the person went back.
   useFocusEffect(useCallback(() => {
     if (userId !== null) leaveLogin(router)
   }, [userId, router]))

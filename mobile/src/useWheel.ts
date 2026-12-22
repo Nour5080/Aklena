@@ -1,3 +1,4 @@
+import { useCallback } from 'react'
 import { Easing, ReduceMotion, useSharedValue, withTiming } from 'react-native-reanimated'
 import { useStill } from './useStill'
 
@@ -11,15 +12,14 @@ export const spinMs = 1600
 export function useWheel() {
   const position = useSharedValue(0)
   const still = useStill()
-  return {
-    position,
-    still,
-    turnTo(turn: number, ms = stepMs) {
-      position.set(still ? turn : withTiming(turn, {
-        duration: ms,
-        easing: ms === spinMs ? Easing.bezier(0.3, 0.05, 0.15, 1) : Easing.out(Easing.cubic),
-        reduceMotion: ReduceMotion.Never, // `still` decides: Reanimated reads the setting only when the app starts
-      }))
-    },
-  }
+  // The same function between renders: a new one in the middle of a swipe makes a new PanResponder in Wheel.tsx, and
+  // the tray jumps to its first dish.
+  const turnTo = useCallback((turn: number, ms = stepMs) => {
+    position.set(still ? turn : withTiming(turn, {
+      duration: ms,
+      easing: ms === spinMs ? Easing.bezier(0.3, 0.05, 0.15, 1) : Easing.out(Easing.cubic),
+      reduceMotion: ReduceMotion.Never, // `still` decides: Reanimated reads the setting only when the app starts
+    }))
+  }, [position, still])
+  return { position, still, turnTo }
 }

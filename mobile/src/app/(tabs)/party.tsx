@@ -1,5 +1,4 @@
 import { Image } from 'expo-image'
-import { useRouter } from 'expo-router'
 import { useState } from 'react'
 import { StyleSheet, Text } from 'react-native'
 import { api } from '@/api/client'
@@ -12,6 +11,7 @@ import { Screen } from '@/components/Screen'
 import { partyCodeFrom, roomLink } from '@/party/link'
 import { type } from '@/theme'
 import { useAction } from '@/useAction'
+import { useOpen } from '@/useOpen'
 
 export default function PartyTab() {
   return (
@@ -24,13 +24,13 @@ export default function PartyTab() {
 
 function StartParty() {
   const { userId } = useAuth()
-  const router = useRouter()
+  const openScreen = useOpen()
   const { busy, error, run } = useAction()
 
   const start = () => void run(async () => {
     // 200 means you already have an open party: the answer is the same, so we just go to it.
     const { code } = await api<{ code: string }>('/api/parties', { method: 'POST' })
-    router.push(roomLink(code))
+    openScreen(roomLink(code))
   })
 
   return (
@@ -43,14 +43,14 @@ function StartParty() {
       </Text>
       {error && <ErrorMessage>{error}</ErrorMessage>}
       {userId === null
-        ? <Button kind="primary" label="سجّل دخول عشان تبدأ لمّة" onPress={() => router.push('/login')} />
+        ? <Button kind="primary" label="سجّل دخول عشان تبدأ لمّة" onPress={() => openScreen('/login')} />
         : <Button kind="hot" label={busy ? 'بنجهّز اللمّة…' : 'ابدأ لمّة'} disabled={busy} onPress={start} />}
     </Panel>
   )
 }
 
 function PasteLink() {
-  const router = useRouter()
+  const openScreen = useOpen()
   const [text, setText] = useState('')
   const [wrong, setWrong] = useState(false)
 
@@ -59,7 +59,7 @@ function PasteLink() {
     setWrong(code === null)
     if (code === null) return
     setText('')
-    router.push(roomLink(code))
+    openScreen(roomLink(code))
   }
 
   return (

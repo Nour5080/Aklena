@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { type RefObject, useRef, useState } from 'react'
 import { FlatList, RefreshControl, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useApi } from '@/api/useApi'
@@ -40,6 +40,9 @@ export function DishList({ start, onOpen, onFridge }: Props) {
   const { width, fontScale } = useWindowDimensions()
   const [filters, setFilters] = useState({ ...noFilters, ...start })
   const [sheetOpen, setSheetOpen] = useState(false)
+  // What is typed in the search box. Outside the list, which starts again with other filters; a ref, so typing
+  // does not render the list.
+  const draft = useRef(filters.search)
   const { ids: fridge } = useFridge()
   const fridgeOn = filters.fridge && fridge.length > 0
   const query = dishQuery(filters, fridge)
@@ -81,7 +84,10 @@ export function DishList({ start, onOpen, onFridge }: Props) {
                   : 'مترتبة على ذوقك: اللي بتحبه فوق، واللي أكلته قريب تحت.'}
               </Text>
             </View>
-            <SearchBox initial={filters.search} onSearch={(search) => change({ search })} />
+            {dishes.refreshError !== undefined && (
+              <ErrorMessage onRetry={dishes.retry}>{errorMessage(dishes.refreshError)}</ErrorMessage>
+            )}
+            <SearchBox draftRef={draft} onSearch={(search) => change({ search })} />
             <Button icon="filter" label={`الفلاتر${active > 0 ? ` (${active})` : ''}`} onPress={() => setSheetOpen(true)} />
             {/* The fridge's screen is outside the party. */}
             {!party && <Button icon="fridge" label={`عندي إيه في التلاجة؟ (${fridge.length})`} onPress={onFridge} />}
@@ -103,7 +109,7 @@ export function DishList({ start, onOpen, onFridge }: Props) {
               : query ? 'مفيش أطباق بالاختيارات دي.' : 'لسه مفيش أطباق منشورة.'}
           >
             {fridgeOn && !party && <Button label="زوّد مكونات" onPress={onFridge} />}
-            {query !== '' && <Button kind="primary" label="شيل الفلاتر" onPress={() => setFilters(noFilters)} />}
+            {query !== '' && <Button kind="primary" label="شيل الفلاتر" onPress={() => { draft.current = ''; setFilters(noFilters) }} />}
           </EmptyState>
         ) : undefined}
         // Under the dishes: a failed next page keeps the ones that are already here.
@@ -136,13 +142,23 @@ function PickForMe({ userId, query, onOpen }: { userId: string; query: string; o
   )
 }
 
-function SearchBox({ initial, onSearch }: { initial: string; onSearch: (text: string) => void }) {
-  const [text, setText] = useState(initial)
+function SearchBox({ draftRef, onSearch }: { draftRef: RefObject<string>; onSearch: (text: string) => void }) {
+  // oxlint-disable-next-line react/refs -- read once, when the box appears again
+  const [text, setText] = useState(() => draftRef.current)
+  const write = (value: string) => {
+    draftRef.current = value
+    setText(value)
+  }
+  const send = () => {
+    const sent = text.trim()
+    write(sent)
+    onSearch(sent)
+  }
   return (
     <TextInput
       accessibilityLabel="دوّر على طبق" placeholder="دوّر على طبق: كشري، pasta…" placeholderTextColor={colors.inkSoft}
       cursorColor={colors.rim} selectionColor={colors.line} maxLength={200} inputMode="search" returnKeyType="search"
-      value={text} onChangeText={setText} onSubmitEditing={() => onSearch(text.trim())} style={styles.search}
+      value={text} onChangeText={write} onSubmitEditing={send} style={styles.search}
     />
   )
 }

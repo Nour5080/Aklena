@@ -10,6 +10,7 @@ import { ApiError, errorMessage } from '@/shared/errors'
 import { effortLabels, minutesLabel } from '@/shared/labels'
 import type { DishDetails } from '@/shared/types'
 import { colors, type } from '@/theme'
+import { useOpen } from '@/useOpen'
 import { BilingualText } from './BilingualText'
 import { Button } from './Button'
 import { EmptyState } from './EmptyState'
@@ -56,6 +57,7 @@ function Dish({ dish }: { dish: DishDetails }) {
   const { ids: fridge } = useFridge()
   const { userId } = useAuth()
   const party = usePartyPick()
+  const openScreen = useOpen()
   const guestInParty = party !== null && userId === null // no account buttons, and no lines asking to log in
 
   return (
@@ -102,7 +104,7 @@ function Dish({ dish }: { dish: DishDetails }) {
           </View>
         )}
         <PreparationMethods dishId={dish.id} askToLogin={!guestInParty} />
-        <MoreDishes exceptId={dish.id} onOpen={(id) => router.push(dishLink(id, party?.code))} />
+        <MoreDishes exceptId={dish.id} onOpen={(id) => openScreen(dishLink(id, party?.code))} />
       </View>
     </>
   )

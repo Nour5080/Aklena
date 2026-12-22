@@ -15,6 +15,7 @@ import { dateTimeLabel, mealSourceLabels } from '@/shared/labels'
 import type { MealLog, PagedResult } from '@/shared/types'
 import { colors, type } from '@/theme'
 import { useOnReturn } from '@/useOnReturn'
+import { useOpen } from '@/useOpen'
 
 export default function History() {
   return <NeedsLogin back><HistoryScreen /></NeedsLogin>
@@ -22,6 +23,7 @@ export default function History() {
 
 function HistoryScreen() {
   const router = useRouter()
+  const openScreen = useOpen()
   const [page, setPage] = useState(1)
   const { data, error, loading, refresh, reload } = useApi<PagedResult<MealLog>>(`/api/meals?page=${page}`)
   useOnReturn(refresh) // this screen stays alive while a meal is recorded or undone in the cart
@@ -47,7 +49,7 @@ function HistoryScreen() {
             {data.items.map((meal) => (
               <Pressable
                 key={meal.id} accessibilityRole="link" style={({ pressed }) => [styles.meal, pressed && styles.pressed]}
-                onPress={() => router.push({ pathname: '/dishes/[id]', params: { id: meal.dishId } })}
+                onPress={() => openScreen({ pathname: '/dishes/[id]', params: { id: meal.dishId } })}
               >
                 <View style={styles.plate}><Plate url={meal.imageUrl} name={meal.dishNameAr} size="card" /></View>
                 <View style={styles.side}>

@@ -1,4 +1,3 @@
-import { useRouter } from 'expo-router'
 import { useState } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 import { api } from '@/api/client'
@@ -10,6 +9,7 @@ import { methodStatusLabels } from '@/shared/labels'
 import type { PreparationMethod } from '@/shared/types'
 import { colors, type } from '@/theme'
 import { useAction } from '@/useAction'
+import { useOpen } from '@/useOpen'
 import { BilingualText } from './BilingualText'
 import { Button } from './Button'
 import { Chip } from './Chip'
@@ -21,7 +21,7 @@ import { Panel } from './Panel'
 /** Other people's ways to cook the dish, plus a form to share your own (logged in only). */
 export function PreparationMethods({ dishId, askToLogin }: { dishId: string; askToLogin: boolean }) {
   const { userId } = useAuth()
-  const router = useRouter()
+  const openScreen = useOpen()
   const methods = useApi<PreparationMethod[]>(`/api/dishes/${dishId}/methods`)
   const { busy, error, run } = useAction()
   const [writing, setWriting] = useState(false)
@@ -53,7 +53,7 @@ export function PreparationMethods({ dishId, askToLogin }: { dishId: string; ask
         </View>
       ))}
 
-      {userId === null ? askToLogin && <Button label="سجّل دخول عشان تشارك طريقتك" onPress={() => router.push('/login')} />
+      {userId === null ? askToLogin && <Button label="سجّل دخول عشان تشارك طريقتك" onPress={() => openScreen('/login')} />
         : writing ? <MethodForm dishId={dishId} onSent={methods.reload} />
         : <Button label="شارك طريقتك" onPress={() => setWriting(true)} />}
 

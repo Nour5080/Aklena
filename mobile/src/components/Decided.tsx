@@ -6,6 +6,7 @@ import { nameSize } from '@/fit'
 import { nameOf } from '@/party/texts'
 import type { Party } from '@/shared/types'
 import { type } from '@/theme'
+import { useOpen } from '@/useOpen'
 import { useStill } from '@/useStill'
 import { Button } from './Button'
 import { Plate } from './Plate'
@@ -13,6 +14,7 @@ import { Plate } from './Plate'
 /** The whole screen says what was chosen. It lies on the blue cloth. */
 export function Decided({ party }: { party: Party }) {
   const router = useRouter()
+  const openScreen = useOpen()
   const still = useStill()
   const { width, height } = useWindowDimensions()
   const dish = party.decidedDish
@@ -37,7 +39,7 @@ export function Decided({ party }: { party: Party }) {
       <Text style={[type.body, styles.white]}>{people}</Text>
       <View style={styles.actions}>
         {!isGuest && <Button label="شوف أكلت إيه" onPress={() => router.dismissTo('/account/history', { withAnchor: true })} />}
-        {dish && <Button kind="onBlue" label="افتح الطريقة" onPress={() => router.push({ pathname: '/dishes/[id]', params: { id: dish.dishId } })} />}
+        {dish && <Button kind="onBlue" label="افتح الطريقة" onPress={() => openScreen({ pathname: '/dishes/[id]', params: { id: dish.dishId } })} />}
       </View>
     </>
   )

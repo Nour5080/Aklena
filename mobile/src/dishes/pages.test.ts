@@ -1,5 +1,5 @@
 import type { DishSummary } from '@/shared/types'
-import { addPage, hasMore, noPages, pagesFor } from './pages'
+import { addPage, failPage, hasMore, noPages, pagesFor, refreshFailed } from './pages'
 
 const dish = (id: string) => ({ id, nameAr: id }) as DishSummary
 const answer = (ids: string[], totalCount = 20) => ({ items: ids.map(dish), page: 1, pageSize: 9, totalCount })
@@ -23,8 +23,22 @@ test('page 1 again (pull down) replaces the list', () => {
   expect([again.page, again.total]).toEqual([1, 2])
 })
 
-test('an answer takes the old error away', () =>
-  expect(addPage({ ...first, error: new Error('x') }, answer(['c']), 2).error).toBeUndefined())
+test('a failed refresh keeps the dishes', () => {
+  const failed = failPage(first, 1, new Error('x'))
+  expect(ids(failed)).toEqual(['a', 'b'])
+  expect([failed.page, failed.total]).toEqual([1, 20])
+  expect(failed.failed?.page).toBe(1)
+  expect(refreshFailed(failed)).toBe(true)
+})
+
+test('a failed next page or first load is not a failed refresh', () => {
+  expect(refreshFailed(failPage(first, 2, new Error('x')))).toBe(false)
+  expect(refreshFailed(failPage(noPages('x'), 1, new Error('x')))).toBe(false)
+  expect(refreshFailed(first)).toBe(false)
+})
+
+test('a good answer takes the old failure away', () =>
+  expect(addPage(failPage(first, 2, new Error('x')), answer(['c']), 2).failed).toBeUndefined())
 
 test('a different userId starts with an empty list', () => {
   expect(pagesFor(first, 'nour|')).toBe(first)

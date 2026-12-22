@@ -7,6 +7,7 @@ import { useCart } from '@/cart/CartContext'
 import { errorMessage } from '@/shared/errors'
 import { type } from '@/theme'
 import { useAction } from '@/useAction'
+import { useOpen } from '@/useOpen'
 import { Button } from './Button'
 import { ErrorMessage } from './Message'
 import { TextLink } from './TextLink'
@@ -17,6 +18,7 @@ type Props = { dishId: string; myLiked: boolean | null; inCart: boolean }
 export function TasteButtons({ dishId, myLiked, inCart }: Props) {
   const { userId } = useAuth()
   const router = useRouter()
+  const openScreen = useOpen()
   const { refresh } = useCart()
   const { busy, error, run } = useAction()
   // Starts from what the server sent, then follows the user's taps.
@@ -27,7 +29,7 @@ export function TasteButtons({ dishId, myLiked, inCart }: Props) {
     return (
       <View style={styles.taste}>
         <Text style={type.hint}>سجّل دخولك عشان تقول رأيك في الطبق وتحطه في السلة.</Text>
-        <Button kind="primary" label="دخول" onPress={() => router.push('/login')} />
+        <Button kind="primary" label="دخول" onPress={() => openScreen('/login')} />
       </View>
     )
   }

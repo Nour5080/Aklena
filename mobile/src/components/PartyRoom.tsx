@@ -11,6 +11,7 @@ import { errorMessage } from '@/shared/errors'
 import type { Party, PartyCartItem, PartyParticipant } from '@/shared/types'
 import { colors, touch, type } from '@/theme'
 import { useAction } from '@/useAction'
+import { useOpen } from '@/useOpen'
 import { Button } from './Button'
 import { ConfirmDialog } from './ConfirmDialog'
 import { EmptyState } from './EmptyState'
@@ -26,7 +27,7 @@ type Props = { party: Party; /** Undefined for a logged-in user. */ guestToken: 
 
 /** An open party: the tray, the dishes with who wants them, and the people. */
 export function PartyRoom({ party, guestToken, reload }: Props) {
-  const router = useRouter()
+  const openScreen = useOpen()
   const { busy, error, run } = useAction()
   const [selectedId, setSelectedId] = useState<string>()
   const [ask, setAsk] = useState<Ask>()
@@ -84,7 +85,7 @@ export function PartyRoom({ party, guestToken, reload }: Props) {
                 {selected.count} من {party.participants.length} عايزين الطبق ده:{' '}
                 {selected.addedBy.map((id) => (id === party.myParticipantId ? 'إنت' : names.get(id) ?? '؟')).join('، ')}
               </Text>
-              <Pressable accessibilityRole="link" onPress={() => router.push(dishLink(selected.dishId, party.code))} style={styles.recipe}>
+              <Pressable accessibilityRole="link" onPress={() => openScreen(dishLink(selected.dishId, party.code))} style={styles.recipe}>
                 <Text style={[type.strong, styles.link]}>المكونات والطريقة</Text>
               </Pressable>
               {selected.addedByMe
@@ -97,7 +98,7 @@ export function PartyRoom({ party, guestToken, reload }: Props) {
 
         <Button
           kind={selected ? 'quiet' : 'primary'} icon="plus" label="اتصفّح الأطباق وضيف"
-          onPress={() => router.push(listLink({}, party.code))}
+          onPress={() => openScreen(listLink({}, party.code))}
         />
 
         <View style={styles.section}>

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { api } from '@/api/client'
 import type { DishSummary, PagedResult } from '@/shared/types'
-import { addPage, hasMore, noPages, pageSize, pagesFor } from './pages'
+import { addPage, failPage, hasMore, noPages, pageSize, pagesFor, refreshFailed } from './pages'
 
 /**
  * The dish list, one page after the other. `more` asks for the next page and adds it to the end; `refresh` starts
@@ -18,7 +18,7 @@ export function useDishPages(query: string, userId: string | null) {
   // The page that is on its way, or null. A new object starts a new request.
   const [asked, setAsked] = useState<{ key: string; page: number } | null>(null)
   const wanted = asked?.key === key ? asked : null
-  const firstTime = pages.page === 0 && pages.error === undefined
+  const firstTime = pages.page === 0 && pages.failed === undefined
   if (firstTime && !wanted) setAsked({ key, page: 1 })
 
   useEffect(() => {
@@ -29,7 +29,7 @@ export function useDishPages(query: string, userId: string | null) {
     params.set('pageSize', String(pageSize))
     api<PagedResult<DishSummary>>(`/api/dishes?${params}`, { signal: controller.signal })
       .then((answer) => (old: typeof state) => addPage(old, answer, wanted.page))
-      .catch((error: unknown) => (old: typeof state) => ({ ...old, error }))
+      .catch((error: unknown) => (old: typeof state) => failPage(old, wanted.page, error))
       .then((change) => {
         if (controller.signal.aborted) return
         setState((old) => (old.key === key ? change(old) : old))
@@ -39,23 +39,28 @@ export function useDishPages(query: string, userId: string | null) {
   }, [key, query, wanted])
 
   function ask(page: number) {
-    setState((old) => ({ ...old, error: undefined }))
+    setState((old) => ({ ...old, failed: undefined }))
     setAsked({ key, page })
   }
+
+  const ofRefresh = refreshFailed(pages)
 
   return {
     items: pages.items,
     total: pages.total,
-    error: pages.error,
+    /** Of the first load or the next page. */
+    error: ofRefresh ? undefined : pages.failed?.error,
+    /** Of a pull down: the old list is still there. */
+    refreshError: ofRefresh ? pages.failed?.error : undefined,
     /** False until the first page is here. */
     started: pages.page > 0,
     refreshing: pages.page > 0 && wanted?.page === 1,
     hasMore: hasMore(pages),
-    /** The next page. Does nothing while a request is on its way, or after a failed one: that waits for `retry`. */
+    /** The next page. Does nothing while a request is on its way, or after a failed next page: that waits for `retry`. */
     more: () => {
-      if (!wanted && pages.error === undefined && hasMore(pages)) ask(pages.page + 1)
+      if (!wanted && (!pages.failed || ofRefresh) && hasMore(pages)) ask(pages.page + 1)
     },
     refresh: () => ask(1),
-    retry: () => ask(pages.page + 1),
+    retry: () => ask(pages.failed?.page ?? pages.page + 1),
   }
 }

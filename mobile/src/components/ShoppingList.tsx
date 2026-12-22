@@ -1,4 +1,4 @@
-import { useFocusEffect, useRouter } from 'expo-router'
+import { useFocusEffect } from 'expo-router'
 import { useCallback, useState } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 import { useApi } from '@/api/useApi'
@@ -7,6 +7,7 @@ import { errorMessage } from '@/shared/errors'
 import { toHave } from '@/shared/fridge'
 import type { ShoppingItem } from '@/shared/types'
 import { type } from '@/theme'
+import { useOpen } from '@/useOpen'
 import { Button } from './Button'
 import { Chip, ChoiceChip } from './Chip'
 import { ErrorMessage, Loading } from './Message'
@@ -15,7 +16,7 @@ import { Panel } from './Panel'
 /** What the cart dishes need. The cart gives it a new `key` when its dishes change, so it loads again. */
 export function ShoppingList() {
   const { ids, ready } = useFridge()
-  const router = useRouter()
+  const openScreen = useOpen()
   // The fridge as it is while this screen is open. This screen stays alive behind the fridge screen, and must not ask
   // the server again for each ingredient that is added there.
   const [fridge, setFridge] = useState(ids)
@@ -27,7 +28,7 @@ export function ShoppingList() {
       {/* Asked for after the fridge is known: an empty fridge while loading would ask twice. */}
       {ready ? <List fridge={fridge} /> : <Loading />}
       <Text style={type.hint}>الأطباق اللي لسه مالهاش مكونات مش ظاهرة هنا.</Text>
-      <Button icon="fridge" label="عدّل التلاجة" onPress={() => router.push('/dishes/fridge')} />
+      <Button icon="fridge" label="عدّل التلاجة" onPress={() => openScreen('/dishes/fridge')} />
     </Panel>
   )
 }

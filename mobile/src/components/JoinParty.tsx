@@ -1,5 +1,4 @@
 import { Image } from 'expo-image'
-import { useRouter } from 'expo-router'
 import { useState } from 'react'
 import { StyleSheet, Text } from 'react-native'
 import { api } from '@/api/client'
@@ -11,6 +10,7 @@ import { ApiError, errorMessage } from '@/shared/errors'
 import type { JoinResult, PartyPreview } from '@/shared/types'
 import { type } from '@/theme'
 import { useAction } from '@/useAction'
+import { useOpen } from '@/useOpen'
 import { Button } from './Button'
 import { Field } from './Field'
 import { ErrorMessage, Loading } from './Message'
@@ -22,7 +22,7 @@ type Props = { code: string; /** They were in the party until the host took them
 /** What a person sees before they are in the party. `onJoined` makes the room load. */
 export function JoinParty({ code, removed, onJoined }: Props) {
   const { userId } = useAuth()
-  const router = useRouter()
+  const openScreen = useOpen()
   const preview = useApi<PartyPreview>(`/api/parties/${code}/preview`)
   const { busy, error, run } = useAction()
   const [name, setName] = useState('')
@@ -69,7 +69,7 @@ export function JoinParty({ code, removed, onJoined }: Props) {
             <>
               <Text style={[type.hint, styles.center]}>عندك حساب؟</Text>
               {/* The login comes back to this screen. */}
-              <Button label="سجّل دخولك" onPress={() => router.push('/login')} />
+              <Button label="سجّل دخولك" onPress={() => openScreen('/login')} />
             </>
           )}
         </>

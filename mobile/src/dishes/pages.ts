@@ -9,7 +9,8 @@ export type Pages = {
   /** How many pages are loaded; 0 before the first answer. */
   page: number
   total: number
-  error?: unknown
+  /** The request that failed last: which page, and why. */
+  failed?: { page: number; error: unknown }
 }
 
 export const noPages = (key: string): Pages => ({ key, items: [], page: 0, total: 0 })
@@ -29,5 +30,10 @@ export function addPage(old: Pages, answer: PagedResult<DishSummary>, page: numb
     total: answer.totalCount,
   }
 }
+
+export const failPage = (old: Pages, page: number, error: unknown): Pages => ({ ...old, failed: { page, error } })
+
+/** Page 1 failed over a list that is already shown: a pull down, not the first load. */
+export const refreshFailed = ({ page, failed }: Pages): boolean => page > 0 && failed?.page === 1
 
 export const hasMore = ({ page, total }: Pages): boolean => page > 0 && page * pageSize < total
