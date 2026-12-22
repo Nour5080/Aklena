@@ -20,13 +20,13 @@
 ---
 
 ## 2026-12-22 — Task 6.5: the dish list in the app
-**Phase / Task:** Phase 6, Task 6.5 — In Progress: only the check on the phone itself is left.
+**Phase / Task:** Phase 6, Task 6.5 — Completed.
 **Done:** all dishes, 9 at a time with the next ones near the end, search, and the web's five filters in a window from the bottom. Pull down loads the list again. A failed next page keeps the dishes with "جرّب تاني" under them. Two cards in a row, one when the phone's font is large. Back from a dish shows the same place. The list belongs to a person and a set of filters, so another account starts with an empty one.
 **Files changed:** `mobile/src/dishes/` (new), `mobile/src/components/` (`Cloth`, `DishCard`, `DishList`, `FilterSheet` new; `Screen`), `mobile/src/app/(tabs)/dishes/`, `mobile/src/app/dishes/[id].tsx`, docs.
-**Tests:** the query and the page logic written first and seen failing. `npm test`: 78 pass; types and lint clean. On the emulator, as a visitor: filters, search, no results, a page that fails with the API stopped and then loads, pull down, a dish and back, font size 1.5. Not checked: the phone, a logged-in person's order.
+**Tests:** the query and the page logic written first and seen failing. `npm test`: 78 pass; types and lint clean. On the emulator, as a visitor: filters, search, no results, a page that fails with the API stopped and then loads, pull down, a dish and back, font size 1.5. On the phone: a filter, a scroll past the third page, a dish and back to the same place. Not checked: a logged-in person's order.
 **New decisions:** none.
 **Issues / Blocked:** the countries are closed behind one button in the filter window, because the app has no drop-down like the web's. The dish page shows only the photo and the name until Task 6.6. The fridge filter comes with Task 6.7, "اختارلي" with Task 6.8. Changing the phone's font size while the app is open starts it again on its first tab.
-**Next:** the phone check of 6.5, then Task 6.6.
+**Next:** Task 6.6.
 
 ---
 

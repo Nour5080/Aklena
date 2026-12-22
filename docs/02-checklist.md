@@ -790,7 +790,7 @@ Tests sit next to the code (`session.test.ts`). Screens have no logic worth a un
 **Produces:** `type Filters = { search, region, cuisineId, maxMinutes, effort, meal: string; fridge: boolean }` · `dishQuery(filters: Filters, fridgeIds: number[]): string` · `useDishPages(query, userId)` with the web's result · `DishList({ onOpen, party? })`, reused in 6.12
 - [x] Tests first: `dishQuery` leaves out empty filters, sends `have` only when `fridge` is on and ids exist, encodes Arabic · `addPage` drops a dish that came twice · a different `userId` starts with an empty list
 - [x] 9 at a time, the next 9 near the end; pull down to load again; a failed next page keeps the dishes on the screen with "جرّب تاني"
-- [ ] Phone: filter, scroll to the third page, open a dish, go back: same place (passed on the emulator; the phone was in use) → Commit: `feat(mobile): dish list`
+- [x] Phone: filter, scroll to the third page, open a dish, go back: same place → Commit: `feat(mobile): dish list`
 
 ### Task 6.6: Dish page
 **Files:** `src/app/dishes/[id].tsx`, `src/cart/CartProvider.tsx`, `src/components/{TasteButtons,Ingredients,Steps,PreparationMethods,PhotoCredit}.tsx`, `src/openLink.ts`
