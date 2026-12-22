@@ -22,7 +22,7 @@
 | 2. Taste & ranking | **Completed** |
 | 3. Content & filters | **Completed** |
 | 4. Party | **In Progress** (demo passed 2026-12-22; a real party at home, on phones, waits for the addresses of Phase 5) |
-| 5. Deployment | Pending |
+| 5. Deployment | **In Progress** (started by Nour 2026-12-22). **Needs Decision:** the host |
 | 6. Android app | **In Progress** (started 2026-12-22, before Phase 5: D-104). Tasks 6.1 to 6.12 Completed; 6.13 and 6.14 Blocked until Phase 5 gives the addresses |
 
 ## Global constraints
@@ -448,7 +448,7 @@ client/src/               party.ts (guest token per party code); pages/{NewParty
 - [x] Reaction, settings, eat and undo sent twice at once (2026-12-15): `Reaction_TwoAtOnce_KeepsTheLastSaved`, `Settings_TwoAtOnce_KeepsTheLastSaved`, `Eat_TwiceAtOnce_LogsOneMeal`, `Undo_TwiceAtOnce_RestoresTheCartOnce`. All green: 473 (105 domain + 368 API), 0 warnings.
 - [x] Update `04-worklog.md` + checkboxes → demo to Nour (2026-12-22, passed)
 - [ ] A real party at home ends with a decision in < 5 min: other devices cannot open `localhost`, so it waits for the addresses of Phase 5
-- [ ] Phase 5 approval from Nour
+- [x] Phase 5 approval from Nour (2026-12-22)
 
 # Improvements: fridge — In Progress (approved by Nour 2026-12-15; separate from Phase 4)
 
@@ -702,7 +702,28 @@ From Nour's question about caching. Client only. No packages.
 - [x] `dotnet test` all green (720: 171 Domain + 549 Api)
 - [x] Commit: `feat(api): count requests before the login is checked (D-101)`
 
-# Phase 5: Deployment — Pending (D-63: its own phase; the host is chosen when it starts)
+# Phase 5: Deployment — In Progress (D-63: its own phase; the host is chosen when it starts)
+
+### Free hosts for the API and the database, read on 2026-12-22 (the hosts' own pages, except where it says so)
+| | MonsterASP.NET Free | Azure for Students (App Service F1 + Azure SQL free) | Render Free + Neon Free |
+|---|---|---|---|
+| Card | no | no, but only full-time university students, 18 or older, with a university email; renewed every year | Neon no (from a search result); Render does not say one is needed |
+| Database | SQL Server 2025, 1 GB | SQL Server, 32 GB, 100,000 vCore seconds a month | PostgreSQL, 1 GB: new migrations, and the locks and error codes in `AppDbContext` rewritten |
+| WebSockets | no fixed limit | 5 at a time; the Android app has no other way to connect | yes |
+| Sleeps after | 3 hours without a request | no Always On; the database after 15 minutes | 15 minutes, about a minute to wake |
+| Limits | 256 MB memory (past it the app restarts); traffic "limited", no number | 60 CPU minutes and 165 MB out a day, then stopped until midnight UTC | 512 MB, 0.1 CPU, 5 GB out a month |
+| HTTPS | by a support ticket after the first upload; the price table says it is not included | automatic; the page does not name the free plan | automatic; the page does not name the free plan |
+| Backups | none | 32 GB of backup storage | Neon: back to any point in the last 6 hours |
+| Risk | the terms say testing and learning only, no production or commercial use; it can be changed, stopped or deleted without notice, and the subdomain can be taken back. A search result says Google once blocked `runasp.net`, another that some providers in the UAE do not open it; the cause and today's state are not verified | ends when the student status ends | the database change; the slow first visit |
+
+Left out: Azure's normal free account (asks for a card, D-64) and Somee (a 30 MB database, and an ad on every page).
+The API uses about 150 MB on this computer (74 MB private), measured once with one visitor.
+
+The website is static files (1.4 MB). Proposed: Cloudflare (Pages, or Workers Static Assets, which its docs advise for new sites): it can send the headers of D-92, and Pages opens `index.html` for `/party/{code}`. Not found on the pages read: whether signing up asks for a card. Alternative: the API serves the website from its own address (one account less, but the website sleeps and falls with the API).
+
+- [ ] **Needs Decision:** the host. Proposed: a trial of MonsterASP.NET for the API and the database, and Cloudflare for the website. If the trial fails: Render + Neon.
+- [ ] The trial, before anything depends on the addresses: HTTPS really turns on for the free plan (until then the API's redirect to https, D-96, leads nowhere, and it may get in the way of the certificate); a live party over WebSockets; memory stays under 256 MB; the address is clean in Google's Safe Browsing report and opens on a phone's mobile data; the website serves `/.well-known/assetlinks.json` and opens `/party/{code}` directly
+- [ ] **Needs Decision, before Task 6.13:** MonsterASP.NET does not promise an address that never changes. If it goes, everyone needs a new APK, and without our own backups the data goes too
 - [ ] The host must give what the Android app needs (`06-mobile-app.md` §3): https addresses for the website and the API that will not change, WebSockets, and a website that serves `/.well-known/assetlinks.json`.
 - [ ] Choose a free host (D-63, D-64: no cost at all; check free tiers live first), then plan.
 - [ ] Set `Proxy:Networks` to the host's proxy only (D-96; the code is ready), then check on the host that http goes to https without a loop, and that two visitors get separate counts: the limits of D-72 use the visitor's address. If the host runs on IIS, set the body limit there too.

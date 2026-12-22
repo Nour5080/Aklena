@@ -19,6 +19,17 @@
 
 ---
 
+## 2026-12-22 — Phase 5 started: free hosts compared
+**Phase / Task:** Phase 5 — In Progress, research only. Started by Nour.
+**Done:** the free plans of MonsterASP.NET, Azure, Render, Neon, Somee and Cloudflare compared, mostly from their own pages (table in `02-checklist.md`, Phase 5; it marks what came from a search result or was not found).
+**Files changed:** docs only.
+**Tests:** none; no account was made and nothing was put online.
+**New decisions:** none yet.
+**Issues / Blocked:** **Needs Decision:** the host. The pages of MonsterASP.NET disagree about HTTPS on the free plan, so it needs a trial first.
+**Next:** Nour chooses the host → plan of Phase 5 → trial.
+
+---
+
 ## 2026-12-22 — Phase 4 demo passed
 **Phase / Task:** Phase 4 / Task 4.7 — In Progress (only the party at home is left).
 **Done:** Nour ran the party demo on the dev DB with three screens on this computer: two accounts and a guest in a private window. Nour reported every step as expected.
