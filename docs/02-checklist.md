@@ -797,14 +797,14 @@ Tests sit next to the code (`session.test.ts`). Screens have no logic worth a un
 **Produces:** `useCart(): { ids, refresh }` (count on the tab) · `openLink(url: string): Promise<void>`
 - [x] Tests first: `openLink` opens `https` only · `videoLink(url)` gives `https://www.youtube.com/watch?v={id}`, or null when there is no id
 - [x] Everything on the web's dish page: photo and credit, facts, ingredients with "عندي" / "ناقصك", steps, video button, like, dislike, cart, preparation methods (read, send, delete own)
-- [ ] Phone: long name; no photo; only English steps (left to right); a dish that is not published (404 text) → Commit: `feat(mobile): dish page`
+- [x] Phone: long name; no photo; only English steps (left to right); a dish that is not published (404 text) → Commit: `feat(mobile): dish page`
 
 ### Task 6.7: Fridge
 **Files:** `src/fridge/{FridgeProvider.tsx,fridgeContext.ts}`, `src/app/(tabs)/dishes/fridge.tsx`
 **Produces:** `useFridge()` with the web's `FridgeInfo`
 - [x] Tests first: a visitor's ids are gone after a login and are not sent to the account · another user never sees the first one's ids · two quick adds both reach the server, in order · a failed save loads the real list and keeps the error
 - [x] Search, suggestions, add, remove, empty; 50 at most
-- [ ] Phone: add on the app, see it on the web → Commit: `feat(mobile): fridge`
+- [x] Phone: add on the app, see it on the web → Commit: `feat(mobile): fridge`
 
 ### Task 6.8: Home
 **Files:** `src/dishes/{pickDish,wheel}.ts`, `src/components/Wheel.tsx`, `src/app/(tabs)/index.tsx`

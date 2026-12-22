@@ -20,24 +20,24 @@
 ---
 
 ## 2026-12-22 — Task 6.7: the fridge in the app
-**Phase / Task:** Phase 6, Task 6.7 — In Progress: written and checked on the emulator, the check on the phone is left.
+**Phase / Task:** Phase 6, Task 6.7 — Completed.
 **Done:** "عندي إيه في التلاجة؟" from the dish list: search, suggestions, add, remove, empty, 50 at most. With an account it is saved in the account (D-82); a visitor's is only in memory (D-83) and is not copied by a login. The list has "وريني اللي أقدر أعمله باللي عندي", with the match and what is missing on each card; the dish page marks "عندي" and "ناقصك". Opening the fridge again brings what was changed on the website.
 **Files changed:** `mobile/src/fridge/` (new: `store`, `FridgeProvider`, `fridgeContext`), `mobile/src/dishes/listLink.ts`, `mobile/src/components/` (`FridgePicker` new; `Chip`, `DishList`), `mobile/src/app/` (`_layout`, `(tabs)/dishes/fridge` new, `(tabs)/dishes/index`, `dishes/[id]`), docs.
-**Tests:** the rules of the fridge written first and seen failing. `npm test`: 112 pass; types and lint clean. On the emulator, as a visitor: suggestions, search, the filtered list, the marks on a dish. Against the test database: a visitor with 4 ingredients logs in and sees an empty fridge, two quick adds and a remove reach the server, a change from another device shows, a logout empties it, a second person sees nothing of the first, a save with the API stopped shows the error and "جرّب تاني" works, empty. Not checked: the phone, the website beside the app, the limit of 50 on the screen.
+**Tests:** the rules of the fridge written first and seen failing. `npm test`: 112 pass; types and lint clean. On the emulator, as a visitor: suggestions, search, the filtered list, the marks on a dish. Against the test database: a visitor with 4 ingredients logs in and sees an empty fridge, two quick adds and a remove reach the server, a change from another device shows, a logout empties it, a second person sees nothing of the first, a save with the API stopped shows the error and "جرّب تاني" works, empty. On the phone, with the website open beside it: two ingredients added in the app show on the website, one removed on the website is gone in the app, a logout empties it. Not checked: the limit of 50 on the screen.
 **New decisions:** none.
 **Issues / Blocked:** the rules are in a file without React (`store.ts`), so that they can be tested. One difference from the website: after a failed save the real list is loaded only when no other save is waiting. On the website an ingredient added right after a failed one can disappear from the screen although it was saved; found by reading the code, not tried there, and not changed.
-**Next:** the check on the phone for Tasks 6.6 and 6.7, then Task 6.8.
+**Next:** Task 6.8.
 
 ---
 
 ## 2026-12-22 — Task 6.6: the dish page in the app
-**Phase / Task:** Phase 6, Task 6.6 — In Progress: written and checked on the emulator, the check on the phone is left.
+**Phase / Task:** Phase 6, Task 6.6 — Completed.
 **Done:** the web's dish page: name, photo and its credit, facts, like and dislike, the cart button, ingredients, steps, video, preparation methods (read, send, delete your own) and other dishes. The cart tab shows how many dishes are in the cart, and nothing after a logout. English texts start from the left. The cuisine opens the list with that cuisine only.
 **Files changed:** `mobile/src/cart/` (new), `mobile/src/openLink.ts`, `fit.ts`, `direction.ts` and `dishes/steps.ts` with their tests, `mobile/src/components/` (`BilingualText`, `Ingredients`, `MoreDishes`, `PhotoCredit`, `PreparationMethods`, `Steps`, `TasteButtons`, `TasteLine`, `TextLink`, `Video` new; `Button`, `Cloth`, `DishList`, `Screen`), `mobile/src/app/` (`_layout`, `(tabs)/_layout`, `(tabs)/dishes/index`, `dishes/[id]`), docs.
-**Tests:** links, steps and the size of the name written first and seen failing; the direction of a text got its test with its code. `npm test`: 101 pass; types and lint clean. On the emulator, as a visitor: a full dish, the longest name, a dish with no photo, a dish that is not there, the cuisine, the photo's two links, the video, font size 1.5. Against the test database: login from the dish page and back to it, like, dislike, clearing it, cart in and out, a method that is too short, sent, and deleted, a dish with English steps only. Not checked: the phone, a screen reader, the message for a full cart, the "عندي" and "ناقصك" marks (the fridge comes with Task 6.7).
+**Tests:** links, steps and the size of the name written first and seen failing; the direction of a text got its test with its code. `npm test`: 101 pass; types and lint clean. On the emulator, as a visitor: a full dish, the longest name, a dish with no photo, a dish that is not there, the cuisine, the photo's two links, the video, font size 1.5. Against the test database: login from the dish page and back to it, like, dislike, clearing it, cart in and out, a method that is too short, sent, and deleted, a dish with English steps only. On the phone: the longest name, a dish with no photo, a dish that is not there, English steps only, a login from the dish page and back to it. Not checked: the video and the photo's links on the phone, a screen reader, the message for a full cart, the "عندي" and "ناقصك" marks (the fridge comes with Task 6.7).
 **New decisions:** none.
 **Issues / Blocked:** the video opens in YouTube or the browser; the app has no player of its own. Links that are not `https` do nothing.
-**Next:** the check on the phone, and Task 6.7.
+**Next:** Task 6.7.
 
 ---
 
