@@ -19,6 +19,22 @@
 
 ---
 
+## 2026-12-22 — Phase 4 demo passed
+**Phase / Task:** Phase 4 / Task 4.7 — In Progress (only the party at home is left).
+**Done:** Nour ran the party demo on the dev DB with three screens on this computer: two accounts and a guest in a private window. Nour reported every step as expected.
+**Files changed:** docs only.
+**Tests:** by hand, by Nour:
+- The second account and the guest join with the link and show on the host's screen without a refresh.
+- All three pick dishes and the counts change on every screen. The second account takes back its own pick and has no button for the host's.
+- The host decides on a dish that is not the top one, and all three screens show it. The meal is in the history of both accounts, the guest has no history, and the host's cart is as it was.
+
+Not part of the demo, covered by API tests: the guest token on `/api/cart`, and a party closing after 3 hours.
+**New decisions:** none.
+**Issues / Blocked:** "a real party at home ends with a decision in < 5 min" was not measured. Other devices cannot open `localhost`, so it waits for the addresses of Phase 5.
+**Next:** Nour approves Phase 5 → choose a free host (D-63, D-64).
+
+---
+
 ## 2026-12-22 — Phone checks of Tasks 6.9 to 6.12
 **Phase / Task:** Phase 6 — Tasks 6.9 to 6.12 Completed.
 **Done:** the checks on the phone (Galaxy S22 Ultra, debug build) against the test database, with the website as the other person.

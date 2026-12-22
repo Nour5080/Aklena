@@ -28,7 +28,7 @@ Aklena ranks a catalog of dishes for each user by taste and by how long ago they
 | 1. Foundation + catalog | Completed |
 | 2. Taste and ranking | Completed |
 | 3. Content and filters | Completed |
-| 4. Party | Code complete, waiting for the final demo |
+| 4. Party | Demo passed; a real party at home waits for Phase 5 |
 | 5. Deployment (free hosting only) | Pending |
 
 Details are in [docs/02-checklist.md](docs/02-checklist.md). Decision numbers like D-41 point to [docs/03-decisions.md](docs/03-decisions.md).

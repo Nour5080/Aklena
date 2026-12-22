@@ -21,7 +21,7 @@
 | 1. Foundation + catalog | **Completed** (approved by Nour 2026-12-12) |
 | 2. Taste & ranking | **Completed** |
 | 3. Content & filters | **Completed** |
-| 4. Party | **In Progress** (waiting for Nour's demo) |
+| 4. Party | **In Progress** (demo passed 2026-12-22; a real party at home, on phones, waits for the addresses of Phase 5) |
 | 5. Deployment | Pending |
 | 6. Android app | **In Progress** (started 2026-12-22, before Phase 5: D-104). Tasks 6.1 to 6.12 Completed; 6.13 and 6.14 Blocked until Phase 5 gives the addresses |
 
@@ -436,17 +436,19 @@ client/src/               party.ts (guest token per party code); pages/{NewParty
 - [x] Party room: participants, shared cart with counts and who added each dish, add from a dish search, remove own lines, live updates; host sees "هناكل ده" (with "متأكد؟"), and "خلّص اللمّة"; closed / decided state shown to everyone.
 - [x] `npm run build` + `npm run lint` clean; manual check (test DB, one browser + direct API calls as the second person, see worklog) → Commit: `feat(client): party`
 
-### Task 4.7: Phase close — In Progress (waiting for Nour's demo)
+### Task 4.7: Phase close — In Progress (demo passed 2026-12-22; the party at home is left)
 - [x] `dotnet test` all green (451: 105 domain + 346 API, 0 warnings); `npm run build` + `npm run lint` clean.
-- [ ] Manual: user A starts a party → copies the link → user B joins → a guest joins in a private window with a name → all three add dishes, counts update live on every screen → B removes their own line, cannot remove A's → the guest's token does not open `/api/cart` → A picks a dish that is not the top one → A's and B's history show it (source Party), the guest has none, A's personal cart is unchanged → the party shows as closed for everyone; a second party left alone 3 h (clock moved in a test) closes.
+- [x] Manual: user A starts a party → copies the link → user B joins → a guest joins in a private window with a name → all three add dishes, counts update live on every screen → B removes their own line, cannot remove A's → the guest's token does not open `/api/cart` → A picks a dish that is not the top one → A's and B's history show it (source Party), the guest has none, A's personal cart is unchanged → the party shows as closed for everyone; a second party left alone 3 h (clock moved in a test) closes.
   - [x] Covered by API tests: B cannot remove A's line (`PartyCart_RemoveOthersLine_Returns404`), the guest token does not open `/api/cart` (`GuestToken_RejectedByUserEndpoints`), history shows Party for users and nothing for guests, personal carts unchanged (`Decide_*`), 3 h close (`Party_InactiveThreeHours_Closes`).
   - [x] Clicked on the test DB in one browser with direct API calls as the second person (Task 4.6 worklog).
-  - [ ] The full run with three screens (two accounts + a private window) on the dev DB is the demo.
+  - [x] The full run with three screens (two accounts + a private window) on the dev DB is the demo (2026-12-22, done by Nour, passed).
 - [x] Simultaneous requests no longer return 500 (2026-12-15), `PartyRaceTests`: `Join_SameGuestNameAtOnce_SecondReturns409`, `Join_SameUserAtOnce_BothGetTheSameParticipant`, `Add_SameDishAtOnce_IsOneLine`, `Remove_SameLineAtOnce_SecondReturns404`. All green: 455 (105 domain + 350 API), 0 warnings.
 - [x] D-65 (2026-12-15): simultaneous changes follow the party rules, no migration. `PartyRaceTests`: `Join_LastPlaceAtOnce_SecondReturns409`, `Add_LastDishAtOnce_SecondReturns400`, `Decide_TwiceAtOnce_LogsTheFirstOnly`, `Join_WhileTheHostDecides_Returns409`, `Decide_WhileSomeoneJoins_LogsTheirMealToo`, `Add_WhileTheHostDecides_Returns409`, `Add_DifferentDishesAtOnce_SavesBoth`, `Join_NineteenGuestsAtOnce_AllGetIn`, `View_InactivePartyAtOnce_BothSeeItEnded`, `Start_WhileTheInactivePartyIsClosed_CreatesANewOne`; `PartyJoinTests`: `Party_Join_GuestNameSameForTheDatabase_Returns409`. All green: 467 (105 domain + 362 API), 0 warnings.
 - [x] Personal cart, same dish added twice at once (2026-12-15): `Cart_AddSameDishAtOnce_KeepsOneItem`, `Cart_AddWhileInterestIsStored_SavesTheItem`. All green: 469 (105 domain + 364 API), 0 warnings.
 - [x] Reaction, settings, eat and undo sent twice at once (2026-12-15): `Reaction_TwoAtOnce_KeepsTheLastSaved`, `Settings_TwoAtOnce_KeepsTheLastSaved`, `Eat_TwiceAtOnce_LogsOneMeal`, `Undo_TwiceAtOnce_RestoresTheCartOnce`. All green: 473 (105 domain + 368 API), 0 warnings.
-- [ ] Update `04-worklog.md` + checkboxes → demo to Nour → wait for Phase 5 approval.
+- [x] Update `04-worklog.md` + checkboxes → demo to Nour (2026-12-22, passed)
+- [ ] A real party at home ends with a decision in < 5 min: other devices cannot open `localhost`, so it waits for the addresses of Phase 5
+- [ ] Phase 5 approval from Nour
 
 # Improvements: fridge — In Progress (approved by Nour 2026-12-15; separate from Phase 4)
 
