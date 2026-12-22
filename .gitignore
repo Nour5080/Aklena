@@ -30,6 +30,8 @@ npm-debug.log*
 .env
 .env.*
 !.env.example
+# Only the public addresses of the API and the website
+!mobile/.env.production
 
 # OS / editors
 .DS_Store

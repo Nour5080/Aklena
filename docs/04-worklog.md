@@ -19,6 +19,17 @@
 
 ---
 
+## 2026-12-23 — A release build works
+**Phase / Task:** Phase 6 / prepares Task 6.13.
+**Done:** `mobile/.env.production` holds the two public addresses, so a release build also works from Android Studio. The steps are in `mobile/README.md`.
+**Files changed:** `mobile/.env.production` (new, no secret in it), `.gitignore` (lets only this file in), `mobile/README.md`.
+**Tests:** `gradlew app:assembleRelease` for arm64 and x86_64: 8.5 minutes, 56 MB. On the emulator, against the online API as a visitor: home, dish list, account tab and an unknown party open, no crash in the log.
+**New decisions:** none.
+**Issues / Blocked:** this build was signed with the public debug key, so it is only a test and goes to nobody. Not tried in a release build yet: login, a live party, a real phone.
+**Next:** Nour makes the keystore and a signed APK in Android Studio. The server decision (Task 5.4), the share button and the party links (Task 6.13) are still open.
+
+---
+
 ## 2026-12-23 — The app reviewed and fixed before its release
 **Phase / Task:** Phase 6 / Task 6.12b — Completed.
 **Done:** the whole app was read before the first release build, and everything found was fixed:
