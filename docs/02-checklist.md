@@ -764,11 +764,11 @@ Tests sit next to the code (`session.test.ts`). Screens have no logic worth a un
 ### Task 6.3: Base look, tabs, shared code
 **Files:** `src/shared/*`, `src/theme.ts`, `src/components/{Plate,Button,Field,Message,EmptyState,ConfirmDialog,Chip,Icon}.tsx`, `src/app/_layout.tsx`, `src/app/(tabs)/_layout.tsx`, `assets/` (the `-tall` cloths, `plate`, `tray`)
 **Produces:** `Plate({ url, name, size: 'card' | 'full' })` · `ConfirmDialog({ title, text, safeLabel, actLabel, onClose, onAct })` · `needsOf`, `cardPhoto`, `youtubeId`, `errorMessage`, `ApiError` with the web's signatures
-- [ ] Copy the shared files; the first line of each names its original in `client/src`.
-- [ ] Tests first: `cardPhoto` for Flickr, a Wikimedia thumb, a Wikimedia original, TheMealDB, another host (unchanged), not a link (unchanged) · `youtubeId` for `youtu.be`, `watch`, `shorts`, another site (null) · `needsOf` leaves out staples and repeats · `errorMessage` for 0, 401, 429 and an unknown status
-- [ ] `Plate` tries the small photo, then the full one, then shows the first letter (D-92). `ConfirmDialog` puts the safe button first and closes with Android's back button.
-- [ ] Five tabs as in §5.1: الرئيسية، الأطباق، اللمّة، السلة، حسابي. Empty screens for now.
-- [ ] Phone: 360 dp wide, Android's largest font: no text is cut or covered → Commit: `feat(mobile): look and navigation`
+- [x] Copy the shared files; the first line of each names its original in `client/src`.
+- [x] Tests first: `cardPhoto` for Flickr, a Wikimedia thumb, a Wikimedia original, TheMealDB, another host (unchanged), not a link (unchanged) · `youtubeId` for `youtu.be`, `watch`, `shorts`, another site (null) · `needsOf` leaves out staples and repeats · `errorMessage` for 0, 401, 429 and an unknown status
+- [x] `Plate` tries the small photo, then the full one, then shows the first letter (D-92). `ConfirmDialog` puts the safe button first and closes with Android's back button.
+- [x] Five tabs as in §5.1: الرئيسية، الأطباق، اللمّة، السلة، حسابي. Empty screens for now.
+- [x] Phone: 360 dp wide, Android's largest font: no text is cut or covered (done on an emulator, so the phone's settings stay as they are) → Commit: `feat(mobile): look and navigation`
 
 ### Task 6.4: API client, session, accounts
 **Files:** `src/api/{config,client,useApi}.ts`, `src/auth/*`, `src/app/{login,register}.tsx`, `src/app/(tabs)/account/{index,settings}.tsx`

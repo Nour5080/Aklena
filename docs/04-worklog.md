@@ -19,6 +19,17 @@
 
 ---
 
+## 2026-12-22 — Task 6.3: the app's look, tabs and shared code
+**Phase / Task:** Phase 6, Task 6.3 — Completed.
+**Done:** five tabs from the right (الرئيسية، الأطباق، اللمّة، السلة، حسابي) with empty screens on the web's cloths; the base components (plate, buttons, text box, messages, empty state, confirm window, chips, icons); the types, labels, error texts and helpers copied from the web; the app icon, drawn from the website's. The check screen of Task 6.1 is gone.
+**Files changed:** `mobile/` (`assets/`, `src/theme.ts`, `src/components/`, `src/shared/`, `src/app/`, `app.config.ts`, `package.json`, `tsconfig.json`, `README.md`), docs.
+**Tests:** the first ones in `mobile/`: 28 pass (`npm test`); types and lint clean. The components were looked at on the phone, and on an emulator 360 dp wide with Android's largest font. The confirm window closes with the back button. Not checked: a screen reader.
+**New decisions:** none.
+**Issues / Blocked:** found on the devices and fixed: a dish without a photo stopped the app (a letter of size 0 on the first draw); with a large font the dots of a last ي were cut, so the text styles have no `lineHeight`; some phones report no space for their navigation line, so the tabs keep at least 10 dp. On Android 17 the debug build asks for "nearby devices": that comes from React Native's debug tools. Check in Task 6.14 that the release build does not ask.
+**Next:** Task 6.4.
+
+---
+
 ## 2026-12-22 — Task 6.2: a user can renew the login (D-103)
 **Phase / Task:** Phase 6, Task 6.2 — Completed.
 **Done:** `POST /api/auth/renew` gives a user with a valid token a new one for 7 days. The old token keeps working until its own end. Refused: a visitor, a party guest, an expired or cancelled token (401), an admin (403). The account is read again before the new token is made, so "log out of all devices" at the same moment still wins, and a user who became an admin does not get a 7-day admin token.

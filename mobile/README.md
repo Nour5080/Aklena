@@ -15,10 +15,16 @@ npx expo run:android --device
 ```
 The API must be running on `http://localhost:5095`. `adb reverse` lets the phone reach it through the cable; do it again after the cable is unplugged.
 
+"SDK location not found" means this terminal does not have `ANDROID_HOME`: open a new one after setting it. An emulator needs a build for its own processor: `gradlew app:assembleDebug -PreactNativeArchitectures=x86_64` in `android/`.
+
 `android/` is generated: change `app.config.ts`, then `npx expo prebuild -p android --clean`.
+
+## Shared code
+Files in `src/shared/` are copies from `client/src`; the first line of each names its original. Change both.
 
 ## Check
 ```
+npm test
 npm run typecheck
 npm run lint
 ```

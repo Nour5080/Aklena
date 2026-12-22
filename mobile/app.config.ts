@@ -22,10 +22,13 @@ const config: ExpoConfig = {
   scheme: 'aklena',
   orientation: 'portrait',
   platforms: ['android'],
+  icon: './assets/icon.png',
   android: {
     // Android knows an app by this id: with another one, an update becomes a different app.
     package: 'io.github.nour5080.aklena',
     versionCode: 1,
+    // Android cuts the icon into the phone's own shape, so the plate stays in the middle two thirds.
+    adaptiveIcon: { foregroundImage: './assets/icon-front.png', backgroundColor: '#1d4e9e' },
   },
   plugins: [
     'expo-router',
