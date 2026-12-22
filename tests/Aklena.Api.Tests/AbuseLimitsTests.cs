@@ -6,9 +6,11 @@ using System.Text;
 using Aklena.Api.Tests.Infrastructure;
 using Aklena.Infrastructure.Identity;
 using Aklena.Infrastructure.Persistence;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.Server.Kestrel.Core;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
@@ -303,6 +305,16 @@ public class AbuseLimitsTests(ApiFactory factory)
         await WrongPasswordsAsync(client, email, 4);
 
         Assert.Equal(HttpStatusCode.OK, (await LoginAsync(client, email, Password)).StatusCode);
+    }
+
+    [Fact] // IIS does not read Kestrel's limit, and its own is about 30 MB.
+    public void Body_LimitOnIis_IsTheSame()
+    {
+        var kestrel = factory.Services.GetRequiredService<IOptions<KestrelServerOptions>>().Value;
+        var iis = factory.Services.GetRequiredService<IOptions<IISServerOptions>>().Value;
+
+        Assert.Equal(256 * 1024, iis.MaxRequestBodySize);
+        Assert.Equal(kestrel.Limits.MaxRequestBodySize, iis.MaxRequestBodySize);
     }
 
     [Theory] // The in-memory test server has no body limit, so this one runs on the real server (Kestrel).

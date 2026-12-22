@@ -18,7 +18,9 @@ var builder = WebApplication.CreateBuilder(args);
 
 // The whole body is read into memory before its fields are validated, and anyone can send one (D-72).
 // The default is about 30 MB; the biggest real one, a dish edited by the admin, is about 64 KB.
-builder.WebHost.ConfigureKestrel(kestrel => kestrel.Limits.MaxRequestBodySize = 256 * 1024);
+const int maxBody = 256 * 1024;
+builder.WebHost.ConfigureKestrel(kestrel => kestrel.Limits.MaxRequestBodySize = maxBody);
+builder.Services.Configure<IISServerOptions>(iis => iis.MaxRequestBodySize = maxBody); // the host runs on IIS, without Kestrel (D-106)
 
 // Enums travel as names ("Quick"), not numbers.
 builder.Services.AddControllers().AddJsonOptions(options =>

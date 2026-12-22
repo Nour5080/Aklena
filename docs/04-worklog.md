@@ -19,6 +19,18 @@
 
 ---
 
+## 2026-12-22 — Task 5.1: ready for the hosts
+**Phase / Task:** Phase 5 / Task 5.1 — Completed.
+**Done:** Nour chose the trial of MonsterASP.NET + Cloudflare Pages (D-106), and the phase has its plan. The body limit of 256 KB now holds on IIS too (it was 30 MB there), the API uses workstation garbage collection, and the website carries its cache headers.
+**Files changed:** `src/Aklena.Api/Program.cs`, `src/Aklena.Api/Aklena.Api.csproj`, `client/public/_headers`, `tests/Aklena.Api.Tests/AbuseLimitsTests.cs`, docs, `README.md`.
+**Tests:** `dotnet test -c Release`: 730 passed (171 domain + 559 API). `npm run build` and `npm run lint` clean.
+Rehearsal on IIS Express, Release build, Production settings, test database: `/health` answers over http, everything else goes to https without a loop (https was stood in for by the proxy's header), a 300 KB body gets 413, and a change in a party reaches all 10 WebSocket connections. Memory after 200 list requests: 68 MB private, 169 MB working set. The test database is small, so this is measured again on the host.
+**New decisions:** D-106.
+**Issues / Blocked:** Task 5.2 needs Nour: the two accounts. The cache headers are not checked on Cloudflare yet.
+**Next:** Task 5.2.
+
+---
+
 ## 2026-12-22 — Phase 5 started: free hosts compared
 **Phase / Task:** Phase 5 — In Progress, research only. Started by Nour.
 **Done:** the free plans of MonsterASP.NET, Azure, Render, Neon, Somee and Cloudflare compared, mostly from their own pages (table in `02-checklist.md`, Phase 5; it marks what came from a search result or was not found).

@@ -22,7 +22,7 @@
 | 2. Taste & ranking | **Completed** |
 | 3. Content & filters | **Completed** |
 | 4. Party | **In Progress** (demo passed 2026-12-22; a real party at home, on phones, waits for the addresses of Phase 5) |
-| 5. Deployment | **In Progress** (started by Nour 2026-12-22). **Needs Decision:** the host |
+| 5. Deployment | **In Progress** (started by Nour 2026-12-22). Trial of MonsterASP.NET + Cloudflare Pages (D-106) |
 | 6. Android app | **In Progress** (started 2026-12-22, before Phase 5: D-104). Tasks 6.1 to 6.12 Completed; 6.13 and 6.14 Blocked until Phase 5 gives the addresses |
 
 ## Global constraints
@@ -721,14 +721,41 @@ The API uses about 150 MB on this computer (74 MB private), measured once with o
 
 The website is static files (1.4 MB). Proposed: Cloudflare (Pages, or Workers Static Assets, which its docs advise for new sites): it can send the headers of D-92, and Pages opens `index.html` for `/party/{code}`. Not found on the pages read: whether signing up asks for a card. Alternative: the API serves the website from its own address (one account less, but the website sleeps and falls with the API).
 
-- [ ] **Needs Decision:** the host. Proposed: a trial of MonsterASP.NET for the API and the database, and Cloudflare for the website. If the trial fails: Render + Neon.
-- [ ] The trial, before anything depends on the addresses: HTTPS really turns on for the free plan (until then the API's redirect to https, D-96, leads nowhere, and it may get in the way of the certificate); a live party over WebSockets; memory stays under 256 MB; the address is clean in Google's Safe Browsing report and opens on a phone's mobile data; the website serves `/.well-known/assetlinks.json` and opens `/party/{code}` directly
-- [ ] **Needs Decision, before Task 6.13:** MonsterASP.NET does not promise an address that never changes. If it goes, everyone needs a new APK, and without our own backups the data goes too
-- [ ] The host must give what the Android app needs (`06-mobile-app.md` §3): https addresses for the website and the API that will not change, WebSockets, and a website that serves `/.well-known/assetlinks.json`.
-- [ ] Choose a free host (D-63, D-64: no cost at all; check free tiers live first), then plan.
-- [ ] Set `Proxy:Networks` to the host's proxy only (D-96; the code is ready), then check on the host that http goes to https without a loop, and that two visitors get separate counts: the limits of D-72 use the visitor's address. If the host runs on IIS, set the body limit there too.
-- [ ] Check where the host keeps the log and for how long: refused passwords are written there, with the address they came from (D-79).
-- [ ] Cache headers for our own files (D-92): `Cache-Control: public, max-age=31536000, immutable` for the built files in `assets/` (their names carry a hash), `no-cache` for `index.html`, so a new version shows at once.
+- [x] The host: a trial of MonsterASP.NET for the API and the database, Cloudflare Pages for the website (D-106, chosen by Nour 2026-12-22). If the trial fails: Render + Neon
+
+**Rules for this phase:** Nour makes the accounts and types every password and secret into the hosts' own pages. No secret in the repo, in a command that stays in the history, or in the chat. If a host asks for a card: stop.
+
+### Task 5.1: The API and the website ready for the hosts — Completed
+**Files:** `src/Aklena.Api/{Program.cs,Aklena.Api.csproj}`, `tests/Aklena.Api.Tests/AbuseLimitsTests.cs`, `client/public/_headers`
+- [x] Test first: `Body_LimitOnIis_IsTheSame` (D-72). On IIS the Kestrel limit is not used, so without this it is about 30 MB
+- [x] Less memory: workstation garbage collection, since the host stops the app at 256 MB
+- [x] Cache headers for our own files (D-92): `Cache-Control: public, max-age=31536000, immutable` for the built files in `assets/` (their names carry a hash), `no-cache` for everything else, so a new version shows at once
+- [x] Rehearsal on IIS Express with a Release build and the test database: starts, body limit, a party over WebSockets, memory (68 MB private)
+
+### Task 5.2: Accounts and an empty site (Nour)
+- [ ] MonsterASP.NET: account, a website (the name becomes the address), a SQL Server database. Upload one small page, then ask support for HTTPS: until it works, the API would send every visitor to an https address that does not answer (D-96)
+- [ ] Cloudflare: account. No site yet
+- [ ] The address is clean in Google's Safe Browsing report and opens on a phone's mobile data
+
+### Task 5.3: Database and API online
+- [ ] **Needs Decision:** what goes into the public database. Proposed: the dishes, ingredients and countries only, no accounts and no history from the dev database
+- [ ] Tables from a script made by `dotnet ef migrations script --idempotent`; the data after it
+- [ ] Settings on the host, typed by Nour: `ConnectionStrings__Default`, `Jwt__Key` (a new one, not the dev key), `Admin__Email`, `Admin__Password`, `Cors__Origins__0`
+- [ ] Upload the Release build. `/health` answers over https, http goes to https without a loop
+- [ ] `Proxy:Networks` (D-96): the host says there is no proxy, so it stays empty. Checked by two visitors on two networks getting separate counts (D-72)
+- [ ] Where the log is and for how long: refused passwords are written there, with the address they came from (D-79). The host's page says 7 days for the event log
+
+### Task 5.4: Website online, and the trial decided
+- [ ] Build with `VITE_API_URL` = the API's https address; upload the folder to Cloudflare Pages
+- [ ] `/party/{code}` opens directly; `/.well-known/assetlinks.json` is served as JSON (a test file, not the real one); the cache headers are there
+- [ ] A live party from two phones on mobile data and one computer, ended in < 5 min: also closes Phase 4
+- [ ] Memory after the party, and the first visit after more than 3 hours of quiet
+- [ ] Nour decides: stay, or move to Render + Neon
+- [ ] **Needs Decision, before Task 6.13:** MonsterASP.NET does not promise an address that never changes. If it goes, everyone needs a new APK
+
+### Task 5.5: Backups and the way to update
+- [ ] The free plan has no backups: a way to copy the database to Nour's computer, and one real restore to prove it
+- [ ] The steps to publish a new version, in the README. Then Tasks 6.13 and 6.14
 
 ---
 
