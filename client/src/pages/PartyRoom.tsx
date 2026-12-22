@@ -36,7 +36,8 @@ export function PartyRoom() {
 const nameOf = (p: PartyParticipant) => (p.isGuest ? `${p.name} (ضيف)` : p.name)
 
 type RoomProps = { party: Party; token: string; reload: () => void }
-type Ask = 'decide' | 'end'
+/** What the host is asked about. The dish is the one that was on the screen then, whatever others pick meanwhile. */
+type Ask = { decide: PartyCartItem } | 'end'
 
 function Room({ party, token, reload }: RoomProps) {
   const [busy, setBusy] = useState(false)
@@ -156,7 +157,7 @@ function Room({ party, token, reload }: RoomProps) {
                 <button type="button" className={party.isHost ? '' : 'primary'} disabled={busy} onClick={() => add(selected.dishId)}>وأنا كمان</button>
               )}
               {party.isHost && (
-                <button type="button" className="hot" disabled={busy} onClick={() => setAsk('decide')}>هناكل ده</button>
+                <button type="button" className="hot" disabled={busy} onClick={() => setAsk({ decide: selected })}>هناكل ده</button>
               )}
             </div>
           </>
@@ -188,13 +189,13 @@ function Room({ party, token, reload }: RoomProps) {
         {!party.isHost && <p className="hint">صاحب اللمّة هو اللي بيقرر. لما يختار، هيظهر هنا.</p>}
       </section>
 
-      {ask === 'decide' && selected && (
+      {typeof ask === 'object' && (
         <Dialog label="متأكد؟" onClose={closeDialog}>
           <h2>متأكد؟</h2>
-          <p>هيتسجّل إنكم أكلتوا {selected.nameAr}. مفيش تراجع.</p>
+          <p>هيتسجّل إنكم أكلتوا {ask.decide.nameAr}. مفيش تراجع.</p>
           {/* First, so it gets the focus: pressing Enter twice does not decide. */}
           <button type="button" onClick={closeDialog}>لسه بنفكر</button>
-          <button type="button" className="hot" onClick={() => { closeDialog(); void decide(selected) }}>أيوه، هناكل {selected.nameAr}</button>
+          <button type="button" className="hot" onClick={() => { closeDialog(); void decide(ask.decide) }}>أيوه، هناكل {ask.decide.nameAr}</button>
         </Dialog>
       )}
       {leaving && (
