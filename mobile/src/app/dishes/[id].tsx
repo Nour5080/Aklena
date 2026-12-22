@@ -1,4 +1,4 @@
-import { useLocalSearchParams, useRouter, type Href } from 'expo-router'
+import { useLocalSearchParams, useRouter } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
 import { StyleSheet, Text, useWindowDimensions, View } from 'react-native'
 import { useApi } from '@/api/useApi'
@@ -18,16 +18,13 @@ import { TasteButtons } from '@/components/TasteButtons'
 import { TasteLine } from '@/components/TasteLine'
 import { TextLink } from '@/components/TextLink'
 import { Video } from '@/components/Video'
+import { listLink } from '@/dishes/listLink'
 import { nameSize } from '@/fit'
+import { useFridge } from '@/fridge/fridgeContext'
 import { ApiError, errorMessage } from '@/shared/errors'
 import { effortLabels, minutesLabel } from '@/shared/labels'
 import type { DishDetails } from '@/shared/types'
 import { colors, type } from '@/theme'
-
-/** The generated types only know the list as /dishes/index. */
-const dishList = (query = '') => `/dishes${query}` as Href
-
-const fridge: number[] = [] // comes with Task 6.7
 
 export default function DishScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
@@ -42,7 +39,7 @@ export default function DishScreen() {
       {dish.loading && <Panel><Loading /></Panel>}
       {notFound ? (
         <EmptyState title="الطبق ده مش موجود أو مابقاش منشور.">
-          <Button kind="primary" label="ارجع للأطباق" onPress={() => router.dismissTo(dishList())} />
+          <Button kind="primary" label="ارجع للأطباق" onPress={() => router.dismissTo(listLink())} />
         </EmptyState>
       ) : dish.error !== undefined && <ErrorMessage onRetry={dish.reload}>{errorMessage(dish.error)}</ErrorMessage>}
       {dish.data && <Dish dish={dish.data} />}
@@ -53,6 +50,7 @@ export default function DishScreen() {
 function Dish({ dish }: { dish: DishDetails }) {
   const router = useRouter()
   const { width } = useWindowDimensions()
+  const { ids: fridge } = useFridge()
 
   return (
     <>
@@ -70,8 +68,7 @@ function Dish({ dish }: { dish: DishDetails }) {
             <Fact name="المطبخ">
               <TextLink
                 label={dish.cuisineNameAr}
-                // `at`: the same cuisine again is a new list, even after the filters were changed.
-                onPress={() => router.dismissTo(dishList(`?cuisineId=${dish.cuisineId}&at=${Date.now()}`))}
+                onPress={() => router.dismissTo(listLink({ cuisineId: dish.cuisineId }))}
               />
             </Fact>
             {dish.prepMinutes !== null && <Fact name="الوقت">{minutesLabel(dish.prepMinutes)}</Fact>}

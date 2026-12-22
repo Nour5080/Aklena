@@ -3,12 +3,13 @@ import { DishList } from '@/components/DishList'
 
 export default function Dishes() {
   const router = useRouter()
-  // A dish page opens the list of its cuisine; `at` makes each time a new list.
-  const { cuisineId, at } = useLocalSearchParams<{ cuisineId?: string; at?: string }>()
+  // Other screens open the list with a filter on; `at` makes each time a new list (see listLink).
+  const { cuisineId, fridge, at } = useLocalSearchParams<{ cuisineId?: string; fridge?: string; at?: string }>()
   return (
     <DishList
-      key={at} start={{ cuisineId: cuisineId ?? '' }}
+      key={at} start={{ cuisineId: cuisineId ?? '', fridge: fridge === '1' }}
       onOpen={(id) => router.push({ pathname: '/dishes/[id]', params: { id } })}
+      onFridge={() => router.push('/dishes/fridge')}
     />
   )
 }

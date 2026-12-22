@@ -802,8 +802,8 @@ Tests sit next to the code (`session.test.ts`). Screens have no logic worth a un
 ### Task 6.7: Fridge
 **Files:** `src/fridge/{FridgeProvider.tsx,fridgeContext.ts}`, `src/app/(tabs)/dishes/fridge.tsx`
 **Produces:** `useFridge()` with the web's `FridgeInfo`
-- [ ] Tests first: a visitor's ids are gone after a login and are not sent to the account · another user never sees the first one's ids · two quick adds both reach the server, in order · a failed save loads the real list and keeps the error
-- [ ] Search, suggestions, add, remove, empty; 50 at most
+- [x] Tests first: a visitor's ids are gone after a login and are not sent to the account · another user never sees the first one's ids · two quick adds both reach the server, in order · a failed save loads the real list and keeps the error
+- [x] Search, suggestions, add, remove, empty; 50 at most
 - [ ] Phone: add on the app, see it on the web → Commit: `feat(mobile): fridge`
 
 ### Task 6.8: Home

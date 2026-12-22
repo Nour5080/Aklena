@@ -5,10 +5,12 @@ import { useApi } from '@/api/useApi'
 import { useAuth } from '@/auth/AuthContext'
 import { activeCount, dishQuery, noFilters, type Filters } from '@/dishes/filters'
 import { useDishPages } from '@/dishes/useDishPages'
+import { useFridge } from '@/fridge/fridgeContext'
 import { errorMessage } from '@/shared/errors'
 import type { Cuisine } from '@/shared/types'
 import { colors, touch, type } from '@/theme'
 import { Button } from './Button'
+import { ChoiceChip } from './Chip'
 import { Cloth } from './Cloth'
 import { DishCard } from './DishCard'
 import { EmptyState } from './EmptyState'
@@ -19,14 +21,23 @@ const side = 16
 const gap = 12
 const narrowest = 156 // of a card, at the normal font size
 
-/** The dish list with its search and filters. `start`: the filters it opens with. */
-export function DishList({ start, onOpen }: { start?: Partial<Filters>; onOpen: (dishId: string) => void }) {
+type Props = {
+  /** The filters it opens with. */
+  start?: Partial<Filters>
+  onOpen: (dishId: string) => void
+  onFridge: () => void
+}
+
+/** The dish list with its search and filters. */
+export function DishList({ start, onOpen, onFridge }: Props) {
   const { userId } = useAuth()
   const insets = useSafeAreaInsets()
   const { width, fontScale } = useWindowDimensions()
   const [filters, setFilters] = useState({ ...noFilters, ...start })
   const [sheetOpen, setSheetOpen] = useState(false)
-  const query = dishQuery(filters, []) // the fridge comes with Task 6.7
+  const { ids: fridge } = useFridge()
+  const fridgeOn = filters.fridge && fridge.length > 0
+  const query = dishQuery(filters, fridge)
   const dishes = useDishPages(query, userId)
   const cuisines = useApi<Cuisine[]>('/api/cuisines?onlyWithDishes=true')
 
@@ -57,16 +68,28 @@ export function DishList({ start, onOpen }: { start?: Partial<Filters>; onOpen: 
             <View>
               <Text accessibilityRole="header" style={type.h1}>كل الأطباق</Text>
               <Text style={type.hint}>
-                {userId === null ? 'مترتبة بالاسم. سجّل دخول عشان تترتب على ذوقك.'
+                {fridgeOn ? 'مترتبة باللي عندك: الأقرب فوق.'
+                  : userId === null ? 'مترتبة بالاسم. سجّل دخول عشان تترتب على ذوقك.'
                   : 'مترتبة على ذوقك: اللي بتحبه فوق، واللي أكلته قريب تحت.'}
               </Text>
             </View>
             <SearchBox initial={filters.search} onSearch={(search) => change({ search })} />
             <Button icon="filter" label={`الفلاتر${active > 0 ? ` (${active})` : ''}`} onPress={() => setSheetOpen(true)} />
+            <Button icon="fridge" label={`عندي إيه في التلاجة؟ (${fridge.length})`} onPress={onFridge} />
+            {fridge.length > 0 && (
+              <ChoiceChip
+                icon={fridgeOn ? 'check' : undefined} label="وريني اللي أقدر أعمله باللي عندي"
+                selected={fridgeOn} onPress={() => change({ fridge: !fridgeOn })}
+              />
+            )}
           </View>
         )}
         ListEmptyComponent={dishes.started ? (
-          <EmptyState title={query ? 'مفيش أطباق بالاختيارات دي.' : 'لسه مفيش أطباق منشورة.'}>
+          <EmptyState
+            title={fridgeOn ? 'مفيش طبق فيه حاجة من اللي عندك.'
+              : query ? 'مفيش أطباق بالاختيارات دي.' : 'لسه مفيش أطباق منشورة.'}
+          >
+            {fridgeOn && <Button label="زوّد مكونات" onPress={onFridge} />}
             {query !== '' && <Button kind="primary" label="شيل الفلاتر" onPress={() => setFilters(noFilters)} />}
           </EmptyState>
         ) : undefined}
