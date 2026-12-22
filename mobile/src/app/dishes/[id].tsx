@@ -1,5 +1,4 @@
 import { useLocalSearchParams, useRouter } from 'expo-router'
-import { StatusBar } from 'expo-status-bar'
 import { StyleSheet, Text, useWindowDimensions, View } from 'react-native'
 import { useApi } from '@/api/useApi'
 import { BilingualText } from '@/components/BilingualText'
@@ -35,7 +34,6 @@ export default function DishScreen() {
 
   return (
     <Screen cloth="cobalt" back>
-      <StatusBar style="light" />
       {dish.loading && <Panel><Loading /></Panel>}
       {notFound ? (
         <EmptyState title="الطبق ده مش موجود أو مابقاش منشور.">

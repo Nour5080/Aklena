@@ -1,34 +1,38 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/api/client'
 import { useAuth } from '@/auth/AuthContext'
-import { getToken } from '@/auth/session'
 import { ApiError } from '@/shared/errors'
 import type { Party } from '@/shared/types'
+import { useOnReturn } from '@/useOnReturn'
 import { forgetGuestToken, getGuestToken } from './guestTokens'
+import { usePartyHub } from './usePartyHub'
 
 type State = { key: string; party?: Party; error?: unknown; removedFrom?: string }
 
 /**
- * Loads the party with the caller's token: the login's, otherwise the guest's. The rules are the ones of
- * client/src/usePartyState.ts.
+ * Loads the party and keeps it fresh (live updates, `reload`), with the rules of client/src/usePartyState.ts.
+ * The room and the dish screens inside a party both use it.
  */
 export function usePartyState(code: string) {
   const { userId } = useAuth()
   const loggedIn = userId !== null
-  const token = loggedIn ? getToken() : getGuestToken(code)
+  // Undefined for a logged-in user: then `api` sends the login's token, and a 401 to it logs out as everywhere else.
+  const guestToken = loggedIn ? undefined : getGuestToken(code) ?? undefined
+  const known = loggedIn || guestToken !== undefined
 
   // `attempt` changes after joining; `version` changes to load the same party again.
   const [attempt, setAttempt] = useState(0)
   const [version, setVersion] = useState(0)
   const [state, setState] = useState<State>({ key: '' })
-  const key = `${code}|${token ?? ''}|${attempt}`
+  // The person, not the login's token: that one is renewed while the room is open (D-103).
+  const key = `${code}|${userId ?? ''}|${guestToken ?? ''}|${attempt}`
+  const reload = useCallback(() => setVersion((v) => v + 1), [])
 
   // An answer for an older key does not count, as in useApi.
   useEffect(() => {
-    if (!token) return
+    if (!known) return
     const controller = new AbortController()
-    // A login's token is not passed in, so that a 401 to it logs out as everywhere else.
-    api<Party>(`/api/parties/${code}`, { token: loggedIn ? undefined : token, signal: controller.signal })
+    api<Party>(`/api/parties/${code}`, { token: guestToken, signal: controller.signal })
       .then((party) => {
         if (!controller.signal.aborted) setState({ key, party })
       })
@@ -47,18 +51,24 @@ export function usePartyState(code: string) {
         })
       })
     return () => controller.abort()
-  }, [code, token, key, loggedIn, version])
+  }, [code, known, guestToken, key, loggedIn, version])
 
   const current = state.key === key ? state : { key }
+  // After the decision nothing changes any more.
+  usePartyHub(code, guestToken, current.party?.status === 'Open', reload)
+  useOnReturn(reload)
+
   return {
     loggedIn,
-    token,
+    /** Someone the server can know: a login, or a guest who joined on this phone. */
+    known,
+    guestToken,
     party: current.party,
     error: current.error,
     /** They were in the party until the host took them out. */
     removed: state.removedFrom === code,
-    reload: () => setVersion((v) => v + 1),
-    /** Call after joining: loads the party again with the new token. */
+    reload,
+    /** Call after joining: loads the party again. */
     rejoin: () => setAttempt((a) => a + 1),
   }
 }

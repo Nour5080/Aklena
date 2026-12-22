@@ -130,7 +130,7 @@ The first task is a small build on Nour's phone, with no real design. **If a che
 - Passed: right to left and both fonts; login; a guest's join, pick and removal showed on the phone without a touch; `youtubeId`, `cardPhoto`, `URLSearchParams` and `atob` answer as on the web; secure storage; photos from Flickr, TheMealDB and `upload.wikimedia.org`. No URL package is needed, and plain `http` works in the debug build without `expo-build-properties`.
 - **Failed: `thumb.wikimedia.org`.** The phone could not open a connection to it, and the computer only sometimes. The same file under the same path on `upload.wikimedia.org` loaded on the phone. Solved the same day (D-105): such links are asked for from `upload.wikimedia.org`, and both sizes load on the phone.
 - Wikimedia answers `403` to a request that only names a library (`okhttp/…`). Without a name of our own, the photo request carries the phone's model. So photos are asked for as `Aklena/{version}`.
-- Not checked yet: a party after a lost connection (Task 6.11).
+- A party after a lost connection (Task 6.11, on the emulator): with the API stopped for a minute the room stays on the screen, and changes show again by themselves after it is back. SignalR's own reconnect gives up after about 40 seconds, so the app opens new connections itself.
 
 ## 9. Order of work
 1. The checks of §8.

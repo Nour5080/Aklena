@@ -1,34 +1,39 @@
 import { useLocalSearchParams } from 'expo-router'
-import { Text } from 'react-native'
+import { Decided } from '@/components/Decided'
 import { JoinParty } from '@/components/JoinParty'
 import { ErrorMessage, Loading } from '@/components/Message'
 import { NoParty } from '@/components/NoParty'
-import { Panel } from '@/components/Panel'
+import { Ended, PartyRoom } from '@/components/PartyRoom'
 import { Screen } from '@/components/Screen'
 import { isPartyCode } from '@/party/link'
 import { usePartyState } from '@/party/usePartyState'
 import { ApiError, errorMessage } from '@/shared/errors'
-import { type } from '@/theme'
 
 export default function PartyScreen() {
   const { code } = useLocalSearchParams<{ code: string }>()
-  return <Screen cloth="gingham" back>{isPartyCode(code) ? <PartyByCode key={code} code={code} /> : <NoParty />}</Screen>
+  return isPartyCode(code) ? <PartyByCode key={code} code={code} /> : <Screen cloth="gingham" back><NoParty /></Screen>
 }
 
 function PartyByCode({ code }: { code: string }) {
-  const { loggedIn, token, party, error, removed, reload, rejoin } = usePartyState(code)
+  const state = usePartyState(code)
+  const status = state.party?.status
+  return (
+    // The key: a decision comes by itself, and it starts at the top however far down the room was.
+    <Screen key={status} cloth={status === 'Decided' ? 'cobalt' : 'gingham'} back>
+      <Content code={code} state={state} />
+    </Screen>
+  )
+}
+
+function Content({ code, state }: { code: string; state: ReturnType<typeof usePartyState> }) {
+  const { loggedIn, known, guestToken, party, error, removed, reload, rejoin } = state
   const status = error instanceof ApiError ? error.status : -1
 
-  if (!token || (loggedIn && status === 403)) return <JoinParty code={code} removed={removed} onJoined={rejoin} />
-  if (party) {
-    return (
-      <Panel>
-        <Text accessibilityRole="header" style={type.h1}>اللمّة</Text>
-        {party.participants.map((p) => <Text key={p.id} style={type.body}>{p.isGuest ? `${p.name} (ضيف)` : p.name}</Text>)}
-      </Panel>
-    )
-  }
+  if (!known || (loggedIn && status === 403)) return <JoinParty code={code} removed={removed} onJoined={rejoin} />
+  if (party?.status === 'Decided') return <Decided party={party} />
+  if (party?.status === 'Ended') return <Ended isHost={party.isHost} />
+  if (party) return <PartyRoom party={party} guestToken={guestToken} reload={reload} />
   if (error === undefined) return <Loading />
   if (loggedIn && status === 404) return <NoParty />
-  return <ErrorMessage onRetry={reload}>{errorMessage(error, { 401: 'مش قادرين نتأكد إنك في اللمّة. سجّل دخولك تاني.' })}</ErrorMessage>
+  return <ErrorMessage onRetry={reload}>{errorMessage(error)}</ErrorMessage>
 }

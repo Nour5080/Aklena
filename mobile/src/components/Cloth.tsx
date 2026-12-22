@@ -1,4 +1,6 @@
 import { Image } from 'expo-image'
+import { useIsFocused } from 'expo-router'
+import { StatusBar } from 'expo-status-bar'
 import type { ReactNode } from 'react'
 import { KeyboardAvoidingView, StyleSheet, View } from 'react-native'
 import { colors } from '@/theme'
@@ -16,8 +18,11 @@ export type ClothName = keyof typeof cloths
 /** The ground of every screen. What is inside does the scrolling. */
 export function Cloth({ cloth, children }: { cloth: ClothName; children: ReactNode }) {
   const { color, picture } = cloths[cloth]
+  const inFront = useIsFocused()
   return (
     <View style={[styles.fill, { backgroundColor: color }]}>
+      {/* The phone's clock is white on the blue cloth. Only in front: this screen stays alive behind the next one. */}
+      {cloth === 'cobalt' && inFront && <StatusBar style="light" />}
       {picture && <Image source={picture} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition="top" />}
       {/* Android draws the keyboard over the app, so the screen makes room for it. */}
       <KeyboardAvoidingView behavior="padding" style={styles.fill}>{children}</KeyboardAvoidingView>

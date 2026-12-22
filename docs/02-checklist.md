@@ -831,8 +831,8 @@ Tests sit next to the code (`session.test.ts`). Screens have no logic worth a un
 ### Task 6.11: Party room, live
 **Files:** `src/party/{usePartyHub,usePartyState}.ts`, `src/components/{PartyRoom,PartyTray,Decided}.tsx`
 **Produces:** `usePartyState(code)` with the web's result
-- [ ] Tests first (with a fake connection): `Watch` is called once per connection (D-94) · each connection asks for a new hub token · coming to the front opens a new connection and reloads the party · leaving the screen stops the connection
-- [ ] The room as on the web: dishes by votes, who picked what, "وأنا كمان", remove own pick, people with "ضيف", and for the host "هناكل ده", "شيل", "خلّص اللمّة", each with a confirm dialog and `useAction`
+- [x] Tests first (with a fake connection): `Watch` is called once per connection (D-94) · each connection asks for a new hub token · coming to the front opens a new connection and reloads the party · leaving the screen stops the connection
+- [x] The room as on the web: dishes by votes, who picked what, "وأنا كمان", remove own pick, people with "ضيف", and for the host "هناكل ده", "شيل", "خلّص اللمّة", each with a confirm dialog and `useAction`
 - [ ] Phone and web together: a pick on one shows on the other; phone locked during the decision, then opened: it shows the decision; the host removes the phone's user: it says so → Commit: `feat(mobile): party room`
 
 ### Task 6.12: Dishes inside a party

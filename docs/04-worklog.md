@@ -19,6 +19,17 @@
 
 ---
 
+## 2026-12-22 — Task 6.11: the party room, live
+**Phase / Task:** Phase 6, Task 6.11 — In Progress: written and checked on the emulator, the check on the phone is left.
+**Done:** the room as on the web: the tray with plates by votes and names around it, who wants what, "وأنا كمان", taking a pick back, the people, and for the host the decision, taking someone out and ending the party, each after a question. The decision fills the screen. Changes show by themselves while the room is in front; coming back to the app loads the party and connects again.
+**Files changed:** `mobile/src/party/` (`watchParty`, `onTray` with their tests, `usePartyHub`, `usePartyState`, `texts`), `mobile/src/components/` (`PartyRoom`, `PartyTray`, `Decided`, `Cloth`), `mobile/src/app/party/[code]/index.tsx`, `mobile/src/app/dishes/[id].tsx`, `mobile/src/app/(tabs)/account/_layout.tsx`, docs.
+**Tests:** the live connection and the tray's layout written first and seen failing. `npm test`: 186 pass; types and lint clean. On the emulator against the test database, with the website as the other person: a party started on the website and joined in the app; picks from each side show on the other; the API stopped for about a minute and started again, and the next change shows without a touch; the screen locked during the decision, then opened; the host takes out a guest, a logged-in user, and from the app the website's user, and each is told; deciding while the votes change behind the question; ending a party; twelve people and seven dishes; font size 1.5. Not checked: the phone, a screen reader, "remove animations" in this room, one connection only after another screen was in front (Task 6.12 brings the first such screen).
+**New decisions:** none.
+**Issues / Blocked:** different from the web on purpose: the question before a decision keeps its dish when the votes change (on the web it follows the selected plate); a renewed login does not reload the room; a new connection is tried for as long as the room is open. Found in the website: after the API is away for longer than about 40 seconds, an open party page stops getting changes until it is loaded again. Not fixed, it is Nour's call. The links to the dishes come in Task 6.12.
+**Next:** Task 6.12, and the phone checks of 6.9 to 6.11.
+
+---
+
 ## 2026-12-22 — Task 6.10: start and join a party in the app
 **Phase / Task:** Phase 6, Task 6.10 — In Progress: written and checked on the emulator, the check on the phone is left.
 **Done:** the party tab starts a party, or opens one from a pasted link, a whole message with the link inside, or the code alone. Before the room, a person joins with one tap, or as a guest with a name, or logs in and comes back to the same party. The room is only a list of people so far (Task 6.11).
