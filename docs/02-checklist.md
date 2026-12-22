@@ -741,7 +741,7 @@ The website is static files (1.4 MB). Proposed: Cloudflare (Pages, or Workers St
 
 ### Task 5.2: Accounts and an empty site (Nour) — In Progress
 - [x] MonsterASP.NET: account, the website `aklena.tryasp.net`, a SQL Server 2025 database, and one small page that opens over http (2026-12-22)
-- [ ] HTTPS on it: the ticket is sent, no answer yet. It comes before the API: until it works, the API would send every visitor to an https address that does not answer (D-96)
+- [x] HTTPS on it, a few minutes after support answered the ticket (2026-12-22): Let's Encrypt, one certificate for all of `*.tryasp.net`. Plain http is not redirected by the host; the API does it. It comes before the API: until it works, the API would send every visitor to an https address that does not answer (D-96)
 - [ ] Cloudflare: account. No site yet
 - [ ] The address is clean in Google's Safe Browsing report and opens on a phone's mobile data. (2026-12-22: `runasp.net` and `tryasp.net` both show "No unsafe content found"; our own address is checked when it exists)
 
