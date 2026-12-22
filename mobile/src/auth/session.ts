@@ -1,4 +1,5 @@
 import { getItem, setItem } from 'expo-secure-store'
+import { forgetAllGuestTokens } from '@/party/guestTokens'
 
 const storageKey = 'aklena.token'
 const listeners = new Set<() => void>()
@@ -25,6 +26,7 @@ export function saveToken(value: string): void {
 /** Logs out on this phone: everything that shows who is logged in follows the token. */
 export function clearToken(): void {
   if (getToken() === null) return
+  forgetAllGuestTokens() // every way a login ends comes through here (D-98)
   change(null)
   // Overwritten, not deleted: deleting runs later, and could then take the token of the next login with it.
   setItem(storageKey, '')

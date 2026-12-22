@@ -19,6 +19,17 @@
 
 ---
 
+## 2026-12-22 — Task 6.10: start and join a party in the app
+**Phase / Task:** Phase 6, Task 6.10 — In Progress: written and checked on the emulator, the check on the phone is left.
+**Done:** the party tab starts a party, or opens one from a pasted link, a whole message with the link inside, or the code alone. Before the room, a person joins with one tap, or as a guest with a name, or logs in and comes back to the same party. The room is only a list of people so far (Task 6.11).
+**Files changed:** `mobile/src/party/` (`link`, `guestTokens`, `texts` with their tests, `usePartyState`), `mobile/src/auth/session.ts`, `mobile/src/components/` (`JoinParty`, `NoParty`), `mobile/src/app/(tabs)/party.tsx`, `mobile/src/app/party/[code]/index.tsx`, docs.
+**Tests:** link, guest tokens and join texts written first and seen failing. `npm test`: 167 pass; types and lint clean. On the emulator, against the test database: a link to another site refused, our link, a taken name, joining as a guest, still in the party after the app is closed and opened, a guest taken out by the host, login from the party screen and joining with the account, starting a party, a missing, a full and a closed party. Not checked: the phone, a party started on the website itself (the parties were started through the API), pasting a whole message on the screen (only in the tests).
+**New decisions:** none.
+**Issues / Blocked:** every way a login ends goes through `clearToken`, so the guest tokens are deleted there (D-98). While typing a link, the emulator's keyboard changed `http` to `https`; the box now uses the keyboard for addresses, which leaves it alone.
+**Next:** Task 6.11, and the phone checks of 6.9 and 6.10.
+
+---
+
 ## 2026-12-22 — Task 6.9: cart, shopping list and history in the app
 **Phase / Task:** Phase 6, Task 6.9 — In Progress: written and checked on the emulator, the check on the phone is left.
 **Done:** the cart with "شيله" and "هناكله", a bar with a 30 second undo that stays right after leaving the app, the shopping list with "وريني الناقص بس" and a button to the fridge, and "أكلت إيه" by pages, opened from "حسابي".

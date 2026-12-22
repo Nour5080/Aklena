@@ -823,9 +823,9 @@ Tests sit next to the code (`session.test.ts`). Screens have no logic worth a un
 ### Task 6.10: Start and join a party
 **Files:** `src/party/{link,guestTokens}.ts`, `src/app/(tabs)/party.tsx`, `src/app/party/[code]/index.tsx`, `src/components/JoinParty.tsx`
 **Produces:** `partyCodeFrom(text: string): string | null` · `partyLink(code: string): string` · `getGuestToken`, `saveGuestToken`, `forgetGuestToken`, `forgetAllGuestTokens`
-- [ ] Tests first, link: our own link → its code · a whole WhatsApp message with the link inside → its code · a code alone → the code · another site with `/party/…` → null · `http://` → null · 21 or 23 characters → null
-- [ ] Tests first, tokens: an expired one is null and deleted · `forgetAllGuestTokens` deletes every one, and logging out calls it (secure storage cannot list its keys, so the codes are kept in one more entry)
-- [ ] Start a party; paste a link; join as a user with one tap or as a guest with a name; texts for full, closed, name taken and not found, as on the web
+- [x] Tests first, link: our own link → its code · a whole WhatsApp message with the link inside → its code · a code alone → the code · another site with `/party/…` → null · `http://` → null · 21 or 23 characters → null
+- [x] Tests first, tokens: an expired one is null and deleted · `forgetAllGuestTokens` deletes every one, and logging out calls it (secure storage cannot list its keys, so the codes are kept in one more entry)
+- [x] Start a party; paste a link; join as a user with one tap or as a guest with a name; texts for full, closed, name taken and not found, as on the web
 - [ ] Phone: join a party started on the web, as a user and as a guest → Commit: `feat(mobile): start and join a party`
 
 ### Task 6.11: Party room, live
