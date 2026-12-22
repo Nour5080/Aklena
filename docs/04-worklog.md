@@ -19,6 +19,17 @@
 
 ---
 
+## 2026-12-22 — Undo keeps the cart's limit (D-97)
+**Phase / Task:** improvement, from the security review — Completed.
+**Done:** undoing "we'll eat it" puts back only as many dishes as fit in the cart's 30, the newest first. The meal is undone in any case, and what the user added since stays. The undo takes the same lock per user as adding to the cart (D-74), so the two cannot pass the limit together.
+**Files changed:** `src/Aklena.Application/Taste/MealService.cs`, `tests/Aklena.Api.Tests/MealTests.cs`, docs.
+**Tests:** tests first — `Undo_CartFilledAgain_StopsAtTheLimit_NewestFirst` (31 dishes) and `Undo_WhileAdding_StopsAtTheLimit` (40 dishes) failed before the change. `Undo_TwiceAtOnce_RestoresTheCartOnce` now sends real requests at once: its old way ran one undo inside the other's save, and with the lock the two would wait for each other. `dotnet test` 684 passed (156 Domain, 528 Api), 0 failed. With the lock taken out, `Undo_WhileAdding_StopsAtTheLimit` failed in 2 of 3 runs (32 and 33 dishes), so it catches a missing lock often, not always.
+**New decisions:** D-97.
+**Issues / Blocked:** in this rare case the page still says the cart is back as it was.
+**Next:** the rest of the review items are for Phase 5, or wait for a decision.
+
+---
+
 ## 2026-12-22 — HTTPS behind a proxy (D-96)
 **Phase / Task:** improvement, from the security review — Completed in the code; the host's own setting waits for Phase 5.
 **Done:** the API reads the visitor's address and "https" from the proxy's headers, and only from the proxy: this machine, or the networks in `Proxy:Networks`. Outside Development, http is redirected to https (port 443) and https answers carry HSTS for 30 days. `/health` is not redirected, because the host asks it over http from inside. If the host sets `ASPNETCORE_FORWARDEDHEADERS_ENABLED`, the headers are not read a second time.

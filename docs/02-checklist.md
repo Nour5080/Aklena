@@ -661,6 +661,13 @@ From Nour's question about caching. Client only. No packages.
 - [x] `dotnet test` all green (682: 156 Domain + 526 Api), and checked on a real server in Production mode
 - [x] Commit: `feat(api): https and visitor addresses behind a proxy (D-96)`
 
+## Improvements: undo keeps the cart's limit — Completed (D-97)
+**Spec:** D-97. No migration.
+- [x] Tests first (`MealTests`): `Undo_CartFilledAgain_StopsAtTheLimit_NewestFirst`, `Undo_WhileAdding_StopsAtTheLimit`
+- [x] `MealService.UndoAsync` restores up to the limit, under the lock per user
+- [x] `dotnet test` all green (684: 156 Domain + 528 Api)
+- [x] Commit: `fix(cart): undo keeps the cart's limit (D-97)`
+
 # Phase 5: Deployment — Pending (D-63: its own phase; the host is chosen when it starts)
 - [ ] Choose a free host (D-63, D-64: no cost at all; check free tiers live first), then plan.
 - [ ] Set `Proxy:Networks` to the host's proxy only (D-96; the code is ready), then check on the host that http goes to https without a loop, and that two visitors get separate counts: the limits of D-72 use the visitor's address. If the host runs on IIS, set the body limit there too.

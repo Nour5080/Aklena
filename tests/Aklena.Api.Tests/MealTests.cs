@@ -125,6 +125,45 @@ public class MealTests(ApiFactory factory)
         Assert.Contains(readded, cart);
     }
 
+    [Fact] // D-97: the meal is undone in any case, and what was added since stays.
+    public async Task Undo_CartFilledAgain_StopsAtTheLimit_NewestFirst()
+    {
+        var (_, client) = await factory.CreateUserClientAsync();
+        var older = await factory.AddDishAsync();
+        var newer = await factory.AddDishAsync();
+        await client.PutAsync($"/api/cart/{older}", null);
+        await client.PutAsync($"/api/cart/{newer}", null);
+        var meal = await EatAsync(client, older);
+        var added = await AddToCartAsync(client, CartItem.MaxPerUser - 1);
+
+        Assert.Equal(HttpStatusCode.NoContent, (await client.PostAsync($"/api/meals/{meal.MealLogId}/undo", null)).StatusCode);
+
+        var cart = (await client.GetFromJsonAsync<List<CartItemDto>>("/api/cart"))!.Select(i => i.DishId).ToList();
+        Assert.Equal(CartItem.MaxPerUser, cart.Count);
+        Assert.Contains(newer, cart);
+        Assert.Empty(added.Except(cart));
+        Assert.False(await factory.QueryAsync(db => db.MealLogs.AnyAsync(m => m.Id == meal.MealLogId)));
+    }
+
+    [Fact]
+    public async Task Undo_WhileAdding_StopsAtTheLimit()
+    {
+        var (_, client) = await factory.CreateUserClientAsync();
+        var eaten = await AddToCartAsync(client, 10);
+        var meal = await EatAsync(client, eaten[0]);
+        await AddToCartAsync(client, CartItem.MaxPerUser - 10);
+        var more = new List<Guid>();
+        for (var i = 0; i < 10; i++)
+            more.Add(await factory.AddDishAsync());
+
+        // Room for 10: the undo brings 10 back while 10 others are added.
+        var undo = client.PostAsync($"/api/meals/{meal.MealLogId}/undo", null);
+        await Task.WhenAll(more.Select(dishId => client.PutAsync($"/api/cart/{dishId}", null)));
+
+        Assert.Equal(HttpStatusCode.NoContent, (await undo).StatusCode);
+        Assert.Equal(CartItem.MaxPerUser, (await client.GetFromJsonAsync<List<CartItemDto>>("/api/cart"))!.Count);
+    }
+
     [Fact]
     public async Task Undo_OtherUsersMeal_Returns404()
     {
@@ -220,14 +259,12 @@ public class MealTests(ApiFactory factory)
         var dishId = await factory.AddDishAsync();
         await client.PutAsync($"/api/cart/{dishId}", null);
         var meal = await EatAsync(client, dishId);
-        var url = $"/api/meals/{meal.MealLogId}/undo";
-        HttpResponseMessage? first = null;
-        using var api = factory.WithBeforeSave(async _ => first = await client.PostAsync(url, null));
 
-        var second = await api.SameCaller(client).PostAsync(url, null);
+        var responses = await Task.WhenAll(Enumerable.Range(0, 5)
+            .Select(_ => client.PostAsync($"/api/meals/{meal.MealLogId}/undo", null)));
 
-        Assert.Equal(HttpStatusCode.NoContent, first!.StatusCode);
-        Assert.Equal(HttpStatusCode.NotFound, second.StatusCode); // the meal is gone
+        Assert.Single(responses, r => r.StatusCode == HttpStatusCode.NoContent);
+        Assert.Equal(4, responses.Count(r => r.StatusCode == HttpStatusCode.NotFound)); // the meal is gone
         Assert.Single((await client.GetFromJsonAsync<List<CartItemDto>>("/api/cart"))!);
     }
 
@@ -245,6 +282,17 @@ public class MealTests(ApiFactory factory)
         var response = await client.PostAsync($"/api/cart/{dishId}/eat", null);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         return (await response.Content.ReadFromJsonAsync<EatResultDto>())!;
+    }
+
+    private async Task<List<Guid>> AddToCartAsync(HttpClient client, int count)
+    {
+        var dishes = new List<Guid>();
+        for (var i = 0; i < count; i++)
+        {
+            dishes.Add(await factory.AddDishAsync());
+            Assert.Equal(HttpStatusCode.NoContent, (await client.PutAsync($"/api/cart/{dishes[i]}", null)).StatusCode);
+        }
+        return dishes;
     }
 
     private Task RejectAsync(Guid dishId) => factory.QueryAsync(async db =>

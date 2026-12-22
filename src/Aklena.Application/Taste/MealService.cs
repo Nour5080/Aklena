@@ -42,10 +42,15 @@ public class MealService(IAppDbContext db, TimeProvider time)
 
     /// <summary>
     /// Removes the meal and puts the cart back, in one save. Skips dishes that are back in the cart
-    /// already or no longer published. Interest is not counted again.
+    /// already or no longer published. Only as many come back as fit in the cart, newest first; a full
+    /// cart still undoes the meal (D-97). Interest is not counted again.
     /// </summary>
     public Task UndoAsync(Guid userId, Guid mealId, CancellationToken ct) => db.RepeatOnConflictAsync(async () =>
     {
+        // Same lock as adding to the cart, so an add cannot pass the limit meanwhile. Taken before the
+        // meal is read, so a second undo waits here and then finds the meal gone.
+        await using var transaction = await db.BeginForUserAsync(userId, ct);
+
         var meal = await db.MealLogs.SingleOrDefaultAsync(m => m.Id == mealId && m.UserId == userId, ct)
             ?? throw new NotFoundException("Meal not found.");
 
@@ -63,7 +68,13 @@ public class MealService(IAppDbContext db, TimeProvider time)
             .Select(d => d.Id)
             .ToListAsync(ct);
 
-        var restore = meal.ClearedCart.Where(id => published.Contains(id) && !inCart.Contains(id)).ToList();
+        // Hidden rows do not use up room, the same count as when adding.
+        var visibleCount = await db.CartItems.CountAsync(
+            c => c.UserId == userId && c.Dish!.Status == DishStatus.Published, ct);
+        var restore = meal.ClearedCart
+            .Where(id => published.Contains(id) && !inCart.Contains(id))
+            .Take(CartItem.MaxPerUser - visibleCount) // nothing when there is no room
+            .ToList();
         for (var i = 0; i < restore.Count; i++)
         {
             // Older items get slightly earlier times, so "newest first" matches the cart before eating.
@@ -72,6 +83,7 @@ public class MealService(IAppDbContext db, TimeProvider time)
 
         db.MealLogs.Remove(meal);
         await db.SaveChangesAsync(ct);
+        await transaction.CommitAsync(ct);
     });
 
     /// <summary>The caller's meals, newest first. Dishes rejected later still show: it is their history.</summary>
