@@ -4,6 +4,7 @@ using System.Net.Http.Json;
 using Aklena.Api.Tests.Infrastructure;
 using Aklena.Application.Common;
 using Aklena.Application.Taste.Dtos;
+using Aklena.Infrastructure.Identity;
 using Aklena.Domain.Taste;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
@@ -362,6 +363,24 @@ public class PartyDecideTests(ApiFactory factory)
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         var second = (await response.Content.ReadFromJsonAsync<StartedParty>())!.Code;
         Assert.NotEqual(first, second);
+    }
+
+    [Fact] // A dish rejected after the decision is hidden, like the cart lines next to it (D-95).
+    public async Task Decide_DishRejectedAfterwards_IsHiddenFromTheDecidedParty()
+    {
+        var (_, host) = await factory.CreateUserClientAsync();
+        var code = await StartPartyAsync(host);
+        var dishId = await factory.AddDishAsync("طبق هيترفض");
+        await host.PutAsync(CartUrl(code, dishId), null);
+        Assert.Equal(HttpStatusCode.NoContent, (await host.PostAsJsonAsync(DecideUrl(code), new { dishId })).StatusCode);
+        Assert.NotNull((await GetPartyAsync(host, code)).DecidedDish); // shows while published
+
+        var admin = factory.CreateClientAs(Roles.Admin);
+        Assert.Equal(HttpStatusCode.NoContent, (await admin.PostAsync($"/api/admin/dishes/{dishId}/reject", null)).StatusCode);
+
+        var party = await GetPartyAsync(host, code);
+        Assert.Equal("Decided", party.Status);
+        Assert.Null(party.DecidedDish); // hidden once rejected
     }
 
     private static string DecideUrl(string code) => $"{PartiesUrl}/{code}/decide";

@@ -112,8 +112,10 @@ public class PartyService(IAppDbContext db, IUserDirectory users, TimeProvider t
                 g.Any(l => l.ParticipantId == me.Id)))
             .ToList();
 
+        // Published only, like the cart lines above: a dish rejected after the decision is hidden (D-95).
+        // The screen shows "decided" without a dish when there is none; history keeps it (D-60).
         var decided = party.DecidedDishId is { } dishId
-            ? await db.Dishes.Where(d => d.Id == dishId)
+            ? await db.Dishes.Where(d => d.Id == dishId && d.Status == DishStatus.Published)
                 .Select(d => new PartyDishDto(d.Id, d.NameAr!, d.ImageUrl))
                 .SingleOrDefaultAsync(ct)
             : null;

@@ -19,6 +19,17 @@
 
 ---
 
+## 2026-12-22 — A rejected decided dish is hidden (D-95)
+**Phase / Task:** improvement, from the security review — Completed.
+**Done:** `PartyService.GetAsync` now reads the decided dish with `Status == Published`, the same filter the cart lines in that answer already use. A dish rejected after a party is decided no longer shows its name or photo in the party; the "اللمّة اتحسمت" screen already handles there being no dish. It stays in each participant's history (D-60), which keeps rejected dishes on purpose.
+**Files changed:** `src/Aklena.Application/Parties/PartyService.cs`, `tests/Aklena.Api.Tests/PartyDecideTests.cs`, docs.
+**Tests:** test first — `Decide_DishRejectedAfterwards_IsHiddenFromTheDecidedParty` failed (the dish still showed), then passed. `dotnet test` 674 passed (156 Domain, 518 Api), 0 failed.
+**New decisions:** D-95.
+**Issues / Blocked:** none.
+**Next:** the rest of the review items are for Phase 5.
+
+---
+
 ## 2026-12-22 — One Watch per hub connection (D-94)
 **Phase / Task:** improvement, from the security review — Completed.
 **Done:** the party hub's `Watch` now runs once per connection. A second call on the same connection is refused before any database query, and a failed call counts too, so a watched or mistyped code cannot be sent again and again over one open socket. Watching again means a new connection, which is an HTTP request and is counted by the rate limiter (D-72). The web client already calls `Watch` once per connection, so it is unaffected.

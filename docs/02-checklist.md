@@ -647,6 +647,13 @@ From Nour's question about caching. Client only. No packages.
 - [x] `dotnet test` all green (673: 156 Domain + 517 Api)
 - [x] Commit: `feat(party): one Watch per hub connection (D-94)`
 
+## Improvements: a rejected decided dish is hidden — Completed (D-95)
+**Spec:** D-95. No migration.
+- [x] Test first (`PartyDecideTests.Decide_DishRejectedAfterwards_IsHiddenFromTheDecidedParty`)
+- [x] `PartyService.GetAsync` reads the decided dish with `Status == Published`, like the cart
+- [x] `dotnet test` all green (674: 156 Domain + 518 Api)
+- [x] Commit: `fix(party): hide a rejected dish from the decided party (D-95)`
+
 # Phase 5: Deployment — Pending (D-63: its own phase; the host is chosen when it starts)
 - [ ] Choose a free host (D-63, D-64: no cost at all; check free tiers live first), then plan.
 - [ ] Turn on forwarded headers for the host's proxy only, and check that two visitors get separate counts: the limits of D-72 use the visitor's address. If the host runs on IIS, set the body limit there too.
