@@ -19,6 +19,17 @@
 
 ---
 
+## 2026-12-22 — Task 6.1: the app runs on a phone
+**Phase / Task:** Phase 6, Task 6.1 — Completed. Phase 6 started before the Phase 4 demo and Phase 5, by Nour's decision (D-104).
+**Done:** the Expo project in `mobile/`, written by hand with the versions of the official template, and a temporary check screen. All checks of `06-mobile-app.md` §8 passed on a phone, except photos from `thumb.wikimedia.org` (results there).
+**Files changed:** `mobile/` (new), `.gitignore`, docs.
+**Tests:** types and lint clean; the checks were done on a Galaxy S22 Ultra against the API on the test database. There are no unit tests in `mobile/` yet: they start with Task 6.3.
+**New decisions:** D-104.
+**Issues / Blocked:** the first build stopped after 18 minutes: a C++ file path of 265 characters, over the limit of the default CMake on Windows. `app.config.ts` now asks for CMake 3.31.6 on Windows; the next build took 3 minutes 18 seconds and reused part of the first. The debug APK is 76 MB. `react-dom` is pinned to 19.3.0, because npm otherwise takes a version that does not fit Expo's React. On Samsung phones `adb install` also installs into Dual Messenger: use `adb install --user 0`.
+**Next:** Nour decides about the Wikimedia photos → Task 6.2.
+
+---
+
 ## 2026-12-22 — Android app: design and plan
 **Phase / Task:** Phase 6, planning only — Pending; it starts after the Phase 4 demo and Phase 5.
 **Done:** the design (`06-mobile-app.md`) is approved: a native Android app with React Native and Expo in `mobile/`, built on this computer. Phase 6 has its 14 tasks in the checklist; the first one proves the doubtful parts on a phone, or stops. Phase 5 got one more line: what the host must give the app. The phase table in the checklist and the scope lines of the design and the BRD are up to date. Installed on the computer: Android Studio, Android SDK 37.0, JDK 17.

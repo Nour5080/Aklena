@@ -23,7 +23,7 @@
 | 3. Content & filters | **Completed** |
 | 4. Party | **In Progress** (waiting for Nour's demo) |
 | 5. Deployment | Pending |
-| 6. Android app | Pending (design approved 2026-12-22, after Phase 5) |
+| 6. Android app | **In Progress** (started 2026-12-22, before Phase 5: D-104) |
 
 ## Global constraints
 - AR + EN only: `XxxAr` / `XxxEn` for catalog text (D-09).
@@ -709,7 +709,7 @@ From Nour's question about caching. Client only. No packages.
 
 ---
 
-# Phase 6: Android app — Pending (design approved by Nour 2026-12-22; starts after Phase 5 and his go-ahead)
+# Phase 6: Android app — In Progress (design approved and started by Nour 2026-12-22, before Phase 5: D-104)
 
 **Goal:** an Android app, installed from an APK, that does everything a user does on the web, on the same API and account.
 **Architecture:** a new React Native client in `mobile/`, next to `client/`. It copies the web's types, texts and small helpers, adapts its API client and providers, and has its own screens. One new API endpoint.
@@ -748,11 +748,11 @@ Tests sit next to the code (`session.test.ts`). Screens have no logic worth a un
 
 ### Task 6.1: Prove it, or stop
 **Files:** `mobile/` (Expo template), `mobile/app.config.ts`, `mobile/src/app/index.tsx` (a check screen, deleted in 6.3), `.gitignore` (`mobile/android/`, `mobile/ios/`, `mobile/.expo/`)
-- [ ] Create the project with the stable SDK, forced RTL (`expo-localization`, `forcesRTL`), both fonts. Run it with `npx expo run:android --device`. Write down how long the first build took and its size on disk.
-- [ ] The check screen shows a pass or fail for each line of `06-mobile-app.md` §8: an Arabic sentence with both fonts; login; one party, where a pick made from the web appears without a touch; `youtubeId` and `cardPhoto` on one link of each kind, compared with the web's answers; `URLSearchParams` `set`, `delete`, `append`; `atob`; one photo from each of the hosts of D-100.
-- [ ] Also check: does plain `http` to `localhost` work in the development build without `expo-build-properties`?
-- [ ] Fallbacks only as §8 says. **A line that fails with no fallback: stop and ask Nour.**
-- [ ] Report the results to Nour before 6.2 → Commit: `feat(mobile): project and first checks`
+- [x] Create the project with the stable SDK, forced RTL (`expo-localization`, `forcesRTL`), both fonts. Run it with `npx expo run:android --device`. Write down how long the first build took and its size on disk.
+- [x] The check screen shows a pass or fail for each line of `06-mobile-app.md` §8: an Arabic sentence with both fonts; login; one party, where a pick made from the web appears without a touch; `youtubeId` and `cardPhoto` on one link of each kind, compared with the web's answers; `URLSearchParams` `set`, `delete`, `append`; `atob`; one photo from each of the hosts of D-100.
+- [x] Also check: does plain `http` to `localhost` work in the development build without `expo-build-properties`?
+- [x] Fallbacks only as §8 says. **A line that fails with no fallback: stop and ask Nour.**
+- [x] Report the results to Nour before 6.2 → Commit: `feat(mobile): project and first checks`
 
 ### Task 6.2: Renew the login (API)
 **Files:** `src/Aklena.Api/Controllers/AuthController.cs`, `tests/Aklena.Api.Tests/RenewTokenTests.cs`

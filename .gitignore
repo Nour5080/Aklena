@@ -15,8 +15,16 @@ appsettings.*.local.json
 node_modules/
 client/dist/
 client/.vite/
+mobile/.expo/
+mobile/android/
+mobile/ios/
+mobile/expo-env.d.ts
 *.local
 npm-debug.log*
+
+# Android signing keys (never commit)
+*.jks
+*.keystore
 
 # Environment / secrets
 .env

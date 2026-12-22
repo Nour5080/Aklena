@@ -1,6 +1,6 @@
 # Aklena — Mobile App (design)
 
-**Status:** Approved by Nour, 2026-12-22. Nothing is built yet.
+**Status:** Approved by Nour, 2026-12-22. In progress: the checks of §8 passed on a phone (results there).
 **Decisions:** D-102 (the app), D-103 (renewing the login). Tasks: Phase 6 in `02-checklist.md`.
 **Phase:** 6, after Phase 4 (demo) and Phase 5 (deployment).
 
@@ -125,6 +125,12 @@ The first task is a small build on Nour's phone, with no real design. **If a che
 | Another person's pick in a party shows live | Microsoft does not list React Native for the SignalR JavaScript client | load the party again every 3 seconds while its screen is open (within the 300 a minute of D-72) |
 | `youtube.ts`, `photoSize.ts` give the same results as on the web | they use `URL`, which React Native has supported only in part | `react-native-url-polyfill` |
 | Photos from Flickr, Wikimedia and TheMealDB load | Wikimedia already answered `429` under load, and an app identifies itself differently from a browser | send an app name with photo requests; then the first letter, as on the web |
+
+**Results, 2026-12-22** (Galaxy S22 Ultra, Android 16, phone language English, debug build):
+- Passed: right to left and both fonts; login; a guest's join, pick and removal showed on the phone without a touch; `youtubeId`, `cardPhoto`, `URLSearchParams` and `atob` answer as on the web; secure storage; photos from Flickr, TheMealDB and `upload.wikimedia.org`. No URL package is needed, and plain `http` works in the debug build without `expo-build-properties`.
+- **Failed: `thumb.wikimedia.org`.** The phone could not open a connection to it, and the computer only sometimes. The same file under the same path on `upload.wikimedia.org` loaded on the phone.
+- Wikimedia answers `403` to a request that only names a library (`okhttp/…`). Without a name of our own, the photo request carries the phone's model. So photos are asked for as `Aklena/{version}`.
+- Not checked yet: a party after a lost connection (Task 6.11).
 
 ## 9. Order of work
 1. The checks of §8.
