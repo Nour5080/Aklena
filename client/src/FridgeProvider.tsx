@@ -27,6 +27,9 @@ export function FridgeProvider({ children }: { children: ReactNode }) {
   }
   // Saves wait for each other, so they reach the server in the order of the clicks.
   const queue = useRef<Promise<void>>(Promise.resolve())
+  const waiting = useRef(0) // how many saves are in the line
+  // A save failed, so the list on the screen may be wrong: load the real one when the line is empty.
+  const stale = useRef(false)
 
   // Only an answer that is marked with the current person counts. Another person's state is simply not used,
   // so it is never shown, not even for one render.
@@ -51,7 +54,9 @@ export function FridgeProvider({ children }: { children: ReactNode }) {
   const loadAgain = useCallback(async (who: string) => {
     try {
       const ids = await api<number[]>('/api/me/fridge')
-      if (readUserId() === who) setAccount((old) => ({ who, ids, error: old?.who === who ? old.error : undefined }))
+      // Something was added or removed meanwhile, so this list is old already: the last save loads it again.
+      if (waiting.current > 1) stale.current = true
+      else if (readUserId() === who) setAccount((old) => ({ who, ids, error: old?.who === who ? old.error : undefined }))
     } catch {
       // the first error is the one to show
     }
@@ -59,15 +64,25 @@ export function FridgeProvider({ children }: { children: ReactNode }) {
 
   /** Puts one request in the line. It is dropped when another person is logged in by the time it is its turn. */
   function send(who: string, request: () => Promise<void>) {
+    waiting.current++
     queue.current = queue.current.then(async () => {
-      if (readUserId() !== who) return
       try {
-        await request()
-      } catch (error) {
         if (readUserId() !== who) return
-        const text = errorMessage(error, { 400: fullMessage })
-        setAccount((old) => (old?.who === who ? { ...old, error: text } : old))
-        await loadAgain(who)
+        try {
+          await request()
+        } catch (error) {
+          if (readUserId() !== who) return
+          stale.current = true
+          const text = errorMessage(error, { 400: fullMessage })
+          setAccount((old) => (old?.who === who ? { ...old, error: text } : old))
+        }
+        // Only the last one in the line loads: before that, the list would miss what is still waiting.
+        if (stale.current && waiting.current === 1 && readUserId() === who) {
+          stale.current = false
+          await loadAgain(who)
+        }
+      } finally {
+        waiting.current--
       }
     })
   }
