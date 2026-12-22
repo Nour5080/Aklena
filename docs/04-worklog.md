@@ -19,6 +19,17 @@
 
 ---
 
+## 2026-12-22 — The host's website and database made, scripts ready
+**Phase / Task:** Phase 5 / Tasks 5.2 and 5.3 — In Progress.
+**Done:** Nour made `aklena.tryasp.net` and a SQL Server database on MonsterASP.NET, uploaded a small page and asked support for HTTPS. The scripts for the tables and the dishes are ready in `deploy.local/` (ignored by git).
+**Files changed:** docs only.
+**Tests:** on an empty `Aklena_Tests`: the table script runs twice without an error (22 tables, 11 migrations). The dishes script loads 350 dishes (137 published), 544 ingredients and 3794 dish ingredients, each row the same as in the dev database, with no accounts; a second run stops and changes nothing. The dev database was only read.
+**New decisions:** D-108.
+**Issues / Blocked:** HTTPS waits for the host's support. Nothing is in the host's database yet.
+**Next:** Nour runs the two scripts on the host's database.
+
+---
+
 ## 2026-12-22 — Security headers and allowed host names (D-107)
 **Phase / Task:** Phase 5, added after Task 5.1 — Completed.
 **Done:** the website carries a Content-Security-Policy that lets it load only its own files, our photo hosts and the YouTube player, and call only our API. Every API answer carries `nosniff`, a policy that allows nothing, and `no-store`. The API answers only to the names in `AllowedHosts`: this computer by default.

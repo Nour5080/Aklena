@@ -739,14 +739,16 @@ The website is static files (1.4 MB). Proposed: Cloudflare (Pages, or Workers St
 - [x] `dotnet test` all green (738: 171 Domain + 567 Api), `npm run build` and `npm run lint` pass
 - [x] Commit: `feat: security headers and allowed host names (D-107)`
 
-### Task 5.2: Accounts and an empty site (Nour)
-- [ ] MonsterASP.NET: account, a website (the name becomes the address), a SQL Server database. Upload one small page, then ask support for HTTPS: until it works, the API would send every visitor to an https address that does not answer (D-96)
+### Task 5.2: Accounts and an empty site (Nour) — In Progress
+- [x] MonsterASP.NET: account, the website `aklena.tryasp.net`, a SQL Server 2025 database, and one small page that opens over http (2026-12-22)
+- [ ] HTTPS on it: the ticket is sent, no answer yet. It comes before the API: until it works, the API would send every visitor to an https address that does not answer (D-96)
 - [ ] Cloudflare: account. No site yet
 - [ ] The address is clean in Google's Safe Browsing report and opens on a phone's mobile data. (2026-12-22: `runasp.net` and `tryasp.net` both show "No unsafe content found"; our own address is checked when it exists)
 
-### Task 5.3: Database and API online
-- [ ] **Needs Decision:** what goes into the public database. Proposed: the dishes, ingredients and countries only, no accounts and no history from the dev database
-- [ ] Tables from a script made by `dotnet ef migrations script --idempotent`; the data after it
+### Task 5.3: Database and API online — In Progress
+- [x] What goes into the public database: the dishes, ingredients and countries only (D-108)
+- [x] Two scripts, kept out of git in `deploy.local/`: `1-tables.sql` from `dotnet ef migrations script --idempotent`, and `2-dishes.sql` with the data. Tried on an empty test database: every row is the same as in the dev database
+- [ ] Both scripts run on the host's database, by Nour
 - [ ] Settings on the host, typed by Nour: `ConnectionStrings__Default`, `Jwt__Key` (a new one, not the dev key), `Admin__Email`, `Admin__Password`, `Cors__Origins__0`, `AllowedHosts` (the API's name without `https://`, like `aklena.example`; without it every request gets a 400, D-107)
 - [ ] Upload the Release build. `/health` answers over https, http goes to https without a loop
 - [ ] `Proxy:Networks` (D-96): the host says there is no proxy, so it stays empty. Checked by two visitors on two networks getting separate counts (D-72)
