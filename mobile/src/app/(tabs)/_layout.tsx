@@ -1,6 +1,7 @@
 import { Tabs } from 'expo-router'
 import { StyleSheet, Text } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { useCart } from '@/cart/CartContext'
 import { Icon, type IconName } from '@/components/Icon'
 import { colors, type } from '@/theme'
 
@@ -15,6 +16,7 @@ const tabs: { name: string; title: string; icon: IconName }[] = [
 
 export default function TabsLayout() {
   // Some phones say 0 while their navigation line still lies over the bottom of the screen.
+  const { ids } = useCart()
   const bottom = Math.max(useSafeAreaInsets().bottom, 10)
   return (
     <Tabs
@@ -31,6 +33,8 @@ export default function TabsLayout() {
           key={name} name={name}
           options={{
             title,
+            tabBarBadge: name === 'cart' && ids.length > 0 ? ids.length : undefined,
+            tabBarBadgeStyle: styles.badge,
             tabBarIcon: ({ color }) => <Icon name={icon} size={24} color={String(color)} />,
             // Five names share the width of the phone, so they grow less than the rest of the text.
             tabBarLabel: ({ color }) => (
@@ -45,5 +49,6 @@ export default function TabsLayout() {
 
 const styles = StyleSheet.create({
   bar: { backgroundColor: colors.enamel, borderTopWidth: 1, borderColor: colors.line },
+  badge: { backgroundColor: colors.tomato, color: '#ffffff' },
   label: { ...type.strong, fontSize: 12 },
 })

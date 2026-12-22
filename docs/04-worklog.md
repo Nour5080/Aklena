@@ -19,6 +19,17 @@
 
 ---
 
+## 2026-12-22 — Task 6.6: the dish page in the app
+**Phase / Task:** Phase 6, Task 6.6 — In Progress: written and checked on the emulator, the check on the phone is left.
+**Done:** the web's dish page: name, photo and its credit, facts, like and dislike, the cart button, ingredients, steps, video, preparation methods (read, send, delete your own) and other dishes. The cart tab shows how many dishes are in the cart, and nothing after a logout. English texts start from the left. The cuisine opens the list with that cuisine only.
+**Files changed:** `mobile/src/cart/` (new), `mobile/src/openLink.ts`, `fit.ts`, `direction.ts` and `dishes/steps.ts` with their tests, `mobile/src/components/` (`BilingualText`, `Ingredients`, `MoreDishes`, `PhotoCredit`, `PreparationMethods`, `Steps`, `TasteButtons`, `TasteLine`, `TextLink`, `Video` new; `Button`, `Cloth`, `DishList`, `Screen`), `mobile/src/app/` (`_layout`, `(tabs)/_layout`, `(tabs)/dishes/index`, `dishes/[id]`), docs.
+**Tests:** links, steps and the size of the name written first and seen failing; the direction of a text got its test with its code. `npm test`: 101 pass; types and lint clean. On the emulator, as a visitor: a full dish, the longest name, a dish with no photo, a dish that is not there, the cuisine, the photo's two links, the video, font size 1.5. Against the test database: login from the dish page and back to it, like, dislike, clearing it, cart in and out, a method that is too short, sent, and deleted, a dish with English steps only. Not checked: the phone, a screen reader, the message for a full cart, the "عندي" and "ناقصك" marks (the fridge comes with Task 6.7).
+**New decisions:** none.
+**Issues / Blocked:** the video opens in YouTube or the browser; the app has no player of its own. Links that are not `https` do nothing.
+**Next:** the check on the phone, and Task 6.7.
+
+---
+
 ## 2026-12-22 — Task 6.5: the dish list in the app
 **Phase / Task:** Phase 6, Task 6.5 — Completed.
 **Done:** all dishes, 9 at a time with the next ones near the end, search, and the web's five filters in a window from the bottom. Pull down loads the list again. A failed next page keeps the dishes with "جرّب تاني" under them. Two cards in a row, one when the phone's font is large. Back from a dish shows the same place. The list belongs to a person and a set of filters, so another account starts with an empty one.

@@ -795,8 +795,8 @@ Tests sit next to the code (`session.test.ts`). Screens have no logic worth a un
 ### Task 6.6: Dish page
 **Files:** `src/app/dishes/[id].tsx`, `src/cart/CartProvider.tsx`, `src/components/{TasteButtons,Ingredients,Steps,PreparationMethods,PhotoCredit}.tsx`, `src/openLink.ts`
 **Produces:** `useCart(): { ids, refresh }` (count on the tab) · `openLink(url: string): Promise<void>`
-- [ ] Tests first: `openLink` opens `https` only · `videoLink(url)` gives `https://www.youtube.com/watch?v={id}`, or null when there is no id
-- [ ] Everything on the web's dish page: photo and credit, facts, ingredients with "عندي" / "ناقصك", steps, video button, like, dislike, cart, preparation methods (read, send, delete own)
+- [x] Tests first: `openLink` opens `https` only · `videoLink(url)` gives `https://www.youtube.com/watch?v={id}`, or null when there is no id
+- [x] Everything on the web's dish page: photo and credit, facts, ingredients with "عندي" / "ناقصك", steps, video button, like, dislike, cart, preparation methods (read, send, delete own)
 - [ ] Phone: long name; no photo; only English steps (left to right); a dish that is not published (404 text) → Commit: `feat(mobile): dish page`
 
 ### Task 6.7: Fridge

@@ -3,10 +3,11 @@ import type { ReactNode } from 'react'
 import { KeyboardAvoidingView, StyleSheet, View } from 'react-native'
 import { colors } from '@/theme'
 
-/** What a screen lies on, as on the web: a cotton sheet, a checked tablecloth, or nothing. */
+/** What a screen lies on, as on the web: a cotton sheet, a checked tablecloth, blue linen, or nothing. */
 const cloths = {
   cotton: { color: colors.paper, picture: require('../../assets/cotton-tall.webp') },
   gingham: { color: colors.gingham, picture: require('../../assets/gingham-tall.webp') },
+  cobalt: { color: colors.rim, picture: require('../../assets/cobalt-tall.webp') },
   plain: { color: colors.paper, picture: null },
 }
 

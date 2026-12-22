@@ -17,7 +17,7 @@ export function Screen({ cloth = 'plain', back = false, children }: { cloth?: Cl
       <ScrollView keyboardShouldPersistTaps="handled" style={{ marginTop: insets.top }} contentContainerStyle={styles.content}>
         {back && canGoBack && (
           <Pressable accessibilityRole="button" accessibilityLabel="ارجع" onPress={() => router.back()} style={styles.back}>
-            <Icon name="right" size={28} color={colors.rim} />
+            <Icon name="right" size={28} color={cloth === 'cobalt' ? '#ffffff' : colors.rim} />
           </Pressable>
         )}
         {children}

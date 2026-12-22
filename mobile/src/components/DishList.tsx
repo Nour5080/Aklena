@@ -19,12 +19,12 @@ const side = 16
 const gap = 12
 const narrowest = 156 // of a card, at the normal font size
 
-/** The dish list with its search and filters. */
-export function DishList({ onOpen }: { onOpen: (dishId: string) => void }) {
+/** The dish list with its search and filters. `start`: the filters it opens with. */
+export function DishList({ start, onOpen }: { start?: Partial<Filters>; onOpen: (dishId: string) => void }) {
   const { userId } = useAuth()
   const insets = useSafeAreaInsets()
   const { width, fontScale } = useWindowDimensions()
-  const [filters, setFilters] = useState(noFilters)
+  const [filters, setFilters] = useState({ ...noFilters, ...start })
   const [sheetOpen, setSheetOpen] = useState(false)
   const query = dishQuery(filters, []) // the fridge comes with Task 6.7
   const dishes = useDishPages(query, userId)
