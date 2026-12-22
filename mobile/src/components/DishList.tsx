@@ -7,6 +7,7 @@ import { activeCount, dishQuery, noFilters, type Filters } from '@/dishes/filter
 import { pickDish } from '@/dishes/pickDish'
 import { useDishPages } from '@/dishes/useDishPages'
 import { useFridge } from '@/fridge/fridgeContext'
+import { usePartyPick } from '@/party/partyPick'
 import { errorMessage } from '@/shared/errors'
 import type { Cuisine } from '@/shared/types'
 import { colors, touch, type } from '@/theme'
@@ -18,6 +19,7 @@ import { DishCard } from './DishCard'
 import { EmptyState } from './EmptyState'
 import { FilterSheet } from './FilterSheet'
 import { ErrorMessage, Loading } from './Message'
+import { PartyPickButton } from './PartyPickButton'
 
 const side = 16
 const gap = 12
@@ -33,6 +35,7 @@ type Props = {
 /** The dish list with its search and filters. */
 export function DishList({ start, onOpen, onFridge }: Props) {
   const { userId } = useAuth()
+  const party = usePartyPick() // null outside a party
   const insets = useSafeAreaInsets()
   const { width, fontScale } = useWindowDimensions()
   const [filters, setFilters] = useState({ ...noFilters, ...start })
@@ -58,7 +61,10 @@ export function DishList({ start, onOpen, onFridge }: Props) {
         key={`${columns}|${query}`}
         data={dishes.items} keyExtractor={(dish) => dish.id} numColumns={columns}
         renderItem={({ item }) => (
-          <View style={{ width: cardWidth }}><DishCard dish={item} onPress={() => onOpen(item.id)} /></View>
+          <View style={[styles.item, { width: cardWidth }]}>
+            <DishCard dish={item} onPress={() => onOpen(item.id)} />
+            <PartyPickButton dishId={item.id} nameAr={item.nameAr} addKind="primary" />
+          </View>
         )}
         style={{ marginTop: insets.top }} contentContainerStyle={styles.content}
         columnWrapperStyle={columns > 1 ? styles.row : undefined}
@@ -71,13 +77,14 @@ export function DishList({ start, onOpen, onFridge }: Props) {
               <Text accessibilityRole="header" style={type.h1}>كل الأطباق</Text>
               <Text style={type.hint}>
                 {fridgeOn ? 'مترتبة باللي عندك: الأقرب فوق.'
-                  : userId === null ? 'مترتبة بالاسم. سجّل دخول عشان تترتب على ذوقك.'
+                  : userId === null ? `مترتبة بالاسم.${party ? '' : ' سجّل دخول عشان تترتب على ذوقك.'}`
                   : 'مترتبة على ذوقك: اللي بتحبه فوق، واللي أكلته قريب تحت.'}
               </Text>
             </View>
             <SearchBox initial={filters.search} onSearch={(search) => change({ search })} />
             <Button icon="filter" label={`الفلاتر${active > 0 ? ` (${active})` : ''}`} onPress={() => setSheetOpen(true)} />
-            <Button icon="fridge" label={`عندي إيه في التلاجة؟ (${fridge.length})`} onPress={onFridge} />
+            {/* The fridge's screen is outside the party. */}
+            {!party && <Button icon="fridge" label={`عندي إيه في التلاجة؟ (${fridge.length})`} onPress={onFridge} />}
             {fridge.length > 0 && (
               <ChoiceChip
                 icon={fridgeOn ? 'check' : undefined} label="وريني اللي أقدر أعمله باللي عندي"
@@ -95,7 +102,7 @@ export function DishList({ start, onOpen, onFridge }: Props) {
             title={fridgeOn ? 'مفيش طبق فيه حاجة من اللي عندك.'
               : query ? 'مفيش أطباق بالاختيارات دي.' : 'لسه مفيش أطباق منشورة.'}
           >
-            {fridgeOn && <Button label="زوّد مكونات" onPress={onFridge} />}
+            {fridgeOn && !party && <Button label="زوّد مكونات" onPress={onFridge} />}
             {query !== '' && <Button kind="primary" label="شيل الفلاتر" onPress={() => setFilters(noFilters)} />}
           </EmptyState>
         ) : undefined}
@@ -143,6 +150,7 @@ function SearchBox({ initial, onSearch }: { initial: string; onSearch: (text: st
 const styles = StyleSheet.create({
   content: { gap, paddingHorizontal: side, paddingTop: 16, paddingBottom: 32 },
   row: { gap },
+  item: { gap: 6 },
   header: { gap: 12, marginBottom: 4 },
   search: {
     ...type.body, minHeight: touch, paddingHorizontal: 16, paddingVertical: 8,

@@ -19,7 +19,7 @@ import { ErrorMessage, Loading, OkMessage } from './Message'
 import { Panel } from './Panel'
 
 /** Other people's ways to cook the dish, plus a form to share your own (logged in only). */
-export function PreparationMethods({ dishId }: { dishId: string }) {
+export function PreparationMethods({ dishId, askToLogin }: { dishId: string; askToLogin: boolean }) {
   const { userId } = useAuth()
   const router = useRouter()
   const methods = useApi<PreparationMethod[]>(`/api/dishes/${dishId}/methods`)
@@ -53,7 +53,7 @@ export function PreparationMethods({ dishId }: { dishId: string }) {
         </View>
       ))}
 
-      {userId === null ? <Button label="سجّل دخول عشان تشارك طريقتك" onPress={() => router.push('/login')} />
+      {userId === null ? askToLogin && <Button label="سجّل دخول عشان تشارك طريقتك" onPress={() => router.push('/login')} />
         : writing ? <MethodForm dishId={dishId} onSent={methods.reload} />
         : <Button label="شارك طريقتك" onPress={() => setWriting(true)} />}
 

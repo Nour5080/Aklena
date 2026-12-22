@@ -3,6 +3,7 @@ import { useRouter, type Href } from 'expo-router'
 import { useEffect, useState } from 'react'
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { api } from '@/api/client'
+import { dishLink, listLink } from '@/dishes/listLink'
 import { partyLink } from '@/party/link'
 import { byVotes } from '@/party/onTray'
 import { cartErrors, hostErrors, nameOf, removeMineErrors } from '@/party/texts'
@@ -25,6 +26,7 @@ type Props = { party: Party; /** Undefined for a logged-in user. */ guestToken: 
 
 /** An open party: the tray, the dishes with who wants them, and the people. */
 export function PartyRoom({ party, guestToken, reload }: Props) {
+  const router = useRouter()
   const { busy, error, run } = useAction()
   const [selectedId, setSelectedId] = useState<string>()
   const [ask, setAsk] = useState<Ask>()
@@ -60,7 +62,7 @@ export function PartyRoom({ party, guestToken, reload }: Props) {
         {error && <ErrorMessage>{error}</ErrorMessage>}
 
         {!selected ? (
-          <Text style={type.hint}>لسه محدش اختار حاجة.</Text>
+          <Text style={type.hint}>لسه محدش اختار حاجة. ضيف أول طبق.</Text>
         ) : (
           <>
             <ScrollView nestedScrollEnabled style={styles.dishes} contentContainerStyle={styles.shadowRoom}>
@@ -82,6 +84,9 @@ export function PartyRoom({ party, guestToken, reload }: Props) {
                 {selected.count} من {party.participants.length} عايزين الطبق ده:{' '}
                 {selected.addedBy.map((id) => (id === party.myParticipantId ? 'إنت' : names.get(id) ?? '؟')).join('، ')}
               </Text>
+              <Pressable accessibilityRole="link" onPress={() => router.push(dishLink(selected.dishId, party.code))} style={styles.recipe}>
+                <Text style={[type.strong, styles.link]}>المكونات والطريقة</Text>
+              </Pressable>
               {selected.addedByMe
                 ? <Button label="شيل اختياري" disabled={busy} onPress={() => send('DELETE', `cart/${selected.dishId}`, removeMineErrors)} />
                 : <Button kind={party.isHost ? 'plain' : 'primary'} label="وأنا كمان" disabled={busy} onPress={() => send('PUT', `cart/${selected.dishId}`, cartErrors)} />}
@@ -89,6 +94,11 @@ export function PartyRoom({ party, guestToken, reload }: Props) {
             </View>
           </>
         )}
+
+        <Button
+          kind={selected ? 'quiet' : 'primary'} icon="plus" label="اتصفّح الأطباق وضيف"
+          onPress={() => router.push(listLink({}, party.code))}
+        />
 
         <View style={styles.section}>
           <Text accessibilityRole="header" style={type.h2}>مين في اللمّة</Text>
@@ -188,6 +198,8 @@ const styles = StyleSheet.create({
   dishName: { flex: 1 },
   count: { fontSize: 18, color: colors.rim },
   section: { gap: 12, borderTopWidth: 2, borderColor: colors.line, paddingTop: 16 },
+  recipe: { alignSelf: 'flex-start', minHeight: touch, justifyContent: 'center' },
+  link: { color: colors.rim, textDecorationLine: 'underline' },
   person: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: touch },
   who: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', columnGap: 10 },
   shrink: { flexShrink: 1 },

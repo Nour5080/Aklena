@@ -12,14 +12,14 @@ const kinds = {
   onBlue: { back: 'transparent', pressed: 'rgba(255, 255, 255, 0.16)', border: '#ffffff', text: '#ffffff' },
 }
 
-/** `selected` is for a button that stays on, like "بحبه": screen readers say so. */
-type Props = { label: string; onPress: () => void; kind?: keyof typeof kinds; icon?: IconName; disabled?: boolean; selected?: boolean }
+/** `selected` is for a button that stays on, like "بحبه": screen readers say so. `spoken`: what they say instead of the label. */
+type Props = { label: string; onPress: () => void; kind?: keyof typeof kinds; icon?: IconName; disabled?: boolean; selected?: boolean; spoken?: string }
 
-export function Button({ label, onPress, kind = 'plain', icon, disabled = false, selected }: Props) {
+export function Button({ label, onPress, kind = 'plain', icon, disabled = false, selected, spoken }: Props) {
   const look = kinds[kind]
   return (
     <Pressable
-      accessibilityRole="button" accessibilityState={{ disabled, selected }} disabled={disabled} onPress={onPress}
+      accessibilityRole="button" accessibilityLabel={spoken} accessibilityState={{ disabled, selected }} disabled={disabled} onPress={onPress}
       style={({ pressed }) => [
         styles.button,
         { backgroundColor: pressed ? look.pressed : look.back, borderColor: look.border },

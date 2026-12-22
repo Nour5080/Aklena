@@ -837,7 +837,7 @@ Tests sit next to the code (`session.test.ts`). Screens have no logic worth a un
 
 ### Task 6.12: Dishes inside a party
 **Files:** `src/party/partyPick.ts`, `src/app/party/[code]/dishes/{index,[id]}.tsx`
-- [ ] The list of 6.5 and the page of 6.6 with the pick button and the bar back to the party (D-81); a guest sees no account buttons
+- [x] The list of 6.5 and the page of 6.6 with the pick button and the bar back to the party (D-81); a guest sees no account buttons
 - [ ] Phone, as a guest: filter, pick two dishes, take one back, return: the room is right → Commit: `feat(mobile): dishes inside a party`
 
 ### Task 6.13: Release build, share and open party links (needs the addresses of Phase 5)

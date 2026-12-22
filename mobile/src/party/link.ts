@@ -12,7 +12,7 @@ export const isPartyCode = (text: string) => onlyCode.test(text)
 export const partyLink = (partyCode: string) => `${webUrl}/party/${partyCode}`
 
 /** The screen of a party in the app. The generated types only know it as /party/[code]/index. */
-export const roomLink = (partyCode: string) => `/party/${partyCode}` as Href
+export const roomLink = (partyCode: string, removed = false) => `/party/${partyCode}${removed ? '?removed=1' : ''}` as Href
 
 /** The code in what a person pasted: our own link, a message with the link inside, or the code alone. Else null. */
 export function partyCodeFrom(text: string, site: string = webUrl): string | null {
