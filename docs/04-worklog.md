@@ -19,6 +19,21 @@
 
 ---
 
+## 2026-12-23 — The website is online
+**Phase / Task:** Phase 5 / Task 5.4 — In Progress.
+**Done:** Nour made the Pages project `aklena` and uploaded the built website with Wrangler: `https://aklena.pages.dev`.
+**Files changed:** docs only.
+**Tests:** from outside, as a visitor:
+- http goes to https. The policy of D-107, `nosniff` and the referrer rule are there; `no-cache` on pages, one year on the built files; the script is the same file as the local build.
+- `/dishes` and `/party/{code}` open directly, and a party that does not exist says so. `/.well-known/assetlinks.json` (a test file, empty) comes as JSON.
+- In the browser: home, the dish list and the login page show, with photos from Flickr, Wikimedia and TheMealDB, both fonts, and nothing blocked. On a first visit the photos of the home page needed more than 4 seconds.
+
+**New decisions:** none.
+**Issues / Blocked:** not checked yet: accounts, a live party from phones, the count per visitor, memory, the log, and the first visit after hours of quiet.
+**Next:** Nour logs in and holds a real party at home.
+
+---
+
 ## 2026-12-23 — The API is online
 **Phase / Task:** Phase 5 / Task 5.3 — In Progress.
 **Done:** Nour ran the two scripts on the host's database, typed the settings and uploaded the Release build. The API answers on `https://aklena.tryasp.net`. The first start failed with 500.30 because the settings were not there yet.

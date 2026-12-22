@@ -742,7 +742,7 @@ The website is static files (1.4 MB). Proposed: Cloudflare (Pages, or Workers St
 ### Task 5.2: Accounts and an empty site (Nour) — In Progress
 - [x] MonsterASP.NET: account, the website `aklena.tryasp.net`, a SQL Server 2025 database, and one small page that opens over http (2026-12-22)
 - [x] HTTPS on it, a few minutes after support answered the ticket (2026-12-22): Let's Encrypt, one certificate for all of `*.tryasp.net`. Plain http is not redirected by the host; the API does it. It comes before the API: until it works, the API would send every visitor to an https address that does not answer (D-96)
-- [ ] Cloudflare: account. No site yet
+- [x] Cloudflare: account, no card asked for
 - [ ] The address is clean in Google's Safe Browsing report and opens on a phone's mobile data. (2026-12-22: `runasp.net` and `tryasp.net` both show "No unsafe content found"; our own address is checked when it exists)
 
 ### Task 5.3: Database and API online — In Progress
@@ -754,9 +754,9 @@ The website is static files (1.4 MB). Proposed: Cloudflare (Pages, or Workers St
 - [ ] `Proxy:Networks` (D-96): the host says there is no proxy, so it stays empty. Checked by two visitors on two networks getting separate counts (D-72)
 - [ ] Where the log is and for how long: refused passwords are written there, with the address they came from (D-79). The host's page says 7 days for the event log
 
-### Task 5.4: Website online, and the trial decided
-- [ ] Build with `VITE_API_URL` = the API's https address; upload the folder to Cloudflare Pages
-- [ ] `/party/{code}` opens directly; `/.well-known/assetlinks.json` is served as JSON (a test file, not the real one); the cache headers and the policy of D-107 are there, and the browser's console shows nothing blocked
+### Task 5.4: Website online, and the trial decided — In Progress
+- [x] Build with `VITE_API_URL` = the API's https address; upload the folder to Cloudflare Pages: <https://aklena.pages.dev>. The dashboard no longer shows Pages among its choices, so it goes up with `npx wrangler pages deploy`
+- [x] `/party/{code}` opens directly; `/.well-known/assetlinks.json` is served as JSON (a test file, not the real one); the cache headers and the policy of D-107 are there, and the browser's console shows nothing blocked
 - [ ] A live party from two phones on mobile data and one computer, ended in < 5 min: also closes Phase 4
 - [ ] Memory after the party, and the first visit after more than 3 hours of quiet
 - [ ] Nour decides: stay, or move to Render + Neon
