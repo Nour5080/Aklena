@@ -1,7 +1,7 @@
 import { clearToken, getToken, saveToken } from '@/auth/session'
 import { fakeFetch, json } from '@/test/fakeFetch'
 import { fakeToken } from '@/test/fakeToken'
-import { api } from './client'
+import { api, maxWait } from './client'
 
 const token = fakeToken()
 const refused = () => json(401, { detail: 'no' })
@@ -31,8 +31,51 @@ test('api_noConnection_isStatus0', async () => {
 })
 
 test('api_aBrokenAnswer_isAnApiError', async () => {
-  fakeFetch(new Response('<html>', { status: 502 }))
-  await expect(api('/api/cart')).rejects.toMatchObject({ status: 502 })
+  fakeFetch(new Response('<html>', { status: 500 }))
+  await expect(api('/api/cart')).rejects.toMatchObject({ status: 500 })
+})
+
+test.each([502, 503, 504])('api_%s_isStatus0: the host answered, not our server', async (status) => {
+  fakeFetch(new Response('<html>', { status }))
+  await expect(api('/api/cart')).rejects.toMatchObject({ status: 0 })
+})
+
+describe('no answer', () => {
+  beforeEach(() => jest.useFakeTimers())
+  afterEach(() => jest.useRealTimers())
+  const never = () => new Promise<never>(() => {})
+
+  test('api_noAnswerAtAll_stopsWithStatus0', async () => {
+    const fetch = fakeFetch(never)
+    const failed = expect(api('/api/cart')).rejects.toMatchObject({ status: 0 })
+    await jest.advanceTimersByTimeAsync(maxWait)
+    await failed
+    expect(fetch.mock.calls[0]![1].signal?.aborted).toBe(true)
+  })
+
+  test('api_anAnswerThatStopsHalfway_stopsWithStatus0', async () => {
+    fakeFetch({ ok: true, status: 200, json: never } as unknown as Response)
+    const failed = expect(api('/api/cart')).rejects.toMatchObject({ status: 0 })
+    await jest.advanceTimersByTimeAsync(maxWait)
+    await failed
+  })
+
+  test('api_answerInTime_leavesNoTimer', async () => {
+    fakeFetch(json(200, {}))
+    await api('/api/cart')
+    expect(jest.getTimerCount()).toBe(0)
+  })
+})
+
+test('api_cancelledByTheScreen_cancelsTheRequest', async () => {
+  const fetch = fakeFetch(json(200, {}))
+  fetch.mockImplementation((_, init) => new Promise((_resolve, reject) => {
+    init.signal!.addEventListener('abort', () => reject(new Error('aborted')))
+  }))
+  const screen = new AbortController()
+  const failed = expect(api('/api/cart', { signal: screen.signal })).rejects.toThrow('aborted')
+  screen.abort()
+  await failed
 })
 
 test('api_401_withTheSessionToken_logsOut', async () => {

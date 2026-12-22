@@ -2,12 +2,13 @@ import { useRouter } from 'expo-router'
 import { useRef, useState } from 'react'
 import { Text } from 'react-native'
 import { api } from '@/api/client'
+import { accountError } from '@/auth/account'
 import { useAuth } from '@/auth/AuthContext'
 import { AccountPage } from '@/components/AccountPage'
 import { Button } from '@/components/Button'
 import { Field, type Box } from '@/components/Field'
 import { ErrorMessage } from '@/components/Message'
-import { errorMessage, hiddenNameMessage, isHiddenNameError } from '@/shared/errors'
+import { hiddenNameMessage, isHiddenNameError } from '@/shared/errors'
 import { type } from '@/theme'
 import { useAction } from '@/useAction'
 
@@ -27,7 +28,7 @@ export default function Register() {
     void run(async () => {
       await api('/api/auth/register', { method: 'POST', token: null, body: { displayName, email: email.trim(), password } })
       await login(email.trim(), password)
-    }, (e) => isHiddenNameError(e) ? hiddenNameMessage : errorMessage(e, { 409: 'الإيميل ده عليه حساب. سجّل دخولك بيه.' }))
+    }, (e) => isHiddenNameError(e) ? hiddenNameMessage : accountError(e, { 409: 'الإيميل ده عليه حساب. سجّل دخولك بيه.' }))
   }
 
   return (

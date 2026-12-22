@@ -26,10 +26,20 @@ export function saveToken(value: string): void {
 /** Logs out on this phone: everything that shows who is logged in follows the token. */
 export function clearToken(): void {
   if (getToken() === null) return
-  forgetAllGuestTokens() // every way a login ends comes through here (D-98)
-  change(null)
+  token = null // first: the logout counts also when the storage below fails
   // Overwritten, not deleted: deleting runs later, and could then take the token of the next login with it.
-  setItem(storageKey, '')
+  attempt(() => setItem(storageKey, ''))
+  attempt(forgetAllGuestTokens) // every way a login ends comes through here (D-98)
+  change(null)
+}
+
+/** Android's Keystore can fail. A logout goes on with the rest. */
+function attempt(write: () => void) {
+  try {
+    write()
+  } catch {
+    // Nothing more to do here: a storage that cannot be written can usually not be read either.
+  }
 }
 
 /** Calls `listener` after every login, logout and renewal, until the returned function is called. */
@@ -66,6 +76,12 @@ export function shouldRenew(now: number): boolean {
   return claims !== null && claims.role !== 'Admin' && now - claims.iat * 1000 > day
 }
 
+/** False for a token that has expired by this phone's clock. */
+export const isAlive = (given: string): boolean => {
+  const claims = readClaims(given)
+  return claims !== null && claims.exp * 1000 > Date.now()
+}
+
 type Claims = { sub: string; role: string; iat: number; exp: number }
 
 function validClaims(now: number): Claims | null {
@@ -73,8 +89,8 @@ function validClaims(now: number): Claims | null {
   return claims && claims.exp * 1000 > now ? claims : null
 }
 
-function readClaims(): Claims | null {
-  const payload = getToken()?.split('.')[1]
+function readClaims(given = getToken()): Claims | null {
+  const payload = given?.split('.')[1]
   if (!payload) return null
   try {
     return JSON.parse(atob(payload.replace(/-/g, '+').replace(/_/g, '/')))

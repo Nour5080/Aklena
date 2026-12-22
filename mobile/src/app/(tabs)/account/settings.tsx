@@ -133,9 +133,8 @@ function PasswordForm() {
   )
 }
 
-/** Cancels every token of this account on the server, so this phone has to log in again too. */
 function Devices() {
-  const { logout } = useAuth()
+  const { logoutEverywhere } = useAuth()
   const { busy, error, run } = useAction()
 
   return (
@@ -145,10 +144,7 @@ function Devices() {
       {error && <ErrorMessage>{error}</ErrorMessage>}
       <Button
         kind="danger" label={busy ? 'بنخرّجك…' : 'اخرج من كل الأجهزة'} disabled={busy}
-        onPress={() => void run(async () => {
-          await api('/api/auth/logout-everywhere', { method: 'POST' })
-          logout()
-        })}
+        onPress={() => void run(logoutEverywhere)}
       />
     </Panel>
   )

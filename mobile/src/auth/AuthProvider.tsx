@@ -1,25 +1,9 @@
 import { useEffect, useSyncExternalStore, type ReactNode } from 'react'
 import { AppState } from 'react-native'
-import { api } from '@/api/client'
+import { changePassword, login, logoutEverywhere } from './account'
 import { AuthContext } from './AuthContext'
 import { renew } from './renew'
-import { clearToken, getToken, onTokenChange, readExpiry, readRole, readUserId, saveToken, shouldRenew } from './session'
-
-type LoginAnswer = { accessToken: string }
-
-async function login(email: string, password: string) {
-  clearToken() // an old token must not travel with the login request
-  const { accessToken } = await api<LoginAnswer>('/api/auth/login', { method: 'POST', body: { email, password } })
-  saveToken(accessToken)
-}
-
-async function changePassword(currentPassword: string, newPassword: string) {
-  const { accessToken } = await api<LoginAnswer>('/api/auth/change-password', {
-    method: 'POST',
-    body: { currentPassword, newPassword },
-  })
-  saveToken(accessToken)
-}
+import { clearToken, getToken, onTokenChange, readExpiry, readRole, readUserId, shouldRenew } from './session'
 
 /** At the start, and each time the app comes back to the front. */
 function check() {
@@ -50,7 +34,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [token])
 
   return (
-    <AuthContext value={{ role: readRole(), userId: readUserId(), login, changePassword, logout: clearToken }}>
+    <AuthContext value={{ role: readRole(), userId: readUserId(), login, changePassword, logoutEverywhere, logout: clearToken }}>
       {children}
     </AuthContext>
   )

@@ -7,6 +7,8 @@ export type Auth = {
   login: (email: string, password: string) => Promise<void>
   /** Logs out every other device. This one goes on with the new token from the answer. */
   changePassword: (currentPassword: string, newPassword: string) => Promise<void>
+  /** Logs out every device, this one too. */
+  logoutEverywhere: () => Promise<void>
   logout: () => void
 }
 

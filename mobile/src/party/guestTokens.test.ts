@@ -20,10 +20,9 @@ test('a logged-in user gets no guest token, so nothing is saved', () => {
   expect(getGuestToken('one')).toBeNull()
 })
 
-test('an expired one is null, and gone from the storage', () => {
-  saveGuestToken('one', joined('token-1', -0.1))
-  expect(getGuestToken('one')).toBeNull()
-  expect(getItem('aklena.party.one')).toBeFalsy()
+test('the phone\'s clock does not decide: it can be wrong, and the server refuses an expired one', () => {
+  saveGuestToken('one', joined('token-1', -5))
+  expect(getGuestToken('one')).toBe('token-1')
 })
 
 test('a broken value is the same as none', () => {

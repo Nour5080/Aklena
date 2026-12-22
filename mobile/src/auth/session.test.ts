@@ -48,6 +48,22 @@ test('the token is still there after the app is closed and opened', () => {
   jest.dontMock('expo-secure-store')
 })
 
+test('a logout works also when the storage does not', () => {
+  jest.isolateModules(() => {
+    const setItem = jest.fn()
+    jest.doMock('expo-secure-store', () => ({ getItem: () => null, setItem }))
+    const session = require('./session') as typeof import('./session')
+    session.saveToken(fakeToken())
+    const heard = jest.fn()
+    session.onTokenChange(heard)
+    setItem.mockImplementation(() => { throw new Error('Keystore') })
+    session.clearToken()
+    expect(session.getToken()).toBeNull()
+    expect(heard).toHaveBeenCalledTimes(1)
+  })
+  jest.dontMock('expo-secure-store')
+})
+
 test('onTokenChange hears a login and a logout, until it is stopped', () => {
   const heard = jest.fn()
   const stop = onTokenChange(heard)
