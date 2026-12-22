@@ -809,8 +809,8 @@ Tests sit next to the code (`session.test.ts`). Screens have no logic worth a un
 ### Task 6.8: Home
 **Files:** `src/dishes/{pickDish,wheel}.ts`, `src/components/Wheel.tsx`, `src/app/(tabs)/index.tsx`
 **Produces:** `pickDish(who, filters?, showing?)` as on the web · `placeOnWheel(dishes, pick, turn): { dishes, turn }`
-- [ ] Tests first: `placeOnWheel` turns to a dish that is there; puts a new one in the place furthest from the top; works with 1 and 2 dishes · `pickDish` remembers 5, and forgets them for another person
-- [ ] The tray turns with the arrows, a tap and a swipe; "اختارلي" spins it. In right to left, a swipe moves the plates with the finger.
+- [x] Tests first: `placeOnWheel` turns to a dish that is there; puts a new one in the place furthest from the top; works with 1 and 2 dishes · `pickDish` remembers 5, and forgets them for another person
+- [x] The tray turns with the arrows, a tap and a swipe; "اختارلي" spins it. In right to left, a swipe moves the plates with the finger.
 - [ ] Phone: "remove animations" on → it jumps to the answer; 1 and 2 published dishes → Commit: `feat(mobile): home tray`
 
 ### Task 6.9: Cart, shopping list, history

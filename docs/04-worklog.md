@@ -19,6 +19,17 @@
 
 ---
 
+## 2026-12-22 — Task 6.8: the home tray in the app
+**Phase / Task:** Phase 6, Task 6.8 — In Progress: written and checked on the emulator, the check on the phone is left.
+**Done:** the tray with the top 5 dishes. It turns with the arrows, a tap on a plate and a swipe (the plates follow the finger). "اختارلي" asks the server and spins the tray to its answer; a visitor gets the login. Under the tray: the cart button and the dish page, or the login for a visitor. The dish list has "اختارلي من دول" for people with an account, with the filters that are on. With "remove animations" on, the tray jumps.
+**Files changed:** `mobile/src/dishes/` (`wheel`, `pickDish` with their tests), `mobile/src/useWheel.ts`, `useStill.ts`, `useOnReturn.ts`, `mobile/src/api/useApi.ts` (`refresh`), `mobile/src/components/` (`Wheel`, `Garnish`, `AddToCart` new; `DishList`), `mobile/src/app/(tabs)/index.tsx`, docs.
+**Tests:** the steps of the tray, the swipe and the pick written first and seen failing. `npm test`: 126 pass; types and lint clean. On the emulator, as a visitor: arrows, swipes both ways, a tap on a side plate, a long name, opening a dish and back to the same place, scrolling from the tray, font size 1.5. Against the test database: 1, 2 and 7 dishes, four picks in a row gave four dishes, animations removed, the cart button, a pick with the API stopped, the pick in the list with and without a match. Not checked: the phone, a screen reader.
+**New decisions:** none.
+**Issues / Blocked:** the screen stays alive behind the others, so it asks for the top 5 again each time the person comes back; when they changed, the tray starts again at its first dish. Found on the emulator and fixed: the cart button worked while the tray was still turning, and would have added a dish that was not shown yet. Reading the website's code, its cart button is hidden at that moment, so it does not have this.
+**Next:** the check on the phone, and Task 6.9.
+
+---
+
 ## 2026-12-22 — Task 6.7: the fridge in the app
 **Phase / Task:** Phase 6, Task 6.7 — Completed.
 **Done:** "عندي إيه في التلاجة؟" from the dish list: search, suggestions, add, remove, empty, 50 at most. With an account it is saved in the account (D-82); a visitor's is only in memory (D-83) and is not copied by a login. The list has "وريني اللي أقدر أعمله باللي عندي", with the match and what is missing on each card; the dish page marks "عندي" and "ناقصك". Opening the fridge again brings what was changed on the website.

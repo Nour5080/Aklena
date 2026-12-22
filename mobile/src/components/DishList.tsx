@@ -4,11 +4,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useApi } from '@/api/useApi'
 import { useAuth } from '@/auth/AuthContext'
 import { activeCount, dishQuery, noFilters, type Filters } from '@/dishes/filters'
+import { pickDish } from '@/dishes/pickDish'
 import { useDishPages } from '@/dishes/useDishPages'
 import { useFridge } from '@/fridge/fridgeContext'
 import { errorMessage } from '@/shared/errors'
 import type { Cuisine } from '@/shared/types'
 import { colors, touch, type } from '@/theme'
+import { useAction } from '@/useAction'
 import { Button } from './Button'
 import { ChoiceChip } from './Chip'
 import { Cloth } from './Cloth'
@@ -82,6 +84,10 @@ export function DishList({ start, onOpen, onFridge }: Props) {
                 selected={fridgeOn} onPress={() => change({ fridge: !fridgeOn })}
               />
             )}
+            {userId !== null && (
+              // Every filter counts, except the text search. key: other filters start without the last error.
+              <PickForMe key={query} userId={userId} query={dishQuery({ ...filters, search: '' }, fridge)} onOpen={onOpen} />
+            )}
           </View>
         )}
         ListEmptyComponent={dishes.started ? (
@@ -105,6 +111,21 @@ export function DishList({ start, onOpen, onFridge }: Props) {
         />
       )}
     </Cloth>
+  )
+}
+
+/** "اختارلي": the server picks a dish that fits the filters, then it opens. */
+function PickForMe({ userId, query, onOpen }: { userId: string; query: string; onOpen: (dishId: string) => void }) {
+  const { busy, error, run } = useAction()
+  const pick = () => run(async () => {
+    const dish = await pickDish(userId, new URLSearchParams(query))
+    onOpen(dish.id)
+  }, (e) => errorMessage(e, { 404: 'مفيش طبق يناسب الاختيارات دي (أو كلها مش بتحبها).' }))
+  return (
+    <>
+      <Button label={busy ? 'بنختار…' : 'اختارلي من دول'} disabled={busy} onPress={() => void pick()} />
+      {error && <ErrorMessage>{error}</ErrorMessage>}
+    </>
   )
 }
 
