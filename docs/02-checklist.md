@@ -816,8 +816,8 @@ Tests sit next to the code (`session.test.ts`). Screens have no logic worth a un
 ### Task 6.9: Cart, shopping list, history
 **Files:** `src/cart/undo.ts`, `src/components/{ShoppingList,UndoBar}.tsx`, `src/useAction.ts`, `src/app/(tabs)/cart.tsx`, `src/app/(tabs)/account/history.tsx`
 **Produces:** `secondsLeft(deadline: number, now: number): number` · `useAction()`: `{ busy, error, run(request, texts?) }`, which ignores a second call while one is running
-- [ ] Tests first: `secondsLeft` at 30, 0.2 and −5 seconds → 30, 1, 0 · `run_twiceAtOnce_sendsOneRequest` (`useAction` and this test are done since Task 6.4)
-- [ ] Remove, "هناكله", undo, the shopping list with "الناقص بس"; history by pages
+- [x] Tests first: `secondsLeft` at 30, 0.2 and −5 seconds → 30, 1, 0 · `run_twiceAtOnce_sendsOneRequest` (`useAction` and this test are done since Task 6.4)
+- [x] Remove, "هناكله", undo, the shopping list with "الناقص بس"; history by pages
 - [ ] Phone: eat, leave the app for 10 seconds, come back: about 20 seconds left, and undo works → Commit: `feat(mobile): cart and history`
 
 ### Task 6.10: Start and join a party

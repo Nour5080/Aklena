@@ -19,6 +19,17 @@
 
 ---
 
+## 2026-12-22 — Task 6.9: cart, shopping list and history in the app
+**Phase / Task:** Phase 6, Task 6.9 — In Progress: written and checked on the emulator, the check on the phone is left.
+**Done:** the cart with "شيله" and "هناكله", a bar with a 30 second undo that stays right after leaving the app, the shopping list with "وريني الناقص بس" and a button to the fridge, and "أكلت إيه" by pages, opened from "حسابي".
+**Files changed:** `mobile/src/cart/undo.ts` with its test, `mobile/src/components/` (`UndoBar`, `ShoppingList`, `Pager` new; `Screen` got `footer`), `mobile/src/app/(tabs)/cart.tsx`, `mobile/src/app/(tabs)/account/` (`history` new, `index`), `mobile/src/api/useApi.ts` (`put`), `mobile/src/useOnReturn.ts`, docs.
+**Tests:** `secondsLeft` written first and seen failing. `npm test`: 131 pass; types and lint clean. On the emulator, against the test database: remove, eat, 10 seconds out of the app (30, then 18) and undo, undo with the API stopped (the bar stays), the bar gone when the time is up, a dish added from another device, an ingredient added to the fridge from the list, 23 meals on two pages, font size 1.5. Not checked: the phone, a screen reader, the server's answer to a late undo.
+**New decisions:** none.
+**Issues / Blocked:** found on the emulator and fixed: after a login on another screen, the cart was made in the background, and its first visit showed what it had loaded then, for example an empty cart. `useOnReturn` now loads again on that first visit too, for the home screen as well. Different from the website: when an undo fails because there is no connection, the bar stays for another try; the website hides it.
+**Next:** the check on the phone, and Task 6.10.
+
+---
+
 ## 2026-12-22 — Task 6.8: the home tray in the app
 **Phase / Task:** Phase 6, Task 6.8 — Completed.
 **Done:** the tray with the top 5 dishes. It turns with the arrows, a tap on a plate and a swipe (the plates follow the finger). "اختارلي" asks the server and spins the tray to its answer; a visitor gets the login. Under the tray: the cart button and the dish page, or the login for a visitor. The dish list has "اختارلي من دول" for people with an account, with the filters that are on. With "remove animations" on, the tray jumps.

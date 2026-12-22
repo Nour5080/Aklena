@@ -39,6 +39,8 @@ export function useApi<T>(path: string) {
     error: current.error,
     loading: current.data === undefined && current.error === undefined,
     refresh,
+    /** Shows data that we know already, for example a list without the line that was just deleted. */
+    put: (data: T) => setState({ key, data }),
     // Forgets the old answer first, so the page shows "loading" again instead of the old error.
     reload: () => {
       setState({ key })

@@ -18,6 +18,7 @@ export default function Account() {
           </>
         ) : (
           <>
+            <Button label="أكلت إيه" onPress={() => router.push('/account/history')} />
             <Button label="الإعدادات" onPress={() => router.push('/account/settings')} />
             <Button kind="quiet" label="خروج" onPress={logout} />
           </>

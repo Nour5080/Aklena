@@ -6,8 +6,13 @@ import { colors, touch } from '@/theme'
 import { Cloth, type ClothName } from './Cloth'
 import { Icon } from './Icon'
 
-/** A screen that scrolls, below the phone's status bar. `back` adds a back arrow, for a screen above another one. */
-export function Screen({ cloth = 'plain', back = false, children }: { cloth?: ClothName; back?: boolean; children: ReactNode }) {
+type Props = { cloth?: ClothName; back?: boolean; footer?: ReactNode; children: ReactNode }
+
+/**
+ * A screen that scrolls, below the phone's status bar. `back` adds a back arrow, for a screen above another one.
+ * `footer` stays in view under the part that scrolls.
+ */
+export function Screen({ cloth = 'plain', back = false, footer, children }: Props) {
   const router = useRouter()
   const canGoBack = useCanGoBack()
   const insets = useSafeAreaInsets()
@@ -22,6 +27,7 @@ export function Screen({ cloth = 'plain', back = false, children }: { cloth?: Cl
         )}
         {children}
       </ScrollView>
+      {footer}
     </Cloth>
   )
 }

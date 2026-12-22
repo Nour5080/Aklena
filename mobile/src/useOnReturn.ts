@@ -1,11 +1,16 @@
 import { useFocusEffect } from 'expo-router'
-import { useCallback, useRef } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
 
-/** Calls `action` each time the person comes back to this screen, not when it opens. `action` must stay the same function. */
+/**
+ * Calls `action` each time the person comes to this screen, but not when it was just made for them: then it is
+ * loading already. A screen can also be made behind another one, for example the cart after a login on the home
+ * screen, and what it loaded then is old by the first time it is seen. `action` must stay the same function.
+ */
 export function useOnReturn(action: () => void) {
-  const opened = useRef(false)
+  const isNew = useRef(true)
   useFocusEffect(useCallback(() => {
-    if (opened.current) action()
-    opened.current = true
+    if (!isNew.current) action()
   }, [action]))
+  // After the one above, so a screen that is made in front of the person is still new there.
+  useEffect(() => { isNew.current = false }, [])
 }
