@@ -149,7 +149,11 @@ Windows first.
    dotnet ef database update --project src/Aklena.Infrastructure --startup-project src/Aklena.Api
    ```
 
-   This creates `Aklena` on LocalDB. The dev connection string is in `appsettings.Development.json`. To use another SQL Server, override `ConnectionStrings:Default` with user-secrets.
+   This creates `Aklena` on LocalDB. The dev connection string is in `appsettings.Development.json`. To use another SQL Server, leave that file alone and override the value on your machine:
+
+   ```powershell
+   dotnet user-secrets set "ConnectionStrings:Default" "Server=<name>;Database=Aklena;Trusted_Connection=True;TrustServerCertificate=True" --project src/Aklena.Api
+   ```
 
 4. Start the API:
 

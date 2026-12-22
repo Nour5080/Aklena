@@ -19,6 +19,17 @@
 
 ---
 
+## 2026-12-22 — The local connection string moves to user-secrets
+**Phase / Task:** improvement, from the security review — Completed.
+**Done:** `appsettings.Development.json` is back to the LocalDB default, and the connection string of the development machine is in user-secrets, so a machine name cannot be committed by mistake. No code changed.
+**Files changed:** `README.md` (the command), docs.
+**Tests:** `dotnet ef dbcontext info` shows the server from user-secrets. The tests recreate their database, so the rows of the dev database were counted before and after a full run: no change. `dotnet test` 707 passed (171 Domain, 536 Api), 0 failed.
+**New decisions:** none.
+**Issues / Blocked:** none.
+**Next:** the rest of the review items are for Phase 5, or wait for a decision.
+
+---
+
 ## 2026-12-22 — Dish photos from known hosts only (D-100)
 **Phase / Task:** improvement, from the security review — Completed.
 **Done:** a dish photo must be an https link to TheMealDB, Wikimedia or Flickr. The admin form refuses any other link and names the three sites; the import adds the dish without its photo.
