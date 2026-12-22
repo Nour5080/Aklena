@@ -19,6 +19,21 @@
 
 ---
 
+## 2026-12-22 — Three website fixes: decide question, fridge, live party
+**Phase / Task:** outside the checklist: problems of the website found while writing the app (Tasks 6.8 to 6.11).
+**Done:**
+- The question before a decision keeps the dish it was opened for. It followed the first plate, so a vote that arrived meanwhile could swap the dish under a button that cannot be undone. If the dish leaves the party meanwhile, the server refuses and the page says so.
+- An ingredient added while the fridge is loaded again after a failed save no longer vanishes from the screen. The list is loaded when no save is waiting, and a list that got old on its way is not used.
+- An open party page keeps trying to connect (at once, then after 1, 2, 4… up to 30 seconds) for as long as it is open. SignalR gave up after about 40 seconds, and never repeated a first try that failed. When the server refuses the hub token (401, 403, 404) it stops and loads the party, which says why.
+
+**Files changed:** `client/src/pages/PartyRoom.tsx`, `client/src/FridgeProvider.tsx`, `client/src/party.ts`, this log.
+**Tests:** the website has no unit tests, so each problem was first repeated in the browser against the test database, then checked again after the fix. Decide: votes changing behind the question, the asked dish taken out, a normal decision. Fridge: an ingredient added while the list loads and while the failing save is on its way, and a failed save alone; the screen and the server agree. Live: the API away for more than 70 seconds, a first connection that fails three times, a refused token (one try, then it stops), someone taken out with the page open. `npm run build` and `npm run lint` pass.
+**New decisions:** none.
+**Issues / Blocked:** none.
+**Next:** the phone checks of 6.9 to 6.12, when the phone is free.
+
+---
+
 ## 2026-12-22 — Task 6.12: dishes inside a party
 **Phase / Task:** Phase 6, Task 6.12 — In Progress: written and checked on the emulator, the check on the phone is left.
 **Done:** the dish list and the dish page open inside a party (D-81) with every filter, a button that adds the dish or takes your pick back, how many want it, and a bar that leads back to the room. Links from there stay in the party. A guest sees no account buttons. When the host takes someone out or decides while they are looking at dishes, they come back to the party's screen, which says so. The room got its links to the dishes.
