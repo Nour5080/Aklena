@@ -1,6 +1,6 @@
 import { HubConnectionBuilder } from '@microsoft/signalr'
 import { useEffect, useRef } from 'react'
-import { api, baseUrl } from './api/client'
+import { ApiError, api, baseUrl } from './api/client'
 import type { JoinResult } from './api/types'
 
 // A guest's token for each party, kept in this browser only. It is kept after the party closes,
@@ -54,9 +54,16 @@ export function partyToken(code: string, userToken: string | null): string | nul
   return userToken ?? getGuestToken(code)
 }
 
+/** How long to wait before try number `tries` + 1: 1, 2, 4… seconds, at most 30. */
+const retryDelay = (tries: number) => Math.min(30_000, 1000 * 2 ** tries)
+
+/** The server does not let us in, so trying again does not help. */
+const isRefused = (error: unknown) => error instanceof ApiError && [401, 403, 404].includes(error.status)
+
 /**
  * Live updates: the server says "PartyChanged" and `onChanged` reloads the party.
  * Connects only while `enabled` (the party loaded fine) and disconnects when the page goes away.
+ * Until then it never gives up, however long the server is away.
  */
 export function usePartyHub(code: string, token: string | null, enabled: boolean, onChanged: () => void) {
   // The latest callback lives in a ref, so a new function on every render does not rebuild the connection.
@@ -67,15 +74,31 @@ export function usePartyHub(code: string, token: string | null, enabled: boolean
 
   useEffect(() => {
     if (!enabled || !token) return
+    let over = false
 
     // A WebSocket carries its token in the URL, and URLs end up in logs. So the hub has its own token that lives
     // for one minute. SignalR calls this again for every (re)connect, so never keep the answer.
-    const hubToken = async () =>
-      (await api<{ token: string }>('/api/parties/hub-token', { method: 'POST', token })).token
+    // SignalR turns our error into its own, so a refusal is remembered here.
+    let refused = false
+    const hubToken = async () => {
+      try {
+        return (await api<{ token: string }>('/api/parties/hub-token', { method: 'POST', token })).token
+      } catch (error) {
+        if (!over && isRefused(error)) {
+          refused = true
+          onChangedRef.current() // loading the party says why
+        }
+        throw error
+      }
+    }
 
     const connection = new HubConnectionBuilder()
       .withUrl(`${baseUrl}/hubs/party`, { accessTokenFactory: hubToken, withCredentials: false })
-      .withAutomaticReconnect()
+      // Without this, SignalR gives up after four tries (about 40 seconds).
+      .withAutomaticReconnect({
+        nextRetryDelayInMilliseconds: ({ previousRetryCount: tries }) =>
+          refused ? null : tries === 0 ? 0 : retryDelay(tries - 1),
+      })
       .build()
 
     const watch = () => connection.invoke('Watch', code)
@@ -86,11 +109,25 @@ export function usePartyHub(code: string, token: string | null, enabled: boolean
       onChangedRef.current()
     })
 
-    // Live updates are a bonus. If start fails (or was stopped by the cleanup), the page still works.
-    connection.start().then(watch).catch(() => {})
+    // SignalR repeats a lost connection by itself, but not a first try that failed.
+    let timer: number | undefined
+    async function start(tries: number) {
+      try {
+        await connection.start()
+      } catch {
+        if (!over && !refused) timer = window.setTimeout(() => void start(tries + 1), retryDelay(tries))
+        return
+      }
+      watch().catch(() => {})
+      // Something may have changed while we were trying.
+      if (tries > 0) onChangedRef.current()
+    }
+    void start(0)
 
     // React dev mode runs this effect twice: stopping a connection that is still starting is fine.
     return () => {
+      over = true
+      window.clearTimeout(timer)
       connection.stop().catch(() => {})
     }
   }, [code, token, enabled])
