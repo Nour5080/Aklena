@@ -19,11 +19,22 @@
 
 ---
 
+## 2026-12-22 — HTTPS behind a proxy (D-96)
+**Phase / Task:** improvement, from the security review — Completed in the code; the host's own setting waits for Phase 5.
+**Done:** the API reads the visitor's address and "https" from the proxy's headers, and only from the proxy: this machine, or the networks in `Proxy:Networks`. Outside Development, http is redirected to https (port 443) and https answers carry HSTS for 30 days. `/health` is not redirected, because the host asks it over http from inside. If the host sets `ASPNETCORE_FORWARDEDHEADERS_ENABLED`, the headers are not read a second time.
+**Files changed:** `src/Aklena.Api/BehindProxy.cs` (new), `src/Aklena.Api/Program.cs`, `src/Aklena.Api/appsettings.json`, `tests/Aklena.Api.Tests/BehindProxyTests.cs` (new), `tests/Aklena.Api.Tests/Infrastructure/TestAddress.cs`, docs.
+**Tests:** tests first — of the 8 in `BehindProxyTests`, 4 failed before the change. The other 4 guard against mistakes in the change itself; three of these cases were checked by breaking the code (headers read twice, anyone trusted, `/health` redirected), and each was caught. `dotnet test` 682 passed (156 Domain, 526 Api), 0 failed. On a real server in Production mode with the test database: http gives 307 to https, https from the proxy gives 200 with HSTS, `/health` gives 200, and the 11th login in a minute gives 429 while another visitor is still answered.
+**New decisions:** D-96.
+**Issues / Blocked:** not tried behind a real proxy: there is no host yet.
+**Next:** Phase 5 sets `Proxy:Networks` for the chosen host.
+
+---
+
 ## 2026-12-22 — A rejected decided dish is hidden (D-95)
 **Phase / Task:** improvement, from the security review — Completed.
 **Done:** `PartyService.GetAsync` now reads the decided dish with `Status == Published`, the same filter the cart lines in that answer already use. A dish rejected after a party is decided no longer shows its name or photo in the party; the "اللمّة اتحسمت" screen already handles there being no dish. It stays in each participant's history (D-60), which keeps rejected dishes on purpose.
 **Files changed:** `src/Aklena.Application/Parties/PartyService.cs`, `tests/Aklena.Api.Tests/PartyDecideTests.cs`, docs.
-**Tests:** test first — `Decide_DishRejectedAfterwards_IsHiddenFromTheDecidedParty` failed (the dish still showed), then passed. `dotnet test` 674 passed (156 Domain, 518 Api), 0 failed.
+**Tests:** `Decide_DishRejectedAfterwards_IsHiddenFromTheDecidedParty` passes. Corrected later the same day: it was written together with the fix, not before it, and was first run with the fix in place. It was then run without the fix, and fails there as it should (the dish still shows). `dotnet test` 674 passed (156 Domain, 518 Api), 0 failed.
 **New decisions:** D-95.
 **Issues / Blocked:** none.
 **Next:** the rest of the review items are for Phase 5.

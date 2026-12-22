@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using Aklena.Api;
 using Aklena.Api.Auth;
 using Aklena.Api.ErrorHandling;
 using Aklena.Api.Hubs;
@@ -63,17 +64,20 @@ builder.Services.AddScoped<IUserDirectory, UserDirectory>();
 
 builder.Services.AddAuth(builder.Configuration);
 builder.Services.AddRateLimits(builder.Configuration);
+builder.Services.AddProxyHeaders(builder.Configuration);
 
 var app = builder.Build();
 
-// First, so they cover everything that runs after them.
+app.UseProxyHeaders(); // before anything that asks for the address or for https
+
+// Early, so they cover everything that runs after them.
 app.UseExceptionHandler();
 app.UseStatusCodePages(); // gives empty 401, 403 and 404 responses a ProblemDetails body
 
 // In Development the web client calls the http address. A redirect to https would break its
-// CORS requests, so it is skipped there (D-38). Production keeps it.
+// CORS requests, so it is skipped there (D-38).
 if (!app.Environment.IsDevelopment())
-    app.UseHttpsRedirection();
+    app.UseHttpsOnly();
 
 app.UseCors();
 app.UseAuthentication();

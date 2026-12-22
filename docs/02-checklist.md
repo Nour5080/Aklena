@@ -649,13 +649,20 @@ From Nour's question about caching. Client only. No packages.
 
 ## Improvements: a rejected decided dish is hidden — Completed (D-95)
 **Spec:** D-95. No migration.
-- [x] Test first (`PartyDecideTests.Decide_DishRejectedAfterwards_IsHiddenFromTheDecidedParty`)
+- [x] Test (written with the fix, then checked to fail without it) (`PartyDecideTests.Decide_DishRejectedAfterwards_IsHiddenFromTheDecidedParty`)
 - [x] `PartyService.GetAsync` reads the decided dish with `Status == Published`, like the cart
 - [x] `dotnet test` all green (674: 156 Domain + 518 Api)
 - [x] Commit: `fix(party): hide a rejected dish from the decided party (D-95)`
 
+## Improvements: HTTPS behind a proxy — Completed (D-96)
+**Spec:** D-96. No migration.
+- [x] Tests first (`BehindProxyTests`): separate counts behind the proxy, headers from anyone else ignored, redirect, HSTS, `/health`
+- [x] `BehindProxy.cs`: forwarded headers from the proxy only, HSTS, redirect except `/health`
+- [x] `dotnet test` all green (682: 156 Domain + 526 Api), and checked on a real server in Production mode
+- [x] Commit: `feat(api): https and visitor addresses behind a proxy (D-96)`
+
 # Phase 5: Deployment — Pending (D-63: its own phase; the host is chosen when it starts)
 - [ ] Choose a free host (D-63, D-64: no cost at all; check free tiers live first), then plan.
-- [ ] Turn on forwarded headers for the host's proxy only, and check that two visitors get separate counts: the limits of D-72 use the visitor's address. If the host runs on IIS, set the body limit there too.
+- [ ] Set `Proxy:Networks` to the host's proxy only (D-96; the code is ready), then check on the host that http goes to https without a loop, and that two visitors get separate counts: the limits of D-72 use the visitor's address. If the host runs on IIS, set the body limit there too.
 - [ ] Check where the host keeps the log and for how long: refused passwords are written there, with the address they came from (D-79).
 - [ ] Cache headers for our own files (D-92): `Cache-Control: public, max-age=31536000, immutable` for the built files in `assets/` (their names carry a hash), `no-cache` for `index.html`, so a new version shows at once.

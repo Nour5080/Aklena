@@ -11,7 +11,7 @@ namespace Aklena.Api.Tests.Infrastructure;
 /// </summary>
 public static class TestAddress
 {
-    private const string Header = "X-Test-Address";
+    public const string Header = "X-Test-Address";
 
     public static HttpClient From(WebApplicationFactory<Program> api, string address)
     {
