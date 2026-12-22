@@ -221,7 +221,7 @@ Access levels: **Public**, **User**, **Party member** (a user token or a guest t
 | Group | Routes | Access |
 |---|---|---|
 | Auth (rate limited) | `POST api/auth/register`, `POST api/auth/login` (returns `accessToken`, `expiresAtUtc`) | Public |
-| | `POST api/auth/change-password`, `POST api/auth/logout-everywhere` | User |
+| | `POST api/auth/change-password`, `POST api/auth/logout-everywhere`, `POST api/auth/renew` (a new token for a user, D-103) | User |
 | Catalog | `GET api/dishes` (query: `region`, `cuisineId`, `search`, `maxMinutes`, `effort`, `meal`, `have`, `page`, `pageSize`; ranked for a logged-in user) | Public |
 | | `GET api/dishes/{id}`, `GET api/cuisines` (`?onlyWithDishes=true`), `GET api/ingredients`, `GET api/dishes/{dishId}/methods` | Public |
 | Taste | `GET api/dishes/pick`, `PUT` / `DELETE api/dishes/{dishId}/reaction` | User |

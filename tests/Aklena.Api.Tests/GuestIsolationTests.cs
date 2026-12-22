@@ -41,6 +41,7 @@ public class GuestIsolationTests(ApiFactory factory)
     [InlineData("GET", "/api/admin/ingredients")]
     [InlineData("GET", "/api/admin/methods")]
     [InlineData("POST", "/api/parties")]
+    [InlineData("POST", "/api/auth/renew")]
     public async Task GuestToken_RejectedByUserEndpoints(string method, string url)
     {
         var (_, guestToken) = await StartPartyWithGuestAsync();

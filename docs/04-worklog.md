@@ -19,6 +19,17 @@
 
 ---
 
+## 2026-12-22 — Task 6.2: a user can renew the login (D-103)
+**Phase / Task:** Phase 6, Task 6.2 — Completed.
+**Done:** `POST /api/auth/renew` gives a user with a valid token a new one for 7 days. The old token keeps working until its own end. Refused: a visitor, a party guest, an expired or cancelled token (401), an admin (403). The account is read again before the new token is made, so "log out of all devices" at the same moment still wins, and a user who became an admin does not get a 7-day admin token.
+**Files changed:** `AuthController.cs`, `RenewTokenTests.cs` (new), `GuestIsolationTests.cs`, `README.md`, docs.
+**Tests:** written first and seen failing. `dotnet test`: 171 domain and 558 API tests pass. With the stamp check and the role check taken out for a moment, the two tests about them failed, as they should.
+**New decisions:** none.
+**Issues / Blocked:** none. No client calls it yet: the app does in Task 6.4, the website does not (D-103).
+**Next:** Task 6.3.
+
+---
+
 ## 2026-12-22 — Wikimedia photos load from a host that answers (D-105)
 **Phase / Task:** Phase 6, follow-up of Task 6.1 — Completed.
 **Done:** a photo saved with a `thumb.wikimedia.org` link is asked for from `upload.wikimedia.org`, on the website and in the app. The saved links did not change.

@@ -93,6 +93,28 @@ public class AuthController(
         return Invalid(changed);
     }
 
+    /// <summary>
+    /// A new token for one that still works, so people who use the app stay logged in (D-103). The old one is not
+    /// cancelled: another request may be using it. Admins log in again after their 2 hours.
+    /// </summary>
+    [HttpPost("renew")]
+    [Authorize]
+    public async Task<ActionResult<LoginResponse>> Renew()
+    {
+        // The stamp again: "log out of all devices" may have come after the token was checked, and a token made
+        // from the new stamp would survive it.
+        var user = await users.FindByIdAsync(User.Id().ToString());
+        if (user?.SecurityStamp is null ||
+            JwtTokenService.HashOf(user.SecurityStamp) != User.FindFirst(JwtTokenService.StampClaim)?.Value)
+            return Unauthorized();
+
+        // From the account, not from the token: the role may have changed since.
+        if (await users.IsInRoleAsync(user, Roles.Admin))
+            return Forbid();
+
+        return await StartSessionAsync(user);
+    }
+
     /// <summary>Cancels every token of the caller, this one too (D-75).</summary>
     [HttpPost("logout-everywhere")]
     [Authorize]
