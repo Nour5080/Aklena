@@ -11,7 +11,7 @@ Purpose: portfolio project showing real backend work + real use at Nour's home. 
 
 ## 2. Goals / Non-goals / Anti-goals
 **Goals:** find a fitting dish fast · forgotten dishes resurface · household decides together without friction.
-**Non-goals (now):** payments, native mobile app, languages beyond AR/EN, countries beyond Egypt, scale infra (microservices, caching, multi-server).
+**Non-goals (now):** payments, an iPhone app (Android: `06-mobile-app.md`, D-102), languages beyond AR/EN, countries beyond Egypt, scale infra (microservices, caching, multi-server).
 **Anti-goals (failure even if it works):**
 - same 5 dishes always on top
 - app forces a choice — it suggests; user/host decides
@@ -21,7 +21,7 @@ Purpose: portfolio project showing real backend work + real use at Nour's home. 
 ## 3. Constraints
 - Scale-ready design (stateless API, clear boundaries), no scale build now.
 - AR + EN only, two columns per text (`NameAr`/`NameEn`). UI Arabic (RTL) first, English later.
-- API independent of client type (mobile may come later).
+- API independent of client type (the web client, and the Android app of Phase 6).
 - React is new to Nour: simple UI first; learning must not stall backend.
 
 ## 4. Features

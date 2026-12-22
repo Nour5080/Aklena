@@ -72,7 +72,7 @@ Web app: dish catalog ranked per user (taste + time since last eaten), a cart to
 - NFR-07 API not tied to React.
 
 ## 8. Out of scope
-Payments, mobile app, other languages/countries, microservices, caching, notifications (until web proves itself), AI recommendations.
+Payments, an iPhone app (Android is Phase 6, D-102), other languages/countries, microservices, caching, notifications (until web proves itself), AI recommendations.
 
 ## 9. Success
 - Nour's household uses it most days for a month.

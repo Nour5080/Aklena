@@ -19,6 +19,17 @@
 
 ---
 
+## 2026-12-22 — Android app: design and plan
+**Phase / Task:** Phase 6, planning only — Pending; it starts after the Phase 4 demo and Phase 5.
+**Done:** the design (`06-mobile-app.md`) is approved: a native Android app with React Native and Expo in `mobile/`, built on this computer. Phase 6 has its 14 tasks in the checklist; the first one proves the doubtful parts on a phone, or stops. Phase 5 got one more line: what the host must give the app. The phase table in the checklist and the scope lines of the design and the BRD are up to date. Installed on the computer: Android Studio, Android SDK 37.0, JDK 17.
+**Files changed:** docs only.
+**Tests:** no code changed, so none were run. Java and `adb` answer with the right versions; no build was tried and no phone was connected yet.
+**New decisions:** D-102, D-103 (approved by Nour).
+**Issues / Blocked:** Microsoft does not list React Native for the SignalR client, so Task 6.1 tries it first.
+**Next:** Nour does the Phase 4 demo → Phase 5.
+
+---
+
 ## 2026-12-22 — Requests are counted before the login is checked (D-101)
 **Phase / Task:** improvement, from the security review — Completed.
 **Done:** a request over the limit gets its 429 without touching the database, and requests that end in 401 or 403 are counted too. People are still counted one by one, not by address: the limiter reads who it is from the token's signature.
