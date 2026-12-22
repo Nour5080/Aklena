@@ -126,7 +126,46 @@ public class PartyHubTests(ApiFactory factory)
         Assert.Equal(HttpStatusCode.NoContent,
             (await host.DeleteAsync($"{PartiesUrl}/{code}/participants/{guestId}")).StatusCode);
         await changed.Task.WaitAsync(TimeSpan.FromSeconds(10));
-        await Assert.ThrowsAsync<HubException>(() => connection.InvokeAsync("Watch", code));
+
+        // A new connection: a second Watch on the old one is refused for everyone (D-94).
+        await using var again = ConnectAsMember(guestToken);
+        await again.StartAsync();
+        var error = await Assert.ThrowsAsync<HubException>(() => again.InvokeAsync("Watch", code));
+        Assert.Contains("Party not found", error.Message);
+    }
+
+    /// <summary>The rate limiter does not see messages on an open connection, so the hub itself says no (D-94).</summary>
+    [Fact]
+    public async Task Hub_SecondWatch_IsRefused_AndTheFirstStillWorks()
+    {
+        var (_, host) = await factory.CreateUserClientAsync();
+        var code = await StartPartyAsync(host);
+        var dishId = await factory.AddDishAsync();
+
+        await using var connection = ConnectAsMember(BearerOf(host));
+        var changed = ListenForChange(connection);
+        await connection.StartAsync();
+        await connection.InvokeAsync("Watch", code);
+
+        var error = await Assert.ThrowsAsync<HubException>(() => connection.InvokeAsync("Watch", code));
+        Assert.Contains("only once", error.Message);
+
+        Assert.Equal(HttpStatusCode.NoContent, (await host.PutAsync(CartUrl(code, dishId), null)).StatusCode);
+        await changed.Task.WaitAsync(TimeSpan.FromSeconds(10));
+    }
+
+    [Fact] // Otherwise wrong codes would still be free to send.
+    public async Task Hub_WatchAfterAFailedOne_IsRefused()
+    {
+        var (_, host) = await factory.CreateUserClientAsync();
+        var code = await StartPartyAsync(host);
+
+        await using var connection = ConnectAsMember(BearerOf(host));
+        await connection.StartAsync();
+        await Assert.ThrowsAsync<HubException>(() => connection.InvokeAsync("Watch", UnknownCode));
+
+        var error = await Assert.ThrowsAsync<HubException>(() => connection.InvokeAsync("Watch", code));
+        Assert.Contains("only once", error.Message);
     }
 
     [Fact]

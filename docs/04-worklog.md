@@ -19,6 +19,17 @@
 
 ---
 
+## 2026-12-22 — One Watch per hub connection (D-94)
+**Phase / Task:** improvement, from the security review — Completed.
+**Done:** the party hub's `Watch` now runs once per connection. A second call on the same connection is refused before any database query, and a failed call counts too, so a watched or mistyped code cannot be sent again and again over one open socket. Watching again means a new connection, which is an HTTP request and is counted by the rate limiter (D-72). The web client already calls `Watch` once per connection, so it is unaffected.
+**Files changed:** `src/Aklena.Api/Hubs/PartyHub.cs`, `tests/Aklena.Api.Tests/PartyHubTests.cs`, docs.
+**Tests:** tests first — `Hub_SecondWatch_IsRefused_AndTheFirstStillWorks` and `Hub_WatchAfterAFailedOne_IsRefused` failed, then passed; `Hub_RemovedGuest_IsToldAndCannotWatchAgain` now reconnects before watching again. `dotnet test` 673 passed (156 Domain, 517 Api), 0 failed.
+**New decisions:** D-94.
+**Issues / Blocked:** none.
+**Next:** the rest of the review items are for Phase 5.
+
+---
+
 ## 2026-12-22 — The 9 new home dishes are published
 **Phase / Task:** Task E.7, asked for by Nour — Completed.
 **Done:** the 9 dishes of D-93 are published on the dev database. One SQL transaction that commits only if it matches exactly 9, with the same conditions as `Dish.Publish`: pending, with an Arabic name; it sets `PublishedAtUtc`. The 213 pending TheMealDb dishes were left alone. The running API was restarted so the new photo credits show.

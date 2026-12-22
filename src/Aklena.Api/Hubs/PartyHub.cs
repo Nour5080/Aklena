@@ -16,11 +16,20 @@ public class PartyHub(PartyService parties) : Hub
     public const string Path = "/hubs/party";
     public const string PartyChanged = nameof(PartyChanged);
 
+    private const string WatchCalled = nameof(WatchCalled);
+
     public static string Group(Guid partyId) => $"party:{partyId}";
 
-    /// <summary>Joins the party's group; fails for a code the caller is not a member of.</summary>
+    /// <summary>
+    /// Joins the party's group; fails for a code the caller is not a member of. Once per connection (D-94): the rate
+    /// limiter counts HTTP requests, so it does not see the messages on an open connection.
+    /// </summary>
     public async Task Watch(string code)
     {
+        // Before the query, so a failed call counts too. SignalR runs one call at a time per connection.
+        if (!Context.Items.TryAdd(WatchCalled, true))
+            throw new HubException("Watch can be called only once per connection.");
+
         Guid partyId;
         try
         {

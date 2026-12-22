@@ -640,6 +640,13 @@ From Nour's question about caching. Client only. No packages.
 
 ---
 
+## Improvements: one Watch per hub connection — Completed (D-94)
+**Spec:** D-94. No migration.
+- [x] Tests first (`PartyHubTests`): `Hub_SecondWatch_IsRefused_AndTheFirstStillWorks`, `Hub_WatchAfterAFailedOne_IsRefused`; `Hub_RemovedGuest_IsToldAndCannotWatchAgain` now reconnects
+- [x] `Watch` refuses a second call on the same connection, before the query
+- [x] `dotnet test` all green (673: 156 Domain + 517 Api)
+- [x] Commit: `feat(party): one Watch per hub connection (D-94)`
+
 # Phase 5: Deployment — Pending (D-63: its own phase; the host is chosen when it starts)
 - [ ] Choose a free host (D-63, D-64: no cost at all; check free tiers live first), then plan.
 - [ ] Turn on forwarded headers for the host's proxy only, and check that two visitors get separate counts: the limits of D-72 use the visitor's address. If the host runs on IIS, set the body limit there too.
