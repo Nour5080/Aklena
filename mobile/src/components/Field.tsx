@@ -1,6 +1,9 @@
-import { useState, type ComponentProps } from 'react'
+import { useState, type ComponentProps, type ComponentRef } from 'react'
 import { StyleSheet, Text, TextInput, View } from 'react-native'
 import { colors, touch, type } from '@/theme'
+
+/** For a `ref` that moves the keyboard to this box. */
+export type Box = ComponentRef<typeof TextInput>
 
 type Props = Omit<ComponentProps<typeof TextInput>, 'style'> & { label: string }
 

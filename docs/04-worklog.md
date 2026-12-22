@@ -19,6 +19,17 @@
 
 ---
 
+## 2026-12-22 — Task 6.4: accounts and session in the app
+**Phase / Task:** Phase 6, Task 6.4 — Completed.
+**Done:** login, register, settings (days, password, "اخرج من كل الأجهزة", version number) and logout, with the web's texts and rules. The token is kept in the phone's encrypted storage. A user's login is renewed when the app is opened and the token is older than a day (D-103); an answer that arrives after a logout or a password change is dropped. A screen that needs an account asks for the login and comes back to itself. A release build does not start with an address that is not `https`.
+**Files changed:** `mobile/src/api/`, `mobile/src/auth/`, `mobile/src/app/` (`login`, `register`, `account/`, `cart`, `_layout`), `mobile/src/components/` (`AccountPage`, `NeedsLogin`, `Panel` new; `EmptyState`, `Field`, `Plate`, `Screen`), `mobile/src/useAction.ts`, `mobile/src/version.ts`, `mobile/src/test/`, `mobile/__mocks__/`, `mobile/README.md`, docs. The tests of `src/shared/` now stand beside their files.
+**Tests:** client, session, renewal and address tests written first and seen failing. `npm test`: 65 pass; types and lint clean. On the phone, against the test database: still logged in after the app was closed and opened; "log out of all devices" from another device made the app ask for a login on the next request. On the emulator: register, wrong password, change of password (the other device got 401), saving the days, no connection and "جرّب تاني", and a renewal with the clock 25 hours ahead. Not checked: a screen reader, a release build.
+**New decisions:** none.
+**Issues / Blocked:** found on the emulator and fixed: the keyboard covered the button of the form, so every screen now makes room for it; the cart tab showed a back arrow. `useAction`, planned for Task 6.9, was needed here already.
+**Next:** Task 6.5.
+
+---
+
 ## 2026-12-22 — Task 6.3: the app's look, tabs and shared code
 **Phase / Task:** Phase 6, Task 6.3 — Completed.
 **Done:** five tabs from the right (الرئيسية، الأطباق، اللمّة، السلة، حسابي) with empty screens on the web's cloths; the base components (plate, buttons, text box, messages, empty state, confirm window, chips, icons); the types, labels, error texts and helpers copied from the web; the app icon, drawn from the website's. The check screen of Task 6.1 is gone.

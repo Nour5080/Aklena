@@ -17,6 +17,10 @@ The API must be running on `http://localhost:5095`. `adb reverse` lets the phone
 
 "SDK location not found" means this terminal does not have `ANDROID_HOME`: open a new one after setting it. An emulator needs a build for its own processor: `gradlew app:assembleDebug -PreactNativeArchitectures=x86_64` in `android/`.
 
+## Addresses
+`EXPO_PUBLIC_API_URL` and `EXPO_PUBLIC_WEB_URL` are put into the app when it is built. Without them a development build uses this computer (`localhost:5095` and `localhost:5173`). A release build needs both, with `https`, or it does not start. Anyone can read them in the APK: no secrets there.
+
+## Native project
 `android/` is generated: change `app.config.ts`, then `npx expo prebuild -p android --clean`.
 
 ## Shared code

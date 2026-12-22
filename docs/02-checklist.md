@@ -777,13 +777,13 @@ Tests sit next to the code (`session.test.ts`). Screens have no logic worth a un
 - `session.ts`: `getToken()`, `saveToken(token)`, `clearToken()`, `readRole()`, `readUserId()`, `readExpiry()`, `shouldRenew(now: number): boolean`
 - `renew(): Promise<void>` · `useAuth(): { role, userId, login, changePassword, logout }`
 - `apiUrl`, `webUrl` from `EXPO_PUBLIC_API_URL`, `EXPO_PUBLIC_WEB_URL`
-- [ ] Tests first, client: `api_sendsTheSessionToken` · `api_noConnection_isStatus0` · `api_401_withTheSessionToken_logsOut` · `api_401_withAGivenToken_doesNotLogOut` · `api_401_forAnOlderToken_doesNotLogOut` · `api_204_returnsUndefined`
-- [ ] Tests first, session: `shouldRenew` is false under 24 hours since `iat`, true after, false for `Admin`, false when expired or without a token
-- [ ] Tests first, renew: `renew_savesTheNewToken` · `renew_answerAfterLogout_isDropped` · `renew_answerAfterPasswordChange_isDropped` (save only if `getToken()` is still the token that was sent) · `renew_noConnection_keepsTheOldToken` · `renew_429_keepsTheOldToken`
-- [ ] Test first, config: a release build with an `http://` address fails to start with a clear message
-- [ ] The app calls `renew` at start and each time it comes to the front, when `shouldRenew`. Logging out clears the token and everything kept in memory; Task 6.10 adds the guest tokens to it.
-- [ ] Login, register, settings (cooldown, password, "اخرج من كل الأجهزة"), as on the web, with the version number at the bottom. A screen that needs an account opens the login and comes back to where the person was.
-- [ ] Phone: log in, close the app fully, open it: still in. "اخرج من كل الأجهزة" on the web: the app asks for a login on the next request → Commit: `feat(mobile): accounts and session`
+- [x] Tests first, client: `api_sendsTheSessionToken` · `api_noConnection_isStatus0` · `api_401_withTheSessionToken_logsOut` · `api_401_withAGivenToken_doesNotLogOut` · `api_401_forAnOlderToken_doesNotLogOut` · `api_204_returnsUndefined`
+- [x] Tests first, session: `shouldRenew` is false under 24 hours since `iat`, true after, false for `Admin`, false when expired or without a token
+- [x] Tests first, renew: `renew_savesTheNewToken` · `renew_answerAfterLogout_isDropped` · `renew_answerAfterPasswordChange_isDropped` (save only if `getToken()` is still the token that was sent) · `renew_noConnection_keepsTheOldToken` · `renew_429_keepsTheOldToken`
+- [x] Test first, config: a release build with an `http://` address fails to start with a clear message
+- [x] The app calls `renew` at start and each time it comes to the front, when `shouldRenew`. Logging out clears the token and everything kept in memory; Task 6.10 adds the guest tokens to it.
+- [x] Login, register, settings (cooldown, password, "اخرج من كل الأجهزة"), as on the web, with the version number at the bottom. A screen that needs an account opens the login and comes back to where the person was.
+- [x] Phone: log in, close the app fully, open it: still in. "اخرج من كل الأجهزة" on the web: the app asks for a login on the next request → Commit: `feat(mobile): accounts and session`
 
 ### Task 6.5: Dish list
 **Files:** `src/dishes/{filters,useDishPages}.ts`, `src/components/{DishCard,FilterSheet}.tsx`, `src/app/(tabs)/dishes/index.tsx`
@@ -816,7 +816,7 @@ Tests sit next to the code (`session.test.ts`). Screens have no logic worth a un
 ### Task 6.9: Cart, shopping list, history
 **Files:** `src/cart/undo.ts`, `src/components/{ShoppingList,UndoBar}.tsx`, `src/useAction.ts`, `src/app/(tabs)/cart.tsx`, `src/app/(tabs)/account/history.tsx`
 **Produces:** `secondsLeft(deadline: number, now: number): number` · `useAction()`: `{ busy, error, run(request, texts?) }`, which ignores a second call while one is running
-- [ ] Tests first: `secondsLeft` at 30, 0.2 and −5 seconds → 30, 1, 0 · `run_twiceAtOnce_sendsOneRequest`
+- [ ] Tests first: `secondsLeft` at 30, 0.2 and −5 seconds → 30, 1, 0 · `run_twiceAtOnce_sendsOneRequest` (`useAction` and this test are done since Task 6.4)
 - [ ] Remove, "هناكله", undo, the shopping list with "الناقص بس"; history by pages
 - [ ] Phone: eat, leave the app for 10 seconds, come back: about 20 seconds left, and undo works → Commit: `feat(mobile): cart and history`
 

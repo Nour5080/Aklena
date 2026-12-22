@@ -1,4 +1,4 @@
-import { ApiError, errorMessage, isHiddenNameError } from '../errors'
+import { ApiError, errorMessage, isHiddenNameError } from './errors'
 
 test.each([
   [0, 'مش قادرين نوصل للسيرفر. اتأكد إنه شغال وجرّب تاني.'],

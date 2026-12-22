@@ -1,4 +1,4 @@
-import { cardPhoto, fullPhoto } from '../photoSize'
+import { cardPhoto, fullPhoto } from './photoSize'
 
 const commons = 'wikimedia.org/wikipedia/commons'
 

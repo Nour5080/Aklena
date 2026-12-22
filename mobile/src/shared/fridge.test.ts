@@ -1,5 +1,5 @@
-import { needsOf, toHave } from '../fridge'
-import type { DishIngredient } from '../types'
+import { needsOf, toHave } from './fridge'
+import type { DishIngredient } from './types'
 
 const line = (id: number, mainId = id, isStaple = false): DishIngredient =>
   ({ id, mainId, isStaple, name: `${id}`, nameIsArabic: true, quantity: null })

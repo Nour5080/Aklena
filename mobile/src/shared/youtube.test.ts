@@ -1,4 +1,4 @@
-import { youtubeId } from '../youtube'
+import { youtubeId } from './youtube'
 
 test.each([
   ['https://youtu.be/dQw4w9WgXcQ', 'dQw4w9WgXcQ'],

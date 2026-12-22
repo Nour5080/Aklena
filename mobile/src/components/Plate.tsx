@@ -1,12 +1,12 @@
-import Constants from 'expo-constants'
 import { Image } from 'expo-image'
 import { useState } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 import { cardPhoto, fullPhoto } from '@/shared/photoSize'
 import { colors } from '@/theme'
+import { version } from '@/version'
 
 // Without a name of our own, the request carries the phone's model, and Wikimedia refuses names of libraries (D-105).
-const headers = { 'User-Agent': `Aklena/${Constants.expoConfig?.version ?? '0'}` }
+const headers = { 'User-Agent': `Aklena/${version}` }
 
 /**
  * The dish photo served on an enamel plate. It fills the width of the place it is in.
