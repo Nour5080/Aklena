@@ -19,19 +19,18 @@
 
 ---
 
-## 2026-12-22 — Phone checks of Tasks 6.9, 6.10 and 6.12
-**Phase / Task:** Phase 6 — Tasks 6.9, 6.10 and 6.12 Completed. Task 6.11 In Progress: one phone check is left.
+## 2026-12-22 — Phone checks of Tasks 6.9 to 6.12
+**Phase / Task:** Phase 6 — Tasks 6.9 to 6.12 Completed.
 **Done:** the checks on the phone (Galaxy S22 Ultra, debug build) against the test database, with the website as the other person.
 **Files changed:** docs only.
 **Tests:** on the phone:
 - 6.9: a dish eaten, the app left for 10 seconds: 17 seconds left on the way back, and undo brings the three dishes back and takes the meal out of the history.
 - 6.10: a party of a website user joined as a guest with a name, then as a logged-in user with one tap after logging in from the party's screen. The party was started through the API, not with the website's button.
 - 6.12, as a guest: a filter, two dishes picked, one taken back, and the room right after it, the same as on the server.
-- 6.11: a pick on the website shows on the phone and a pick taken back on the phone shows on the website; the host takes the guest out from the website, and the phone says so.
+- 6.11: a pick on the website shows on the phone and a pick taken back on the phone shows on the website; the host takes the guest out from the website, and the phone says so; the phone locked, the decision made on the website, and after the unlock the phone shows it without a touch.
 
 **New decisions:** none.
-**Issues / Blocked:** left of 6.11: the phone locked during the decision, then opened. It needs the phone to be unlocked by hand.
-**Next:** that check. Tasks 6.13 and 6.14 wait for the addresses of Phase 5.
+**Issues / Blocked:** Tasks 6.13 and 6.14 wait for the addresses of Phase 5.
 
 ---
 

@@ -23,7 +23,7 @@
 | 3. Content & filters | **Completed** |
 | 4. Party | **In Progress** (waiting for Nour's demo) |
 | 5. Deployment | Pending |
-| 6. Android app | **In Progress** (started 2026-12-22, before Phase 5: D-104) |
+| 6. Android app | **In Progress** (started 2026-12-22, before Phase 5: D-104). Tasks 6.1 to 6.12 Completed; 6.13 and 6.14 Blocked until Phase 5 gives the addresses |
 
 ## Global constraints
 - AR + EN only: `XxxAr` / `XxxEn` for catalog text (D-09).
@@ -833,7 +833,7 @@ Tests sit next to the code (`session.test.ts`). Screens have no logic worth a un
 **Produces:** `usePartyState(code)` with the web's result
 - [x] Tests first (with a fake connection): `Watch` is called once per connection (D-94) · each connection asks for a new hub token · coming to the front opens a new connection and reloads the party · leaving the screen stops the connection
 - [x] The room as on the web: dishes by votes, who picked what, "وأنا كمان", remove own pick, people with "ضيف", and for the host "هناكل ده", "شيل", "خلّص اللمّة", each with a confirm dialog and `useAction`
-- [ ] Phone and web together: a pick on one shows on the other; phone locked during the decision, then opened: it shows the decision; the host removes the phone's user: it says so → Commit: `feat(mobile): party room`
+- [x] Phone and web together: a pick on one shows on the other; phone locked during the decision, then opened: it shows the decision; the host removes the phone's user: it says so → Commit: `feat(mobile): party room`
 
 ### Task 6.12: Dishes inside a party
 **Files:** `src/party/partyPick.ts`, `src/app/party/[code]/dishes/{index,[id]}.tsx`
