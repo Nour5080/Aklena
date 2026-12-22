@@ -3,7 +3,6 @@ import { useRef, useState } from 'react'
 import { Text } from 'react-native'
 import { api } from '@/api/client'
 import { useAuth } from '@/auth/AuthContext'
-import { leaveLogin } from '@/auth/leaveLogin'
 import { AccountPage } from '@/components/AccountPage'
 import { Button } from '@/components/Button'
 import { Field, type Box } from '@/components/Field'
@@ -28,7 +27,6 @@ export default function Register() {
     void run(async () => {
       await api('/api/auth/register', { method: 'POST', token: null, body: { displayName, email: email.trim(), password } })
       await login(email.trim(), password)
-      leaveLogin(router)
     }, (e) => isHiddenNameError(e) ? hiddenNameMessage : errorMessage(e, { 409: 'الإيميل ده عليه حساب. سجّل دخولك بيه.' }))
   }
 

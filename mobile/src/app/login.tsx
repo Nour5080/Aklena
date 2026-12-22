@@ -2,7 +2,6 @@ import { useRouter } from 'expo-router'
 import { useRef, useState } from 'react'
 import { Text } from 'react-native'
 import { useAuth } from '@/auth/AuthContext'
-import { leaveLogin } from '@/auth/leaveLogin'
 import { AccountPage } from '@/components/AccountPage'
 import { Button } from '@/components/Button'
 import { Field, type Box } from '@/components/Field'
@@ -21,10 +20,7 @@ export default function Login() {
 
   function submit() {
     if (!email.trim() || !password) return setError('اكتب الإيميل والباسورد.')
-    void run(async () => {
-      await login(email.trim(), password)
-      leaveLogin(router)
-    }, (e) => errorMessage(e, { 401: 'الإيميل أو الباسورد غلط. بعد 5 محاولات غلط لازم تستنى 5 دقايق.' }))
+    void run(() => login(email.trim(), password), (e) => errorMessage(e, { 401: 'الإيميل أو الباسورد غلط. بعد 5 محاولات غلط لازم تستنى 5 دقايق.' }))
   }
 
   return (

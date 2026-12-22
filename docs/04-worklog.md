@@ -25,7 +25,7 @@
 **Files changed:** `mobile/src/api/`, `mobile/src/auth/`, `mobile/src/app/` (`login`, `register`, `account/`, `cart`, `_layout`), `mobile/src/components/` (`AccountPage`, `NeedsLogin`, `Panel` new; `EmptyState`, `Field`, `Plate`, `Screen`), `mobile/src/useAction.ts`, `mobile/src/version.ts`, `mobile/src/test/`, `mobile/__mocks__/`, `mobile/README.md`, docs. The tests of `src/shared/` now stand beside their files.
 **Tests:** client, session, renewal and address tests written first and seen failing. `npm test`: 65 pass; types and lint clean. On the phone, against the test database: still logged in after the app was closed and opened; "log out of all devices" from another device made the app ask for a login on the next request. On the emulator: register, wrong password, change of password (the other device got 401), saving the days, no connection and "جرّب تاني", and a renewal with the clock 25 hours ahead. Not checked: a screen reader, a release build.
 **New decisions:** none.
-**Issues / Blocked:** found on the emulator and fixed: the keyboard covered the button of the form, so every screen now makes room for it; the cart tab showed a back arrow. `useAction`, planned for Task 6.9, was needed here already.
+**Issues / Blocked:** found on the emulator and fixed: the keyboard covered the button of the form, so every screen now makes room for it; the cart tab showed a back arrow. After the commit, also reproduced and fixed: going back while a slow login was on its way threw the person out of the screen they were on, and two quick taps on "دخول" left a second login form behind. The login screen now closes itself, and only while it is in front. `useAction`, planned for Task 6.9, was needed here already.
 **Next:** Task 6.5.
 
 ---

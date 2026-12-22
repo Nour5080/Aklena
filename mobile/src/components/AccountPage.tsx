@@ -1,6 +1,9 @@
-import type { ReactNode } from 'react'
+import { useFocusEffect, useRouter } from 'expo-router'
+import { useCallback, type ReactNode } from 'react'
 import { StyleSheet, View } from 'react-native'
 import { useApi } from '@/api/useApi'
+import { useAuth } from '@/auth/AuthContext'
+import { leaveLogin } from '@/auth/leaveLogin'
 import type { DishSummary, PagedResult } from '@/shared/types'
 import { Panel } from './Panel'
 import { Plate } from './Plate'
@@ -8,6 +11,14 @@ import { Screen } from './Screen'
 
 /** Login and register: the form, with two real dishes behind its top edge. The form never waits for them. */
 export function AccountPage({ children }: { children: ReactNode }) {
+  const { userId } = useAuth()
+  const router = useRouter()
+  // Closes itself once someone is logged in, and only while it is the screen in front: the answer may arrive after
+  // the person went back, and two quick taps can open this screen twice.
+  useFocusEffect(useCallback(() => {
+    if (userId !== null) leaveLogin(router)
+  }, [userId, router]))
+
   const dishes = useApi<PagedResult<DishSummary>>('/api/dishes?pageSize=3')
   const [first, second] = dishes.data?.items ?? []
 
