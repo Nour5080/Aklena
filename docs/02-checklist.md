@@ -23,7 +23,7 @@
 | 3. Content & filters | **Completed** |
 | 4. Party | **In Progress** (demo passed 2026-12-22; a real party at home, on phones, waits for the addresses of Phase 5) |
 | 5. Deployment | **In Progress** (started by Nour 2026-12-22). Trial of MonsterASP.NET + Cloudflare Pages (D-106) |
-| 6. Android app | **In Progress** (started 2026-12-22, before Phase 5: D-104). Tasks 6.1 to 6.12 Completed; 6.13 and 6.14 Blocked until Phase 5 gives the addresses |
+| 6. Android app | **In Progress** (started 2026-12-22, before Phase 5: D-104). Tasks 6.1 to 6.12 Completed; 6.13 In Progress: the first signed APK is made; the second copy of the key, the share sheet and the party links are open |
 
 ## Global constraints
 - AR + EN only: `XxxAr` / `XxxEn` for catalog text (D-09).
@@ -906,7 +906,7 @@ Tests sit next to the code (`session.test.ts`). Screens have no logic worth a un
 ### Task 6.13: Release build, share and open party links (needs the addresses of Phase 5)
 **Files:** `mobile/scripts/build-release.ps1`, `mobile/app.config.ts` (`intentFilters` for `/party` on the website's host, `autoVerify`), `client/public/.well-known/assetlinks.json`, `src/party/link.ts`, the login screen
 - [ ] The release keystore is made here, by Nour, outside the repo, with a second copy somewhere else. Its SHA-256 goes in `assetlinks.json`. Android opens our links only in a build signed with this key, so the phone check below uses a release build.
-- [ ] The build script asks for the keystore password without showing or saving it, builds with the https addresses, and prints the APK's path and SHA-256. It always makes the JavaScript bundle again and checks that our address is in it: Gradle does not notice when only the addresses changed. The signing settings come from a config plugin or the script, because `prebuild --clean` makes `android/` again; today a release build is signed with Expo's public debug key.
+- [x] The build script asks for the keystore password without showing or saving it, builds with the https addresses, and prints the APK's path and SHA-256. It always makes the JavaScript bundle again and checks that our address is in it: Gradle does not notice when only the addresses changed. The signing settings come from a config plugin or the script, because `prebuild --clean` makes `android/` again. Done 2026-12-23: the script signs the APK itself, after the build.
 - [ ] Share sheet and copy button, both with `partyLink(code)`
 - [ ] Test first: `returnTo` after a login accepts only a path inside the app
 - [ ] Phone: link from WhatsApp with the app closed, logged in → the party; logged out → join as a guest, or log in → the same party; app not installed → the website → Commit: `feat(mobile): party links open the app`

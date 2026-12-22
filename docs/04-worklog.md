@@ -19,6 +19,21 @@
 
 ---
 
+## 2026-12-23 — The first APK signed with our own key
+**Phase / Task:** Phase 6 / Task 6.13 — In Progress.
+**Done:** `mobile/scripts/build-release.ps1` builds, signs and checks the APK. Nour ran it and typed the password; the key is outside the repo.
+**Files changed:** `mobile/scripts/build-release.ps1` (new), `mobile/README.md`, docs. The APK is in `deploy.local/`, which git ignores.
+**Tests:**
+- The script with a throwaway key: a new key, the same key again, and a wrong password, which stops it before the build.
+- The real run: 6.5 minutes, 48 MB, arm64 and armv7, version 0.1.0 (code 1). `apksigner`: valid, v2 and v3, `CN=Aklena`. Both addresses are in the bundle. The permissions are the expected ones, not one more.
+- SHA-256 of the certificate, public, for `assetlinks.json`: `e50d229e36d52190207a59f2bcc98233ea6322b9b718acef4595cffa3bfdb7c0`
+
+**New decisions:** none.
+**Issues / Blocked:** this APK has not been opened yet: it is for ARM phones, and the emulator is x86. The key still needs a second copy.
+**Next:** install it on Nour's phone; try the login and a party. Then the server decision (Task 5.4), the share sheet and the party links.
+
+---
+
 ## 2026-12-23 — A release build works
 **Phase / Task:** Phase 6 / prepares Task 6.13.
 **Done:** `mobile/.env.production` holds the two public addresses, so a release build also works from Android Studio. The steps are in `mobile/README.md`.
