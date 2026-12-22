@@ -3,7 +3,6 @@ using Aklena.Infrastructure.Identity;
 using Aklena.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
@@ -126,13 +125,8 @@ public static class AuthSetup
     /// </summary>
     private static async Task RejectCancelledTokenAsync(TokenValidatedContext context)
     {
-        var userId = context.Principal!.Id();
         var db = context.HttpContext.RequestServices.GetRequiredService<AppDbContext>();
-        // Not cancelled when the browser leaves: it is one row by its key, and JwtBearer logs a cancelled query as an error.
-        var stamp = await db.Users.Where(u => u.Id == userId).Select(u => u.SecurityStamp)
-            .SingleOrDefaultAsync(CancellationToken.None);
-
-        if (stamp is null || context.Principal!.FindFirst(JwtTokenService.StampClaim)?.Value != JwtTokenService.HashOf(stamp))
+        if (await db.IsCancelledAsync(context.Principal!))
             context.Fail("The token was cancelled.");
     }
 

@@ -1,5 +1,7 @@
 using Aklena.Api.Auth;
+using Aklena.Api.Hubs;
 using Aklena.Api.Limits;
+using Aklena.Application.Parties;
 using Aklena.Domain.Common;
 using Aklena.Infrastructure.Identity;
 using Aklena.Infrastructure.Persistence;
@@ -20,6 +22,7 @@ public class AuthController(
     JwtTokenService tokens,
     LoginGate gate,
     AppDbContext db,
+    PartyConnections connections,
     ILogger<AuthController> logger) : ControllerBase
 {
     [HttpPost("register")]
@@ -80,7 +83,10 @@ public class AuthController(
 
         var changed = await users.ChangePasswordAsync(user, request.CurrentPassword, request.NewPassword); // and the stamp
         if (changed.Succeeded)
+        {
+            await connections.CloseAsync(PartyCaller.User(user.Id));
             return await StartSessionAsync(user);
+        }
 
         if (changed.Errors.Any(e => e.Code == nameof(IdentityErrorDescriber.ConcurrencyFailure)))
             return Problem(statusCode: StatusCodes.Status409Conflict, detail: "The account changed at the same time. Try again.");
@@ -90,15 +96,17 @@ public class AuthController(
     /// <summary>Cancels every token of the caller, this one too (D-75).</summary>
     [HttpPost("logout-everywhere")]
     [Authorize]
-    public async Task<IActionResult> LogoutEverywhere(CancellationToken ct)
+    public async Task<IActionResult> LogoutEverywhere()
     {
         var userId = User.Id();
         var (security, concurrency) = (Guid.NewGuid().ToString(), Guid.NewGuid().ToString());
 
+        // No CancellationToken: a browser that leaves halfway must not skip closing the connections (D-99).
         // The second stamp makes a login that has read the account already fail to save the old one back.
         await db.Users.Where(u => u.Id == userId).ExecuteUpdateAsync(set => set
             .SetProperty(u => u.SecurityStamp, security)
-            .SetProperty(u => u.ConcurrencyStamp, concurrency), ct);
+            .SetProperty(u => u.ConcurrencyStamp, concurrency));
+        await connections.CloseAsync(PartyCaller.User(userId));
         return NoContent();
     }
 

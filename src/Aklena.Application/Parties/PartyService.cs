@@ -236,11 +236,15 @@ public class PartyService(IAppDbContext db, IUserDirectory users, TimeProvider t
         party.Touch(now); // a closed party refuses changes (409)
 
         await using var transaction = await SaveActivityFirstAsync(ct);
-        if (!party.Remove(participantId, now))
+        var person = party.Participants.SingleOrDefault(p => p.Id == participantId);
+        if (person is null || !party.Remove(participantId, now))
             throw new NotFoundException("This person is not in the party.");
         await db.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
-        await notifier.PartyChangedAsync(party.Id, ct); // also tells the removed person's open page
+        await notifier.RemovedAsync(party.Code, person.UserId is { } userId
+            ? PartyCaller.User(userId)
+            : PartyCaller.Guest(party.Id, person.Id));
+        await notifier.PartyChangedAsync(party.Id, CancellationToken.None); // saved, so the others hear of it anyway
     });
 
     /// <summary>For the hub (D-62): the party id when the caller is a member; same errors as GetAsync.</summary>

@@ -60,6 +60,7 @@ builder.Services.AddScoped<PreparationMethodService>();
 builder.Services.AddScoped<PartyService>();
 builder.Services.AddScoped<IPartyNotifier, SignalRPartyNotifier>();
 builder.Services.AddSignalR();
+builder.Services.AddSingleton<PartyConnections>();
 builder.Services.AddScoped<IUserDirectory, UserDirectory>();
 
 builder.Services.AddAuth(builder.Configuration);

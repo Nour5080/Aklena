@@ -674,6 +674,14 @@ From Nour's question about caching. Client only. No packages.
 - [x] Build and lint pass; checked in the browser: guest joins, wrong login keeps the token, logout deletes it, the link shows the join page
 - [x] Commit: `fix(client): logging out deletes the guest tokens (D-98)`
 
+## Improvements: the server closes a party connection itself — Completed (D-99)
+**Spec:** D-99. No migration, no packages.
+- [x] Tests first (`PartyHubTests`): removed guest told then disconnected, removed user keeps their other party, a cancelled account is disconnected and others are not, an old hub token cannot watch
+- [x] `PartyConnections` (who watches what, in memory), closing on remove, logout from all devices and password change
+- [x] The hub token carries the stamp, and `Watch` compares it
+- [x] `dotnet test` all green (689: 156 Domain + 533 Api), and checked in the browser over a WebSocket
+- [x] Commit: `feat(party): close live connections of removed people and cancelled accounts (D-99)`
+
 # Phase 5: Deployment — Pending (D-63: its own phase; the host is chosen when it starts)
 - [ ] Choose a free host (D-63, D-64: no cost at all; check free tiers live first), then plan.
 - [ ] Set `Proxy:Networks` to the host's proxy only (D-96; the code is ready), then check on the host that http goes to https without a loop, and that two visitors get separate counts: the limits of D-72 use the visitor's address. If the host runs on IIS, set the body limit there too.

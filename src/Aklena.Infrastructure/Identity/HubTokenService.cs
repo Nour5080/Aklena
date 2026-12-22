@@ -15,7 +15,10 @@ public class HubTokenService(IOptions<JwtOptions> options, TimeProvider time)
     public const string Audience = "aklena-hub";
     private static readonly TimeSpan Lifetime = TimeSpan.FromMinutes(1);
 
-    public AccessToken Create(PartyCaller caller)
+    /// <param name="stamp">
+    /// The stamp claim of a user's own token, for <c>Watch</c> to compare again (D-99). Null for a guest.
+    /// </param>
+    public AccessToken Create(PartyCaller caller, string? stamp = null)
     {
         var now = time.GetUtcNow().UtcDateTime;
         var handler = new JsonWebTokenHandler();
@@ -30,7 +33,11 @@ public class HubTokenService(IOptions<JwtOptions> options, TimeProvider time)
                     new Claim(GuestTokenService.ParticipantClaim, caller.GuestParticipantId.ToString()!),
                     new Claim(GuestTokenService.PartyClaim, caller.GuestPartyId.ToString()!)
                 ]
-                : [new Claim(JwtRegisteredClaimNames.Sub, caller.UserId.ToString()!)]),
+                :
+                [
+                    new Claim(JwtRegisteredClaimNames.Sub, caller.UserId.ToString()!),
+                    new Claim(JwtTokenService.StampClaim, stamp ?? "") // without one, Watch refuses
+                ]),
             IssuedAt = now,
             NotBefore = now,
             Expires = now + Lifetime,

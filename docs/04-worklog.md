@@ -19,6 +19,17 @@
 
 ---
 
+## 2026-12-22 — The server closes a party connection itself (D-99)
+**Phase / Task:** improvement, from the security review — Completed.
+**Done:** someone the host removes, and an account that logs out of all devices or changes its password, loses its live party connections at once. Each gets a last `PartyChanged` first, so its page reloads and says what happened. A hub token made before the cancel can no longer watch a party.
+**Files changed:** `Hubs/PartyConnections.cs` and `Auth/TokenStamp.cs` (new), `PartyHub`, `SignalRPartyNotifier`, `AuthSetup`, `AuthController`, `PartiesController`, `Program.cs`, `IPartyNotifier`, `PartyService`, `HubTokenService`, `PartyHubTests`, docs.
+**Tests:** tests first — 5 new cases in `PartyHubTests` failed before the change (nothing was closed, and the old hub token still worked). `dotnet test` 689 passed (156 Domain, 533 Api), 0 failed. In the browser, over a real WebSocket and the test database: a removed guest got the message, the connection closed, the page said the host took them out, and nothing tried to reconnect; after a password change an open party page connected again by itself with the new token.
+**New decisions:** D-99.
+**Issues / Blocked:** there is still no limit on how many connections one person opens.
+**Next:** the rest of the review items are for Phase 5, or wait for a decision.
+
+---
+
 ## 2026-12-22 — Logging out deletes the guest tokens (D-98)
 **Phase / Task:** improvement, from the security review — Completed.
 **Done:** when a login ends, for any reason, the client also deletes the guest tokens of parties saved in this browser, so the next person on the device does not open a party in someone else's name.

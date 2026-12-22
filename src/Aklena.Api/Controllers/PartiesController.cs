@@ -29,7 +29,8 @@ public class PartiesController(
     /// <summary>A token to connect to the hub with, good for one minute. The hub checks the party itself.</summary>
     [HttpPost("hub-token")]
     [Authorize(Policy = AuthSetup.PartyMemberPolicy)]
-    public HubTokenDto HubToken() => new(hubTokens.Create(User.PartyCaller()).Value);
+    public HubTokenDto HubToken() => new(
+        hubTokens.Create(User.PartyCaller(), User.FindFirst(JwtTokenService.StampClaim)?.Value).Value);
 
     [HttpGet("{code:length(22)}/preview")]
     public Task<PartyPreviewDto> Preview(string code, CancellationToken ct) => parties.PreviewAsync(code, ct);

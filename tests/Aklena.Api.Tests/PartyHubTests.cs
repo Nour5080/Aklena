@@ -1,8 +1,10 @@
+using System.Linq.Expressions;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using Aklena.Api.Tests.Infrastructure;
 using Aklena.Application.Parties;
+using Aklena.Domain.Parties;
 using Aklena.Infrastructure.Identity;
 using Microsoft.AspNetCore.Http.Connections;
 using Microsoft.AspNetCore.SignalR;
@@ -166,6 +168,92 @@ public class PartyHubTests(ApiFactory factory)
 
         var error = await Assert.ThrowsAsync<HubException>(() => connection.InvokeAsync("Watch", code));
         Assert.Contains("only once", error.Message);
+    }
+
+    [Fact] // D-99. Told first: without the message their page would not know.
+    public async Task Hub_RemovedGuest_IsToldThenDisconnected()
+    {
+        var (_, host) = await factory.CreateUserClientAsync();
+        var code = await StartPartyAsync(host);
+        var guestToken = await JoinGuestAsync(code);
+        await using var guest = ConnectAsMember(guestToken);
+        await using var hostPage = ConnectAsMember(BearerOf(host));
+        var (told, closed) = (ListenForChange(guest), ListenForClose(guest));
+        await WatchAsync(guest, code);
+        await WatchAsync(hostPage, code);
+
+        await RemoveAsync(host, code, p => p.GuestName != null);
+
+        await closed.Task.WaitAsync(TimeSpan.FromSeconds(10));
+        Assert.True(told.Task.IsCompleted);
+        Assert.Equal(HubConnectionState.Connected, hostPage.State);
+    }
+
+    [Fact]
+    public async Task Hub_RemovedUser_KeepsTheirOtherParty()
+    {
+        var (_, hostA) = await factory.CreateUserClientAsync();
+        var (_, hostB) = await factory.CreateUserClientAsync();
+        var (userId, user) = await factory.CreateUserClientAsync();
+        var (codeA, codeB) = (await StartPartyAsync(hostA), await StartPartyAsync(hostB));
+        await using var pageA = ConnectAsMember(BearerOf(user));
+        await using var pageB = ConnectAsMember(BearerOf(user));
+        foreach (var (page, code) in new[] { (pageA, codeA), (pageB, codeB) })
+        {
+            Assert.Equal(HttpStatusCode.OK, (await user.PostAsync(JoinUrl(code), null)).StatusCode);
+            await WatchAsync(page, code);
+        }
+        var closedA = ListenForClose(pageA);
+        var changedB = ListenForChange(pageB);
+
+        await RemoveAsync(hostA, codeA, p => p.UserId == userId);
+        await closedA.Task.WaitAsync(TimeSpan.FromSeconds(10));
+
+        Assert.False(changedB.Task.IsCompleted);
+        Assert.Equal(HttpStatusCode.NoContent,
+            (await hostB.PutAsync(CartUrl(codeB, await factory.AddDishAsync()), null)).StatusCode);
+        await changedB.Task.WaitAsync(TimeSpan.FromSeconds(10));
+    }
+
+    [Theory] // Both cancel every token of the account (D-75, D-78), so its connections go too.
+    [InlineData("logout-everywhere")]
+    [InlineData("change-password")]
+    public async Task Hub_CancelledAccount_IsDisconnected_OthersAreNot(string action)
+    {
+        const string password = "a-good-password";
+        var email = $"{Guid.NewGuid():N}@test.local";
+        var user = factory.CreateClient();
+        await user.PostAsJsonAsync("/api/auth/register", new { email, password, displayName = "Test" });
+        var login = await user.PostAsJsonAsync("/api/auth/login", new { email, password });
+        user.DefaultRequestHeaders.Authorization =
+            new AuthenticationHeaderValue("Bearer", (await login.Content.ReadFromJsonAsync<LoggedIn>())!.AccessToken);
+        var code = await StartPartyAsync(user);
+        await using var page = ConnectAsMember(BearerOf(user));
+        await using var guest = ConnectAsMember(await JoinGuestAsync(code));
+        var closed = ListenForClose(page);
+        await WatchAsync(page, code);
+        await WatchAsync(guest, code);
+
+        var response = await user.PostAsJsonAsync(
+            $"/api/auth/{action}", new { currentPassword = password, newPassword = "another-password" });
+
+        Assert.True(response.IsSuccessStatusCode);
+        await closed.Task.WaitAsync(TimeSpan.FromSeconds(10));
+        Assert.Equal(HubConnectionState.Connected, guest.State);
+    }
+
+    [Fact] // It still has up to a minute to live, and a connection opened with it would stay.
+    public async Task HubToken_FromBeforeLogoutEverywhere_CannotWatch()
+    {
+        var (_, host) = await factory.CreateUserClientAsync();
+        var code = await StartPartyAsync(host);
+        await using var connection = Connect(await HubTokenAsync(BearerOf(host)));
+
+        Assert.Equal(HttpStatusCode.NoContent, (await host.PostAsync("/api/auth/logout-everywhere", null)).StatusCode);
+
+        await connection.StartAsync();
+        var error = await Assert.ThrowsAsync<HubException>(() => connection.InvokeAsync("Watch", code));
+        Assert.Contains("cancelled", error.Message);
     }
 
     [Fact]
@@ -364,6 +452,30 @@ public class PartyHubTests(ApiFactory factory)
         return changed;
     }
 
+    private static TaskCompletionSource ListenForClose(HubConnection connection)
+    {
+        var closed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        connection.Closed += _ =>
+        {
+            closed.TrySetResult();
+            return Task.CompletedTask;
+        };
+        return closed;
+    }
+
+    private static async Task WatchAsync(HubConnection connection, string code)
+    {
+        await connection.StartAsync();
+        await connection.InvokeAsync("Watch", code);
+    }
+
+    private async Task RemoveAsync(HttpClient host, string code, Expression<Func<PartyParticipant, bool>> who)
+    {
+        var id = await factory.QueryAsync(db => db.Parties.Where(p => p.Code == code)
+            .SelectMany(p => p.Participants).Where(who).Select(p => p.Id).SingleAsync());
+        Assert.Equal(HttpStatusCode.NoContent, (await host.DeleteAsync($"{PartiesUrl}/{code}/participants/{id}")).StatusCode);
+    }
+
     private static string BearerOf(HttpClient client) => client.DefaultRequestHeaders.Authorization!.Parameter!;
 
     private static string JoinUrl(string code) => $"{PartiesUrl}/{code}/join";
@@ -401,6 +513,8 @@ public class PartyHubTests(ApiFactory factory)
     private record StartedParty(string Code);
 
     private record HubToken(string Token);
+
+    private record LoggedIn(string AccessToken);
 
     private record JoinedParty(Guid ParticipantId, string? GuestToken, DateTime? GuestTokenExpiresAtUtc);
 }

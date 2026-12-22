@@ -1,6 +1,7 @@
 using Aklena.Api.Auth;
 using Aklena.Application.Common;
 using Aklena.Application.Parties;
+using Aklena.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
 
@@ -11,7 +12,7 @@ namespace Aklena.Api.Hubs;
 /// Users and guests both connect; with a hub token, which comes in the query string on this path only (D-75).
 /// </summary>
 [Authorize(Policy = AuthSetup.PartyHubPolicy)]
-public class PartyHub(PartyService parties) : Hub
+public class PartyHub(PartyService parties, PartyConnections connections, AppDbContext db) : Hub
 {
     public const string Path = "/hubs/party";
     public const string PartyChanged = nameof(PartyChanged);
@@ -30,17 +31,32 @@ public class PartyHub(PartyService parties) : Hub
         if (!Context.Items.TryAdd(WatchCalled, true))
             throw new HubException("Watch can be called only once per connection.");
 
+        // Before the checks: whoever is taken out from here on is found in the list and closed (D-99).
+        connections.Add(Context, code);
+
+        var caller = Context.User!.PartyCaller();
         Guid partyId;
         try
         {
-            partyId = await parties.WatchAsync(code, Context.User!.PartyCaller(), Context.ConnectionAborted);
+            // The hub token lives a minute, so it can be older than a logout from all devices.
+            if (!caller.IsGuest && await db.IsCancelledAsync(Context.User!))
+                throw new ForbiddenException("This login was cancelled.");
+
+            partyId = await parties.WatchAsync(code, caller, Context.ConnectionAborted);
         }
         catch (Exception e) when (e is NotFoundException or ForbiddenException)
         {
+            connections.Forget(Context.ConnectionId);
             // Only a HubException's message reaches the client; any other error is hidden.
             throw new HubException(e.Message);
         }
 
         await Groups.AddToGroupAsync(Context.ConnectionId, Group(partyId), Context.ConnectionAborted);
+    }
+
+    public override Task OnDisconnectedAsync(Exception? exception)
+    {
+        connections.Forget(Context.ConnectionId);
+        return Task.CompletedTask;
     }
 }

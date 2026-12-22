@@ -7,4 +7,7 @@ namespace Aklena.Application.Parties;
 public interface IPartyNotifier
 {
     Task PartyChangedAsync(Guid partyId, CancellationToken ct);
+
+    /// <summary>Tells the person who was taken out, and closes their connections to this party (D-99).</summary>
+    Task RemovedAsync(string code, PartyCaller who);
 }
