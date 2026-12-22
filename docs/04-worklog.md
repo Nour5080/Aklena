@@ -19,6 +19,23 @@
 
 ---
 
+## 2026-12-23 — The API is online
+**Phase / Task:** Phase 5 / Task 5.3 — In Progress.
+**Done:** Nour ran the two scripts on the host's database, typed the settings and uploaded the Release build. The API answers on `https://aklena.tryasp.net`. The first start failed with 500.30 because the settings were not there yet.
+**Files changed:** docs only.
+**Tests:** from outside, reading only:
+- `/health` 200 over http and https; other http addresses get 307 to https, also with a forged `X-Forwarded-Proto`; no loop.
+- 137 published dishes; "مكرونه" and "مكرونة" find the same ones.
+- `/api/cart` and `/api/admin/dishes` without a login 401; `web.config` and `appsettings.json` 404.
+- `https://aklena.pages.dev` may call it, another site gets no CORS header. The headers of D-107 are there.
+- Answers took 0.2 to 0.6 seconds from Nour's computer.
+
+**New decisions:** none.
+**Issues / Blocked:** not checked yet: the admin login, a live party over WebSockets, the count per visitor (D-72), memory, and the log.
+**Next:** the website on Cloudflare Pages (Task 5.4).
+
+---
+
 ## 2026-12-22 — The host's website and database made, scripts ready
 **Phase / Task:** Phase 5 / Tasks 5.2 and 5.3 — In Progress.
 **Done:** Nour made `aklena.tryasp.net` and a SQL Server database on MonsterASP.NET, uploaded a small page and asked support for HTTPS. The scripts for the tables and the dishes are ready in `deploy.local/` (ignored by git).

@@ -748,9 +748,9 @@ The website is static files (1.4 MB). Proposed: Cloudflare (Pages, or Workers St
 ### Task 5.3: Database and API online — In Progress
 - [x] What goes into the public database: the dishes, ingredients and countries only (D-108)
 - [x] Two scripts, kept out of git in `deploy.local/`: `1-tables.sql` from `dotnet ef migrations script --idempotent`, and `2-dishes.sql` with the data. Tried on an empty test database: every row is the same as in the dev database
-- [ ] Both scripts run on the host's database, by Nour
-- [ ] Settings on the host, typed by Nour: `ConnectionStrings__Default`, `Jwt__Key` (a new one, not the dev key), `Admin__Email`, `Admin__Password`, `Cors__Origins__0`, `AllowedHosts` (the API's name without `https://`, like `aklena.example`; without it every request gets a 400, D-107)
-- [ ] Upload the Release build. `/health` answers over https, http goes to https without a loop
+- [x] Both scripts run on the host's database, by Nour
+- [x] Settings on the host, typed by Nour: `ConnectionStrings__Default`, `Jwt__Key` (a new one, not the dev key), `Admin__Email`, `Admin__Password`, `Cors__Origins__0`, `AllowedHosts` (the API's name without `https://`, like `aklena.example`; without it every request gets a 400, D-107)
+- [x] Upload the Release build. `/health` answers over https, http goes to https without a loop (<https://aklena.tryasp.net/health>)
 - [ ] `Proxy:Networks` (D-96): the host says there is no proxy, so it stays empty. Checked by two visitors on two networks getting separate counts (D-72)
 - [ ] Where the log is and for how long: refused passwords are written there, with the address they came from (D-79). The host's page says 7 days for the event log
 
