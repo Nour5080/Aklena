@@ -19,6 +19,17 @@
 
 ---
 
+## 2026-12-22 — Wikimedia photos load from a host that answers (D-105)
+**Phase / Task:** Phase 6, follow-up of Task 6.1 — Completed.
+**Done:** a photo saved with a `thumb.wikimedia.org` link is asked for from `upload.wikimedia.org`, on the website and in the app. The saved links did not change.
+**Files changed:** `client/src/photoSize.ts`, `client/src/components/DishImage.tsx`, `mobile/src/shared/photoSize.ts`, `mobile/src/app/index.tsx`, docs.
+**Tests:** types and lint clean in both. In the browser, 116 photos of the dish list loaded, 59 of them from Wikimedia, and none failed; the full photo of one dish page too. On the phone all photo checks pass, small and full size. The unit tests of `cardPhoto` come with Task 6.3.
+**New decisions:** D-105.
+**Issues / Blocked:** a script that asked Wikimedia for 90 links in a short time got `429` for most of them, so not every full-size link was checked one by one. `npm run android` needs `ANDROID_HOME`: a terminal opened before it was set does not have it, and the build stops with "SDK location not found".
+**Next:** Task 6.2.
+
+---
+
 ## 2026-12-22 — Task 6.1: the app runs on a phone
 **Phase / Task:** Phase 6, Task 6.1 — Completed. Phase 6 started before the Phase 4 demo and Phase 5, by Nour's decision (D-104).
 **Done:** the Expo project in `mobile/`, written by hand with the versions of the official template, and a temporary check screen. All checks of `06-mobile-app.md` §8 passed on a phone, except photos from `thumb.wikimedia.org` (results there).

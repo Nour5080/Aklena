@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { cardPhoto } from '../photoSize'
+import { cardPhoto, fullPhoto } from '../photoSize'
 
 /**
  * The dish photo served on an enamel plate (the plate itself is a CSS background).
@@ -16,7 +16,7 @@ export function DishImage({ url, name, size = 'full', first = false }: {
 }) {
   // The links that failed to load, so the next one is tried and the same one is never asked for again.
   const [failed, setFailed] = useState<string[]>([])
-  const tries = url ? [...new Set(size === 'card' ? [cardPhoto(url), url] : [url])] : []
+  const tries = url ? [...new Set(size === 'card' ? [cardPhoto(url), fullPhoto(url)] : [fullPhoto(url)])] : []
   const src = tries.find((link) => !failed.includes(link))
 
   return (

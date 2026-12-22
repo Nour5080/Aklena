@@ -5,7 +5,7 @@ import * as SecureStore from 'expo-secure-store'
 import { useEffect, useRef, useState } from 'react'
 import { I18nManager, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { cardPhoto } from '@/shared/photoSize'
+import { cardPhoto, fullPhoto } from '@/shared/photoSize'
 import { youtubeId } from '@/shared/youtube'
 
 /** The computer's API, through the USB cable: `adb reverse tcp:5095 tcp:5095`. */
@@ -29,7 +29,7 @@ const videos: [string, string | null][] = [
 const oroklini = 'Oroklini%2C_Cyprus%2C_hanging_meat_skewers.jpg'
 const photos: [string, string][] = [
   ['https://live.staticflickr.com/1054/4611350135_ec51d1d914_b.jpg', 'https://live.staticflickr.com/1054/4611350135_ec51d1d914_w.jpg'],
-  [`https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/${oroklini}/960px-${oroklini}`, `https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/${oroklini}/330px-${oroklini}`],
+  [`https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/${oroklini}/960px-${oroklini}`, `https://upload.wikimedia.org/wikipedia/commons/thumb/2/29/${oroklini}/330px-${oroklini}`],
   ['https://upload.wikimedia.org/wikipedia/commons/1/15/Mahshi.jpg', 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/15/Mahshi.jpg/330px-Mahshi.jpg'],
   ['https://www.themealdb.com/images/media/meals/llcbn01574260722.jpg', 'https://www.themealdb.com/images/media/meals/llcbn01574260722.jpg/medium'],
 ]
@@ -38,7 +38,7 @@ const photos: [string, string][] = [
 const photoHeaders = { 'User-Agent': 'Aklena/0.1' }
 const shown: [string, string][] = [
   ...photos.map(([url]): [string, string] => [url.split('/')[2], cardPhoto(url)]),
-  ['thumb file on upload.wikimedia.org', photos[1][1].replace('thumb.wikimedia.org', 'upload.wikimedia.org')],
+  ['thumb link, full size', fullPhoto(photos[1][0])],
 ]
 
 function same(got: unknown, wanted: unknown): Result {
