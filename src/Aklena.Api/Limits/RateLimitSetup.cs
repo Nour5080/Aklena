@@ -1,6 +1,5 @@
 using System.Globalization;
 using System.Threading.RateLimiting;
-using Aklena.Infrastructure.Identity;
 using Microsoft.Extensions.Options;
 
 namespace Aklena.Api.Limits;
@@ -14,11 +13,13 @@ public static class RateLimitSetup
 {
     public const string AuthPolicy = "Auth";
     public const string JoinPolicy = "Join";
+    private static readonly object OwnerKey = new();
 
     public static IServiceCollection AddRateLimits(this IServiceCollection services, IConfiguration configuration)
     {
         services.Configure<RateLimitOptions>(configuration.GetSection(RateLimitOptions.Section));
         services.AddSingleton<LoginGate>();
+        services.AddSingleton<RequestOwner>();
 
         return services.AddRateLimiter(limiter =>
         {
@@ -32,10 +33,25 @@ public static class RateLimitSetup
             };
 
             limiter.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(context =>
-                PerMinute(Person(context), Options(context).PerMinute));
+                PerMinute((string)context.Items[OwnerKey]!, Options(context).PerMinute));
             limiter.AddPolicy(AuthPolicy, context => PerMinute(ClientAddress.Of(context), Options(context).AuthPerMinute));
             limiter.AddPolicy(JoinPolicy, context => PerMinute(ClientAddress.Of(context), Options(context).JoinPerMinute));
         });
+    }
+
+    /// <summary>
+    /// A family shares one address, so people with a token are counted by who they are. The limiter cannot wait
+    /// for the token check itself, so it is done just before.
+    /// </summary>
+    public static void UseRateLimits(this WebApplication app)
+    {
+        var owner = app.Services.GetRequiredService<RequestOwner>();
+        app.Use(async (context, next) =>
+        {
+            context.Items[OwnerKey] = await owner.OfAsync(context);
+            await next(context);
+        });
+        app.UseRateLimiter();
     }
 
     private static RateLimitOptions Options(HttpContext context) =>
@@ -47,10 +63,4 @@ public static class RateLimitSetup
             PermitLimit = limit,
             Window = TimeSpan.FromMinutes(1)
         });
-
-    // A family shares one address, so people with a token are counted by who they are.
-    private static string Person(HttpContext context) =>
-        context.User.Identity?.Name is { } userId ? $"user:{userId}"
-        : context.User.FindFirst(GuestTokenService.ParticipantClaim)?.Value is { } guestId ? $"guest:{guestId}"
-        : $"address:{ClientAddress.Of(context)}";
 }

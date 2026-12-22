@@ -81,9 +81,9 @@ if (!app.Environment.IsDevelopment())
     app.UseHttpsOnly();
 
 app.UseCors();
+app.UseRateLimits(); // before the login is checked, which asks the database (D-101)
 app.UseAuthentication();
 app.UseAuthorization();
-app.UseRateLimiter(); // after the token is read: people are counted by who they are
 
 app.MapControllers();
 app.MapHub<PartyHub>(PartyHub.Path);

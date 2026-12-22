@@ -690,6 +690,14 @@ From Nour's question about caching. Client only. No packages.
 - [x] `dotnet test` all green (707: 171 Domain + 536 Api), `npm run build` and `npm run lint` pass
 - [x] Commit: `feat(catalog): accept dish photos from known hosts only (D-100)`
 
+## Improvements: requests are counted before the login is checked — Completed (D-101)
+**Spec:** D-101. No migration, no packages.
+- [x] Tests first (`AbuseLimitsTests`): over the limit asks no database, a cancelled token is limited without using up its owner's count, forged tokens count by address
+- [x] `RequestOwner` finds the person from the token's signature; the limiter runs before authentication
+- [x] Guests and hub connections on one address still have their own counts; a broken token is a 401
+- [x] `dotnet test` all green (720: 171 Domain + 549 Api)
+- [x] Commit: `feat(api): count requests before the login is checked (D-101)`
+
 # Phase 5: Deployment — Pending (D-63: its own phase; the host is chosen when it starts)
 - [ ] Choose a free host (D-63, D-64: no cost at all; check free tiers live first), then plan.
 - [ ] Set `Proxy:Networks` to the host's proxy only (D-96; the code is ready), then check on the host that http goes to https without a loop, and that two visitors get separate counts: the limits of D-72 use the visitor's address. If the host runs on IIS, set the body limit there too.

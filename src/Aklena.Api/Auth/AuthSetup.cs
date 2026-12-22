@@ -25,6 +25,9 @@ public static class AuthSetup
     /// <summary>The hub: a hub token only, because it arrives in the URL (D-75).</summary>
     public const string PartyHubPolicy = "PartyHub";
 
+    /// <summary>Where the hub's token is in the address.</summary>
+    public const string HubTokenQuery = "access_token";
+
     public static IServiceCollection AddAuth(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddSingleton(TimeProvider.System);
@@ -137,7 +140,7 @@ public static class AuthSetup
     private static Task ReadHubTokenFromQuery(MessageReceivedContext context)
     {
         if (context.Request.Path.StartsWithSegments(PartyHub.Path) &&
-            context.Request.Query.TryGetValue("access_token", out var token))
+            context.Request.Query.TryGetValue(HubTokenQuery, out var token))
             context.Token = token;
 
         return Task.CompletedTask;

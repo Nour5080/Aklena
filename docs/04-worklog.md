@@ -19,6 +19,17 @@
 
 ---
 
+## 2026-12-22 — Requests are counted before the login is checked (D-101)
+**Phase / Task:** improvement, from the security review — Completed.
+**Done:** a request over the limit gets its 429 without touching the database, and requests that end in 401 or 403 are counted too. People are still counted one by one, not by address: the limiter reads who it is from the token's signature.
+**Files changed:** `Limits/RequestOwner.cs` (new), `RateLimitSetup`, `AuthSetup`, `Program.cs`, `AbuseLimitsTests`, docs.
+**Tests:** tests first — 3 failed before the change (the refused request asked the database, and cancelled and forged tokens had no limit). The tests for guests, the hub and broken tokens passed from the start or were added after; breaking the code on purpose made the guest, hub and cancelled-token tests fail, as they should. `dotnet test` 720 passed (171 Domain, 549 Api), 0 failed.
+**New decisions:** D-101.
+**Issues / Blocked:** none.
+**Next:** the rest of the review items are for Phase 5, or wait for a decision.
+
+---
+
 ## 2026-12-22 — The local connection string moves to user-secrets
 **Phase / Task:** improvement, from the security review — Completed.
 **Done:** `appsettings.Development.json` is back to the LocalDB default, and the connection string of the development machine is in user-secrets, so a machine name cannot be committed by mistake. No code changed.
