@@ -19,6 +19,35 @@
 
 ---
 
+## 2026-12-23 — The app reviewed and fixed before its release
+**Phase / Task:** Phase 6 / Task 6.12b — Completed.
+**Done:** the whole app was read before the first release build, and everything found was fixed:
+- A request without a full answer stops after 45 seconds and the screen offers to try again. Before, it could wait for ever, and a party stopped updating.
+- A late answer to a password change or to "log out of all devices" no longer touches the next person's login.
+- A phone clock that is far ahead: the login says so, and a guest stays in the party.
+- A logout goes on when the phone's storage fails.
+- The fridge lies above the tabs, so Back returns to the cart; it used to take over the dishes tab.
+- Two quick taps open one screen, and a late answer does not open a screen over another one.
+- The tray no longer jumps to its first dish when the details arrive during a swipe.
+- Coming back to the app loads the cart, home, history and fridge again.
+- Typed search text stays when a filter changes. A failed pull down says so at the top and tries page 1 again.
+- An unknown link shows an Arabic page. The app no longer asks to draw over other apps or for the phone's files. Four Expo packages updated.
+
+**Files changed:** `mobile/src/api/client.ts`, new `auth/account.ts`, `auth/session.ts`, `party/guestTokens.ts`, new `useOpen.ts`, `useOnReturn.ts`, `useWheel.ts`, `dishes/pages.ts`, `dishes/useDishPages.ts`, `app/dishes/fridge.tsx` (moved), new `app/+not-found.tsx`, the screens that open others, `app.config.ts`, `package.json`.
+**Tests:** `npm test` 206 passed (188 before), types and lint clean. The debug build works, and the merged manifest of a release has none of the three permissions. On the emulator, against `Aklena_Tests`:
+- no answer at all, and half an answer: both end with the message and the button; trying again works;
+- double tap (6 of 6 open one screen), the fridge from the cart and Back, the list from the fridge;
+- the tray with the old and the new code: the old one jumps, the new one does not;
+- a failed pull down, the kept search text, a late "اختارلي", the cart after coming back to the app, unknown links;
+- a party as a guest: a pick shows live, also after the live connection was refused twice; a guest that the server refuses gets the form to join.
+
+Only by unit tests: the wrong clock, the late password and logout answers, the failing storage.
+**New decisions:** D-109.
+**Issues / Blocked:** the first check of the double tap failed: a screen that was just opened is not in front yet when the second tap comes, so `useOpen` also waits half a second. `npm audit` still names 17 packages, all in build and test tools or in a part of `react-native-svg` that the app does not use. No release build was made yet.
+**Next:** a real party at home, the memory on the host, Nour's decision to stay or move; then Task 6.13.
+
+---
+
 ## 2026-12-23 — The website is online
 **Phase / Task:** Phase 5 / Task 5.4 — In Progress.
 **Done:** Nour made the Pages project `aklena` and uploaded the built website with Wrangler: `https://aklena.pages.dev`.

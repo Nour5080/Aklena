@@ -758,7 +758,7 @@ The website is static files (1.4 MB). Proposed: Cloudflare (Pages, or Workers St
 - [x] Build with `VITE_API_URL` = the API's https address; upload the folder to Cloudflare Pages: <https://aklena.pages.dev>. The dashboard no longer shows Pages among its choices, so it goes up with `npx wrangler pages deploy`
 - [x] `/party/{code}` opens directly; `/.well-known/assetlinks.json` is served as JSON (a test file, not the real one); the cache headers and the policy of D-107 are there, and the browser's console shows nothing blocked
 - [ ] A live party from two phones on mobile data and one computer, ended in < 5 min: also closes Phase 4
-- [ ] Memory after the party, and the first visit after more than 3 hours of quiet
+- [ ] Memory after the party, and the first visit after more than 3 hours of quiet: it must take well under the app's 45 seconds (D-109)
 - [ ] Nour decides: stay, or move to Render + Neon
 - [ ] **Needs Decision, before Task 6.13:** MonsterASP.NET does not promise an address that never changes. If it goes, everyone needs a new APK
 
@@ -899,10 +899,14 @@ Tests sit next to the code (`session.test.ts`). Screens have no logic worth a un
 - [x] The list of 6.5 and the page of 6.6 with the pick button and the bar back to the party (D-81); a guest sees no account buttons
 - [x] Phone, as a guest: filter, pick two dishes, take one back, return: the room is right → Commit: `feat(mobile): dishes inside a party`
 
+### Task 6.12b: Review before the release — Completed
+- [x] The whole app read for bugs, security and release settings; what was found is fixed (D-109, worklog of 2026-12-23)
+- [x] Tried on the emulator against the test database, through a proxy that is slow, silent, or stops halfway
+
 ### Task 6.13: Release build, share and open party links (needs the addresses of Phase 5)
 **Files:** `mobile/scripts/build-release.ps1`, `mobile/app.config.ts` (`intentFilters` for `/party` on the website's host, `autoVerify`), `client/public/.well-known/assetlinks.json`, `src/party/link.ts`, the login screen
 - [ ] The release keystore is made here, by Nour, outside the repo, with a second copy somewhere else. Its SHA-256 goes in `assetlinks.json`. Android opens our links only in a build signed with this key, so the phone check below uses a release build.
-- [ ] The build script asks for the keystore password without showing or saving it, builds with the https addresses, and prints the APK's path and SHA-256.
+- [ ] The build script asks for the keystore password without showing or saving it, builds with the https addresses, and prints the APK's path and SHA-256. It always makes the JavaScript bundle again and checks that our address is in it: Gradle does not notice when only the addresses changed. The signing settings come from a config plugin or the script, because `prebuild --clean` makes `android/` again; today a release build is signed with Expo's public debug key.
 - [ ] Share sheet and copy button, both with `partyLink(code)`
 - [ ] Test first: `returnTo` after a login accepts only a path inside the app
 - [ ] Phone: link from WhatsApp with the app closed, logged in → the party; logged out → join as a guest, or log in → the same party; app not installed → the website → Commit: `feat(mobile): party links open the app`
